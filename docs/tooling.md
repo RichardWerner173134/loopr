@@ -31,12 +31,22 @@ NDK, Plattformen und CMake hat der erste Android-Build selbst nachinstalliert.
 
 ## MCP-Server für Claude Code
 
-Nur lokal für dieses Projekt eingetragen, nicht im Repo. Anzeigen mit `claude mcp list`, entfernen mit `claude mcp remove <name> -s local`.
+Ein MCP-Server gibt Claude zusätzliche Werkzeuge. Claude Code startet ihn beim Öffnen des Projekts als eigenen Prozess auf diesem PC und beendet ihn mit der Sitzung. Ein neu eingetragener Server steht erst nach einem Neustart von Claude Code bereit.
 
-- `flutter`: offizieller Dart- und Flutter-Server, für Hot Reload, Widget-Baum und Laufzeitfehler
-- `maestro`: App im Emulator oder auf dem Handy bedienen und prüfen
+| | `flutter` | `maestro` |
+|---|---|---|
+| Programm | `dart.exe mcp-server`, Teil von Flutter | `maestro.bat mcp` |
+| Liegt in | `%USERPROFILE%\develop\flutter` | `%USERPROFILE%\develop\maestro` |
+| Sieht | das Innere der laufenden App | den Bildschirm, auch andere Apps |
+| Wichtigste Werkzeuge | `hot_reload`, `hot_restart`, `widget_inspector`, `get_runtime_errors`, `analyze_files`, `lsp`, `pub` | `run`, `inspect_screen`, `take_screenshot`, `list_devices`, `open_maestro_viewer` |
+| Braucht | eine im Debug-Modus laufende App | Emulator oder Handy |
 
-Maestro-Abläufe liegen in `.maestro/`. Sie legen ein YouTube-Testvideo in der Bibliothek an, deshalb laufen sie mit `dev.ps1 ui` nur im Emulator.
+- Eingetragen in `%USERPROFILE%\.claude.json`, nur für dieses Projekt und nicht im Repo
+- Anzeigen: `claude mcp list`, in der Sitzung `/mcp`
+- Entfernen: `claude mcp remove <name> -s local`
+- Die `cloud`-Werkzeuge von Maestro laden die App zu einem fremden Dienst hoch. Sie werden hier nicht benutzt.
+
+Maestro geht auch ohne MCP: `.\dev.ps1 ui` startet die Abläufe aus `.maestro/`. Sie legen ein YouTube-Testvideo in der Bibliothek an, deshalb laufen sie nur im Emulator.
 
 ## Hintergrundprozesse
 
