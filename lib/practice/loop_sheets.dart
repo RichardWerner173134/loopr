@@ -222,7 +222,9 @@ class _EdgeEditor extends StatelessWidget {
       onPressed: () => actions.chooseLoopEdge(loop, edge),
       icon: Icon(marker == null ? Icons.link_off : Icons.bookmark_outlined),
       label: Text(
-        marker == null ? l10n.practiceLoopEdgeFree : markerLabel(l10n, marker),
+        marker == null
+            ? l10n.practiceLoopEdgeFree
+            : markerLabel(l10n, marker, actions.controller.markers),
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
       ),
@@ -264,7 +266,7 @@ class _EdgeReferenceChoice extends StatelessWidget {
         ),
         for (final marker in markers.where((marker) => marker.id != takenId))
           SelectableEntry(
-            label: markerLabel(l10n, marker),
+            label: markerLabel(l10n, marker, markers),
             detail: marker.name == null
                 ? null
                 : formatTime(l10n, marker.position),

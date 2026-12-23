@@ -27,8 +27,16 @@ String _formatFraction(
   );
 }
 
-String markerLabel(AppLocalizations l10n, Marker marker) =>
-    marker.name ?? formatTime(l10n, marker.position);
+String markerLabel(
+  AppLocalizations l10n,
+  Marker marker,
+  List<Marker> sortedMarkers,
+) =>
+    marker.name ??
+    l10n.practiceMarkerNumbered(
+      sortedMarkers.indexWhere((other) => other.id == marker.id) + 1,
+      formatTime(l10n, marker.position),
+    );
 
 const _tenthsBelow = Duration(seconds: 2);
 

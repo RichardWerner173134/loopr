@@ -7,16 +7,6 @@ import 'marker_flags.dart';
 const minLoopLength = Duration(milliseconds: 200);
 const minTouchTarget = 48.0;
 
-abstract interface class TimelineView {
-  Duration get duration;
-  bool get isWhole;
-  bool get canZoomIn;
-  List<TimelineRow> get visibleRows;
-  TimelineRow rowOf(Duration time);
-  TimelineRow rowNear(double y);
-  double distanceTo(TimelineView other);
-}
-
 class TimelineRow {
   const TimelineRow({required this.top, required this.viewport});
 
@@ -28,201 +18,45 @@ class TimelineRow {
 
 typedef TimeSpan = ({Duration from, Duration to});
 
-class TimelineViewport implements TimelineView {
-  const TimelineViewport._(
-    this.duration,
-    this.width,
-    this.height,
-    this.pixelsPerMicrosecond,
-    this.startMicroseconds,
-  ) : span = null;
-
-  factory TimelineViewport.whole(
-    Duration duration,
-    double width, [
-    double height = 0,
-  ]) => TimelineViewport._(
-    duration,
-    width,
-    height,
-    _wholeScale(duration, width),
-    0,
-  );
-
-  TimelineViewport.ofSpan(
-    TimeSpan this.span, {
+class TimelineViewport {
+  const TimelineViewport({
+    required this.span,
     required this.duration,
     required this.width,
     required this.height,
     required this.pixelsPerMicrosecond,
-  }) : startMicroseconds = span.from.inMicroseconds.toDouble();
+  });
 
   static const inset = 24.0;
-  static const maxPixelsPerMicrosecond = 500 / Duration.microsecondsPerSecond;
 
-  @override
+  final TimeSpan span;
   final Duration duration;
   final double width;
   final double height;
   final double pixelsPerMicrosecond;
-  final double startMicroseconds;
-  final TimeSpan? span;
-
-  static double _wholeScale(Duration duration, double width) =>
-      math.max(1.0, width - 2 * inset) / math.max(1, duration.inMicroseconds);
-
-  double get _minScale => _wholeScale(duration, width);
-  double get _maxScale => math.max(maxPixelsPerMicrosecond, _minScale);
-
-  @override
-  bool get isWhole => pixelsPerMicrosecond <= _minScale * 1.0001;
-  @override
-  bool get canZoomIn => pixelsPerMicrosecond < _maxScale * 0.999;
-
-  double get centerX => width / 2;
-
-  double clampScale(double scale) =>
-      scale.clamp(_minScale, _maxScale).toDouble();
-
-  TimelineViewport _clamped(double scale, double start) {
-    final clampedScale = clampScale(scale);
-    final fromStartToCenter = (centerX - inset) / clampedScale;
-    return TimelineViewport._(
-      duration,
-      width,
-      height,
-      clampedScale,
-      start
-          .clamp(
-            -fromStartToCenter,
-            duration.inMicroseconds - fromStartToCenter,
-          )
-          .toDouble(),
-    );
-  }
-
-  double _microsecondsAt(double x) =>
-      startMicroseconds + (x - inset) / pixelsPerMicrosecond;
 
   double timeToX(Duration time) =>
-      inset + (time.inMicroseconds - startMicroseconds) * pixelsPerMicrosecond;
+      inset + (time - span.from).inMicroseconds * pixelsPerMicrosecond;
 
   Duration xToTime(double x) {
-    final time = Duration(milliseconds: (_microsecondsAt(x) / 1000).round());
-    final span = this.span;
-    if (span != null && time < span.from) return span.from;
-    return clampTime(time, span?.to ?? duration);
+    final microseconds =
+        span.from.inMicroseconds + (x - inset) / pixelsPerMicrosecond;
+    final time = Duration(milliseconds: (microseconds / 1000).round());
+    return time < span.from ? span.from : clampTime(time, span.to);
   }
 
-  bool beginsHere(Duration time) {
-    final span = this.span;
-    if (span == null) return true;
-    return time >= span.from && (time < span.to || time >= duration);
-  }
+  bool beginsHere(Duration time) =>
+      time >= span.from && (time < span.to || time >= duration);
 
-  bool endsHere(Duration time) {
-    final span = this.span;
-    if (span == null) return true;
-    return time <= span.to && (time > span.from || time <= Duration.zero);
-  }
+  bool endsHere(Duration time) =>
+      time <= span.to && (time > span.from || time <= Duration.zero);
 
-  bool overlaps(Duration from, Duration to) {
-    final span = this.span;
-    return from < to && (span == null || (from < span.to && to > span.from));
-  }
+  bool overlaps(Duration from, Duration to) =>
+      from < to && from < span.to && to > span.from;
 
-  double leftOf(Duration from) =>
-      span != null && from < span!.from ? 0 : timeToX(from);
+  double leftOf(Duration from) => from < span.from ? 0 : timeToX(from);
 
-  double rightOf(Duration to) =>
-      span != null && to > span!.to ? width : timeToX(to);
-
-  @override
-  List<TimelineRow> get visibleRows => [TimelineRow(top: 0, viewport: this)];
-
-  @override
-  TimelineRow rowOf(Duration time) => visibleRows.single;
-
-  @override
-  TimelineRow rowNear(double y) => visibleRows.single;
-
-  @override
-  double distanceTo(TimelineView other) {
-    if (other is! TimelineViewport ||
-        other.pixelsPerMicrosecond != pixelsPerMicrosecond) {
-      return double.infinity;
-    }
-    final moved = startMicroseconds - other.startMicroseconds;
-    return (moved * pixelsPerMicrosecond).abs();
-  }
-
-  TimelineViewport transformed({
-    double factor = 1,
-    required double fromX,
-    required double toX,
-  }) {
-    final scale = clampScale(pixelsPerMicrosecond * factor);
-    return _clamped(scale, _microsecondsAt(fromX) - (toX - inset) / scale);
-  }
-
-  TimelineViewport placing(Duration time, {required double x, double? scale}) {
-    final newScale = clampScale(scale ?? pixelsPerMicrosecond);
-    return _clamped(newScale, time.inMicroseconds - (x - inset) / newScale);
-  }
-
-  TimelineViewport adaptedTo(
-    Duration newDuration,
-    double newWidth, [
-    double newHeight = 0,
-  ]) {
-    final isUnchanged =
-        newDuration == duration && newWidth == width && newHeight == height;
-    if (isUnchanged) return this;
-    final whole = TimelineViewport.whole(newDuration, newWidth, newHeight);
-    if (isWhole) return whole;
-    return whole.placing(
-      Duration(microseconds: _microsecondsAt(centerX).round()),
-      x: whole.centerX,
-      scale: pixelsPerMicrosecond,
-    );
-  }
-
-  bool shows(Duration time) {
-    final x = timeToX(time);
-    return x >= inset / 2 && x <= width - inset / 2;
-  }
-
-  static TimelineViewport lerp(
-    TimelineViewport a,
-    TimelineViewport b,
-    double t,
-  ) {
-    if (t >= 1) return b;
-    double mix(double from, double to) => from + (to - from) * t;
-    return b._clamped(
-      mix(a.pixelsPerMicrosecond, b.pixelsPerMicrosecond),
-      mix(a.startMicroseconds, b.startMicroseconds),
-    );
-  }
-
-  @override
-  bool operator ==(Object other) =>
-      other is TimelineViewport &&
-      other.duration == duration &&
-      other.width == width &&
-      other.height == height &&
-      other.span == span &&
-      other.pixelsPerMicrosecond == pixelsPerMicrosecond &&
-      other.startMicroseconds == startMicroseconds;
-  @override
-  int get hashCode => Object.hash(
-    duration,
-    width,
-    height,
-    pixelsPerMicrosecond,
-    startMicroseconds,
-    span,
-  );
+  double rightOf(Duration to) => to > span.to ? width : timeToX(to);
 }
 
 Duration clampTime(Duration time, Duration max) {
@@ -286,8 +120,7 @@ class TimelineLayout {
   static const _laneGap = 1.0;
   static const _flagGap = 3.0;
   static const _minTrackHeight = 14.0;
-  static const _heightPerExtraFlagLevel = 28.0;
-  static const _maxFlagLevels = 3;
+  static const _heightForSecondFlagLevel = 28.0;
 
   final double height;
 
@@ -309,12 +142,7 @@ class TimelineLayout {
   double get _spareHeight =>
       trackBottom - _braceTopWithOneLevel - braceThickness - _minTrackHeight;
 
-  int get flagLevels =>
-      1 +
-      (_spareHeight / _heightPerExtraFlagLevel).floor().clamp(
-        0,
-        _maxFlagLevels - 1,
-      );
+  int get flagLevels => _spareHeight >= _heightForSecondFlagLevel ? 2 : 1;
 
   double get braceTop =>
       _braceTopWithOneLevel + (flagLevels - 1) * (flagHeight + _flagGap);
@@ -326,9 +154,9 @@ class TimelineLayout {
       braceTop - flagHeight / 2 - _flagGap - level * (flagHeight + _flagGap);
 
   Rect trackRect(TimelineViewport viewport) => Rect.fromLTRB(
-    viewport.timeToX(viewport.span?.from ?? Duration.zero),
+    viewport.timeToX(viewport.span.from),
     trackTop,
-    viewport.timeToX(viewport.span?.to ?? viewport.duration),
+    viewport.timeToX(viewport.span.to),
     math.max(trackTop + 1, trackBottom),
   );
 
@@ -370,7 +198,6 @@ final class LoopHandleTarget extends TimelineTarget {
 class TimelineScene {
   TimelineScene({
     required this.viewport,
-    required this.layout,
     required List<Marker> markers,
     required List<ChordEvent> chords,
     this.loop,
@@ -380,7 +207,6 @@ class TimelineScene {
 
   TimelineScene._sorted(
     this.viewport,
-    this.layout,
     this.markers,
     this.chords,
     this.loop,
@@ -388,20 +214,13 @@ class TimelineScene {
   );
 
   TimelineScene withViewport(TimelineViewport viewport) =>
-      TimelineScene._sorted(
-        viewport,
-        viewport.height == 0 ? layout : TimelineLayout(viewport.height),
-        markers,
-        chords,
-        loop,
-        measureLabel,
-      );
+      TimelineScene._sorted(viewport, markers, chords, loop, measureLabel);
 
   static const minDraggableChordGap = 24.0;
   static const _chipReachLeft = 12.0;
 
   final TimelineViewport viewport;
-  final TimelineLayout layout;
+  late final layout = TimelineLayout(viewport.height);
   final List<Marker> markers;
   final List<ChordEvent> chords;
   final LoopRegion? loop;

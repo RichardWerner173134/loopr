@@ -4,7 +4,7 @@ import 'package:loopr/timeline/chord_lookup.dart';
 import 'package:loopr/timeline/timeline_geometry.dart';
 
 Duration ms(int n) => Duration(milliseconds: n);
-const song = Duration(minutes: 4);
+const song = Duration(seconds: 272);
 
 Marker marker(int id, int at, [String? name]) =>
     Marker(id: id, songId: 1, position: ms(at), name: name);
@@ -15,63 +15,31 @@ ChordEvent chord(int id, int at, [String root = 'C']) => ChordEvent(
   chord: ChordSymbol(root, ChordQuality.major),
 );
 
+TimelineViewport rowViewport({
+  required Duration from,
+  required Duration to,
+  required double height,
+}) => TimelineViewport(
+  span: (from: from, to: to),
+  duration: song,
+  width: 320,
+  height: height,
+  pixelsPerMicrosecond: 272 / (to - from).inMicroseconds,
+);
+
 void main() {
-  group('viewport', () {
-    final whole = TimelineViewport.whole(song, 320);
-    final zoomed = whole.transformed(factor: 10, fromX: 160, toX: 160);
+  group('row viewport', () {
+    final row = rowViewport(from: ms(20000), to: ms(40000), height: 112);
 
-    test('whole song spans the width between the insets', () {
-      expect(whole.timeToX(Duration.zero), 24);
-      expect(whole.timeToX(song), closeTo(296, 1e-6));
-      expect(whole.isWhole, isTrue);
-      expect(whole.xToTime(160), const Duration(minutes: 2));
+    test('the row spans the width between the insets', () {
+      expect(row.timeToX(ms(20000)), 24);
+      expect(row.timeToX(ms(40000)), closeTo(296, 1e-6));
+      expect(row.xToTime(160), ms(30000));
     });
 
-    test('x outside the song clamps', () {
-      expect(whole.xToTime(-50), Duration.zero);
-      expect(whole.xToTime(999), song);
-    });
-
-    test('zoom keeps the time under the fingers and round-trips', () {
-      final time = whole.xToTime(200);
-      final around200 = whole.transformed(factor: 10, fromX: 200, toX: 200);
-      expect(around200.timeToX(time), closeTo(200, 0.1));
-      expect(around200.xToTime(around200.timeToX(ms(150123))), ms(150123));
-    });
-
-    test('zoom is limited at both ends', () {
-      final min = whole.transformed(factor: 0.1, fromX: 160, toX: 160);
-      expect(min.isWhole, isTrue);
-      final max = whole.transformed(factor: 1e9, fromX: 160, toX: 160);
-      expect(max.canZoomIn, isFalse);
-      expect(max.timeToX(ms(1000)) - max.timeToX(ms(0)), closeTo(500, 1e-6));
-    });
-
-    test('scrolling stops with an end of the song in the centre', () {
-      final left = zoomed.transformed(fromX: 0, toX: 1e6);
-      final right = zoomed.transformed(fromX: 0, toX: -1e6);
-      expect(left.timeToX(Duration.zero), closeTo(160, 1e-6));
-      expect(right.timeToX(song), closeTo(160, 1e-6));
-    });
-
-    test('any time can be placed in the centre', () {
-      for (final time in [Duration.zero, ms(100000), song]) {
-        final placed = zoomed.placing(time, x: 160);
-        expect(placed.timeToX(time), closeTo(160, 1e-6));
-      }
-    });
-
-    test('resizing keeps zoom and centre, or the whole song', () {
-      expect(whole.adaptedTo(song, 640), TimelineViewport.whole(song, 640));
-      final resized = zoomed.adaptedTo(song, 400);
-      expect(resized.pixelsPerMicrosecond, zoomed.pixelsPerMicrosecond);
-      expect(resized.xToTime(200), zoomed.xToTime(160));
-    });
-
-    test('very short songs cannot be zoomed', () {
-      final tiny = TimelineViewport.whole(ms(100), 320);
-      expect(tiny.canZoomIn, isFalse);
-      expect(tiny.transformed(factor: 5, fromX: 9, toX: 9).isWhole, isTrue);
+    test('x outside the row clamps', () {
+      expect(row.xToTime(-50), ms(20000));
+      expect(row.xToTime(999), ms(40000));
     });
   });
 
@@ -98,8 +66,7 @@ void main() {
       List<ChordEvent> chords = const [],
       LoopRegion? loop,
     }) => TimelineScene(
-      viewport: TimelineViewport.whole(const Duration(seconds: 272), 320),
-      layout: layout,
+      viewport: rowViewport(from: Duration.zero, to: song, height: 112),
       markers: markers,
       chords: chords,
       loop: loop,
@@ -174,7 +141,7 @@ void main() {
     });
 
     test('symbols keep their size when the timeline grows', () {
-      for (final height in [112.0, 200.0, 400.0]) {
+      for (final height in [112.0, 140.0, 165.0]) {
         final layout = TimelineLayout(height);
         expect(layout.trackTop - layout.markerFlagY, 19);
         expect(layout.trackBottom, greaterThan(layout.trackTop + 13));

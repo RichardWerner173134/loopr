@@ -8,10 +8,11 @@ import 'practice_format.dart';
 import 'split_pill.dart';
 
 class PlayButton extends StatelessWidget {
-  const PlayButton({super.key, required this.controller, required this.size});
+  const PlayButton({super.key, required this.controller});
+
+  static const size = 72.0;
 
   final PracticeController controller;
-  final double size;
 
   @override
   Widget build(BuildContext context) {
@@ -19,8 +20,8 @@ class PlayButton extends StatelessWidget {
     final playing = controller.isPlaying;
     return IconButton.filled(
       style: IconButton.styleFrom(
-        fixedSize: Size.square(size),
-        minimumSize: Size.square(size),
+        fixedSize: const Size.square(size),
+        minimumSize: const Size.square(size),
         padding: EdgeInsets.zero,
       ),
       iconSize: size * 0.56,
@@ -142,7 +143,7 @@ class MarkerPill extends StatelessWidget {
     final marker = controller.selectedMarker;
     final label = marker == null
         ? l10n.practiceNoMarker
-        : markerLabel(l10n, marker);
+        : markerLabel(l10n, marker, controller.markers);
     return SplitPill(
       icon: Icons.bookmark_outlined,
       caption: l10n.practiceReturnTo,

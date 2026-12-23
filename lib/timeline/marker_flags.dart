@@ -49,9 +49,7 @@ class MarkerFlagArranger {
   final TimelineLayout layout;
   final LabelMeasure measure;
   late final double _rightLimit =
-      viewport.timeToX(viewport.span?.to ?? viewport.duration) +
-      TimelineViewport.inset -
-      _gap / 2;
+      viewport.timeToX(viewport.span.to) + TimelineViewport.inset - _gap / 2;
   late final List<double> _nextLeft = List.filled(
     layout.flagLevels,
     _rightLimit,

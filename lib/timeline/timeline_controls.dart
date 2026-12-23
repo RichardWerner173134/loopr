@@ -2,9 +2,10 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
+import 'sheet_scroller.dart';
 import 'timeline_geometry.dart';
 import 'timeline_formats.dart';
-import 'timeline_scroller.dart';
+
 import 'value_selector.dart';
 
 class TimelineControls extends StatelessWidget {
@@ -18,7 +19,7 @@ class TimelineControls extends StatelessWidget {
     required this.onSeek,
   });
 
-  final TimelineScroller scroller;
+  final SheetScroller scroller;
   final Duration duration;
   final ValueListenable<Duration> position;
   final bool isPlaying;

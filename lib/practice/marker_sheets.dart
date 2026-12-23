@@ -37,7 +37,7 @@ class _MarkerList extends StatelessWidget {
           for (final marker in controller.markers)
             SelectableEntry(
               key: ValueKey(marker.id),
-              label: markerLabel(l10n, marker),
+              label: markerLabel(l10n, marker, controller.markers),
               detail: marker.name == null
                   ? null
                   : formatTime(l10n, marker.position),
@@ -49,12 +49,16 @@ class _MarkerList extends StatelessWidget {
               buttons: [
                 SheetIconButton(
                   icon: Icons.edit_outlined,
-                  tooltip: l10n.practiceRenameItem(markerLabel(l10n, marker)),
+                  tooltip: l10n.practiceRenameItem(
+                    markerLabel(l10n, marker, controller.markers),
+                  ),
                   onPressed: () => actions.renameMarker(marker),
                 ),
                 SheetIconButton(
                   icon: Icons.delete_outline,
-                  tooltip: l10n.practiceDeleteItem(markerLabel(l10n, marker)),
+                  tooltip: l10n.practiceDeleteItem(
+                    markerLabel(l10n, marker, controller.markers),
+                  ),
                   onPressed: () => actions.deleteMarker(marker),
                 ),
               ],
@@ -102,7 +106,7 @@ class _MarkerPairChoiceState extends State<_MarkerPairChoice> {
         ),
         for (final marker in widget.markers)
           SelectableEntry(
-            label: markerLabel(l10n, marker),
+            label: markerLabel(l10n, marker, widget.markers),
             detail: marker.name == null
                 ? null
                 : formatTime(l10n, marker.position),

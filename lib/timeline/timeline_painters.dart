@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../domain/models.dart';
 import 'loop_brace_painter.dart';
+import 'sheet_viewport.dart';
 import 'timeline_geometry.dart';
 import 'timeline_row_painter.dart';
 import 'timeline_row_semantics.dart';
@@ -23,7 +24,7 @@ class TimelinePainter extends CustomPainter {
   }) : super(repaint: view);
 
   final TimelineScene content;
-  final ValueListenable<TimelineView> view;
+  final ValueListenable<SheetViewport> view;
   final Duration? pendingLoopStart;
   final TimelineTarget? dragged;
   final TimelineStyle style;
@@ -31,7 +32,7 @@ class TimelinePainter extends CustomPainter {
   final ValueChanged<TimelineTarget> onLongPress;
   final ValueChanged<LoopRegion> onLoopChanged;
 
-  TimelineView? _arrangedView;
+  SheetViewport? _arrangedView;
   List<_SceneInRow> _arranged = const [];
 
   List<_SceneInRow> get _rows {
@@ -48,7 +49,6 @@ class TimelinePainter extends CustomPainter {
   List<TimelineScene> get scenes => [
     for (final (:scene, row: _) in _rows) scene,
   ];
-  TimelineScene get scene => _rows.first.scene;
 
   Offset? get draggedAnchor {
     for (final (:row, :scene) in _rows) {
@@ -131,7 +131,7 @@ class PlayheadPainter extends CustomPainter {
   }) : super(repaint: Listenable.merge([position, view]));
 
   final ValueListenable<Duration> position;
-  final ValueListenable<TimelineView> view;
+  final ValueListenable<SheetViewport> view;
   final Duration? pendingLoopStart;
   final ColorScheme colors;
 

@@ -25,10 +25,10 @@ void main() {
     final whole = phone.whole;
     final rows = whole.visibleRows;
     expect(whole.isWhole, isTrue);
-    expect(rows.first.viewport.span!.from, Duration.zero);
-    expect(rows.last.viewport.span!.to, song);
+    expect(rows.first.viewport.span.from, Duration.zero);
+    expect(rows.last.viewport.span.to, song);
     for (var i = 1; i < rows.length; i++) {
-      expect(rows[i].viewport.span!.from, rows[i - 1].viewport.span!.to);
+      expect(rows[i].viewport.span.from, rows[i - 1].viewport.span.to);
       expect(rows[i].top, closeTo(rows[i - 1].top + whole.rowHeight, 1e-6));
     }
   });

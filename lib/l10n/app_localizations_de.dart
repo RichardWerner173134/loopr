@@ -200,6 +200,11 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String practiceMarkerNumbered(int number, String time) {
+    return '$number · $time';
+  }
+
+  @override
   String get practiceMarkerName => 'Benennen';
 
   @override
@@ -484,18 +489,4 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get practiceLoopEndReference => 'Ende B festlegen';
-
-  @override
-  String get practiceLayoutBar => 'Leiste';
-
-  @override
-  String get practiceLayoutSheet => 'Notenblatt';
-
-  @override
-  String get practiceLayoutDesk => 'Pult';
-
-  @override
-  String practiceLayoutSwitch(String layout) {
-    return 'Layout wechseln, jetzt $layout';
-  }
 }

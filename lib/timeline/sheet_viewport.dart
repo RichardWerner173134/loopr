@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'timeline_geometry.dart';
 
-class SheetViewport implements TimelineView {
+class SheetViewport {
   const SheetViewport._({
     required this.duration,
     required this.width,
@@ -31,14 +31,12 @@ class SheetViewport implements TimelineView {
   static const _idealRowHeight = 132.0;
   static const _minRowHeight = 112.0;
   static const _comfortablePixelsPerSecond = 14.0;
-  static const _maxPixelsPerSecond =
-      TimelineViewport.maxPixelsPerMicrosecond * Duration.microsecondsPerSecond;
+  static const _maxPixelsPerSecond = 500.0;
   static const _roundRowSeconds = [
     ...[1.0, 2.0, 5.0, 10.0, 15.0, 20.0, 30.0, 40.0, 60.0],
     ...[90.0, 120.0, 180.0, 300.0, 600.0],
   ];
 
-  @override
   final Duration duration;
   final double width;
   final double height;
@@ -77,9 +75,7 @@ class SheetViewport implements TimelineView {
     );
   }
 
-  @override
   bool get isWhole => rowSeconds >= _wholeRowSeconds * 0.9999;
-  @override
   bool get canZoomIn => rowSeconds > _minRowSeconds * 1.001;
 
   SheetViewport _with({
@@ -139,7 +135,7 @@ class SheetViewport implements TimelineView {
     if (isUnchanged) return this;
     final initial = SheetViewport.initial(newDuration, newWidth, newHeight);
     if (duration == Duration.zero) return initial;
-    final topTime = visibleRows.first.viewport.span!.from;
+    final topTime = visibleRows.first.viewport.span.from;
     final resized = hasDefaultZoom
         ? initial
         : initial._withRowSeconds(
@@ -160,8 +156,8 @@ class SheetViewport implements TimelineView {
 
   TimelineRow _row(int index) => TimelineRow(
     top: index * rowHeight - scrollY,
-    viewport: TimelineViewport.ofSpan(
-      (
+    viewport: TimelineViewport(
+      span: (
         from: _rowStart(index),
         to: index == rowCount - 1 ? duration : _rowStart(index + 1),
       ),
@@ -176,13 +172,10 @@ class SheetViewport implements TimelineView {
   int _rowIndexNear(double y) =>
       ((y + scrollY) / rowHeight).floor().clamp(0, rowCount - 1);
 
-  @override
   TimelineRow rowOf(Duration time) => _row(rowIndexOf(time));
 
-  @override
   TimelineRow rowNear(double y) => _row(_rowIndexNear(y));
 
-  @override
   List<TimelineRow> get visibleRows => [
     for (var i = _rowIndexNear(0); i <= _rowIndexNear(height - 0.01); i++)
       _row(i),
@@ -202,9 +195,7 @@ class SheetViewport implements TimelineView {
     return scrolledTo(current * rowHeight);
   }
 
-  @override
-  double distanceTo(TimelineView other) =>
-      other is SheetViewport && other.rowSeconds == rowSeconds
+  double distanceTo(SheetViewport other) => other.rowSeconds == rowSeconds
       ? (scrollY - other.scrollY).abs()
       : double.infinity;
 

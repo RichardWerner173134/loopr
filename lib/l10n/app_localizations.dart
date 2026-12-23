@@ -391,6 +391,12 @@ abstract class AppLocalizations {
   /// **'Marke bei {time} gesetzt'**
   String practiceMarkerAdded(String time);
 
+  /// No description provided for @practiceMarkerNumbered.
+  ///
+  /// In de, this message translates to:
+  /// **'{number} · {time}'**
+  String practiceMarkerNumbered(int number, String time);
+
   /// No description provided for @practiceMarkerName.
   ///
   /// In de, this message translates to:
@@ -840,30 +846,6 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Ende B festlegen'**
   String get practiceLoopEndReference;
-
-  /// No description provided for @practiceLayoutBar.
-  ///
-  /// In de, this message translates to:
-  /// **'Leiste'**
-  String get practiceLayoutBar;
-
-  /// No description provided for @practiceLayoutSheet.
-  ///
-  /// In de, this message translates to:
-  /// **'Notenblatt'**
-  String get practiceLayoutSheet;
-
-  /// No description provided for @practiceLayoutDesk.
-  ///
-  /// In de, this message translates to:
-  /// **'Pult'**
-  String get practiceLayoutDesk;
-
-  /// No description provided for @practiceLayoutSwitch.
-  ///
-  /// In de, this message translates to:
-  /// **'Layout wechseln, jetzt {layout}'**
-  String practiceLayoutSwitch(String layout);
 }
 
 class _AppLocalizationsDelegate

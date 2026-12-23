@@ -9,23 +9,19 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
 import 'drag_bubble_painter.dart';
+import 'sheet_scroller.dart';
+import 'sheet_viewport.dart';
 import 'text_painter_cache.dart';
 import 'timeline_controls.dart';
 import 'timeline_geometry.dart';
 import 'timeline_input.dart';
 import 'timeline_painters.dart';
-import 'timeline_scroller.dart';
 import 'timeline_style.dart';
 
 class TimelineSurface extends StatefulWidget {
-  const TimelineSurface({
-    super.key,
-    required this.data,
-    required this.createScroller,
-  });
+  const TimelineSurface({super.key, required this.data});
 
   final TimelineInput data;
-  final TimelineScrollerFactory createScroller;
 
   @override
   State<TimelineSurface> createState() => _TimelineSurfaceState();
@@ -38,9 +34,9 @@ class _TimelineSurfaceState extends State<TimelineSurface>
   static const _maxWaitForOwner = Duration(seconds: 1);
   static const _staleSemanticsDistance = 24.0;
 
-  late final TimelineScroller _scroller;
+  late final SheetScroller _scroller;
   final _texts = TextPainterCache();
-  late TimelineView _builtView = _scroller.view.value;
+  late SheetViewport _builtView = _scroller.view.value;
   late TimelineScene _scene;
   bool _isSemanticsRefreshScheduled = false;
 
@@ -55,12 +51,12 @@ class _TimelineSurfaceState extends State<TimelineSurface>
   Offset _gestureStart = Offset.zero;
 
   TimelineInput get _data => widget.data;
-  TimelineView get _view => _scroller.view.value;
+  SheetViewport get _view => _scroller.view.value;
 
   @override
   void initState() {
     super.initState();
-    _scroller = widget.createScroller(this);
+    _scroller = SheetScroller(this);
     _scroller.view.addListener(_refreshStaleSemantics);
     _data.position.addListener(_reportPosition);
     _reportPosition();
@@ -126,7 +122,6 @@ class _TimelineSurfaceState extends State<TimelineSurface>
     final loop = _data.loop;
     return TimelineScene(
       viewport: _view.visibleRows.first.viewport,
-      layout: TimelineLayout(_view.visibleRows.first.height),
       markers: markers,
       chords: draft?.applyToChords(_data.chords) ?? _data.chords,
       loop: resolveBoundLoop(draft?.applyToLoop(loop) ?? loop, markers),
@@ -161,10 +156,7 @@ class _TimelineSurfaceState extends State<TimelineSurface>
   void _onPointerDown(PointerDownEvent event) {
     _pointerCount++;
     _isMultiTouchSequence = _pointerCount > 1;
-    if (_isMultiTouchSequence) {
-      if (!_isDragging) _scroller.prepareZoom();
-      return;
-    }
+    if (_isMultiTouchSequence) return;
     _firstPointerDown = event.localPosition;
     _scroller.hold();
   }
@@ -196,7 +188,7 @@ class _TimelineSurfaceState extends State<TimelineSurface>
     if (_isDragging) {
       _dragTo(at);
     } else if (details.pointerCount > 1) {
-      _scroller.zoom(details.scale, _gestureStart, at);
+      _scroller.zoom(details.scale, _gestureStart);
     } else {
       _scroller.pan(_gestureStart, at);
     }

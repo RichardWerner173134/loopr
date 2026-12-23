@@ -4,14 +4,11 @@ import 'package:material_ui/material_ui.dart';
 import '../app/providers.dart';
 import '../domain/models.dart';
 import '../l10n/app_localizations.dart';
-import 'layouts/practice_layout.dart';
-import 'layouts/practice_layouts.dart';
 import 'practice_actions.dart';
 import 'practice_controller.dart';
 import 'practice_error_view.dart';
-import 'practice_header.dart';
+import 'practice_layout.dart';
 import 'practice_notice.dart';
-import 'practice_parts.dart';
 
 class PracticeScreen extends ConsumerStatefulWidget {
   const PracticeScreen({super.key, required this.song});
@@ -75,58 +72,35 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
   void _leave() => Navigator.of(context).pop();
 
   @override
-  Widget build(BuildContext context) {
-    final layout = ref.watch(practiceLayoutProvider);
-    return ListenableBuilder(
-      listenable: _controller,
-      builder: (context, _) {
-        final error = _controller.snapshot.error;
-        if (error != null) {
-          return PracticeErrorView(
-            song: widget.song,
-            error: error,
-            onRetry: _controller.retry,
-            onBack: _leave,
-          );
-        }
-        return Scaffold(
-          resizeToAvoidBottomInset: false,
-          body: SafeArea(
-            bottom: false,
-            child: NavigatorPopHandler<Object?>(
-              onPopWithResult: (_) => _sheetNavigator.currentState?.maybePop(),
-              child: LayoutBuilder(
-                builder: (context, constraints) =>
-                    _buildLayout(context, constraints.biggest, layout),
-              ),
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: _controller,
+    builder: (context, _) {
+      final error = _controller.snapshot.error;
+      if (error != null) {
+        return PracticeErrorView(
+          song: widget.song,
+          error: error,
+          onRetry: _controller.retry,
+          onBack: _leave,
+        );
+      }
+      return Scaffold(
+        resizeToAvoidBottomInset: false,
+        body: SafeArea(
+          bottom: false,
+          child: NavigatorPopHandler<Object?>(
+            onPopWithResult: (_) => _sheetNavigator.currentState?.maybePop(),
+            child: PracticeLayout(
+              actions: _actions,
+              video: _buildVideo(context),
+              videoMinSide: widget.song.source is YouTubeSource ? 200 : 160,
+              onBack: _leave,
             ),
           ),
-        );
-      },
-    );
-  }
-
-  Widget _buildLayout(
-    BuildContext context,
-    Size screen,
-    PracticeLayout layout,
-  ) {
-    final parts = PracticeParts(
-      actions: _actions,
-      header: PracticeHeader(
-        actions: _actions,
-        layoutName: layout.nameOf(AppLocalizations.of(context)),
-        layoutIcon: layout.icon,
-        onSwitchLayout: ref.read(practiceLayoutProvider.notifier).showNext,
-        onBack: _leave,
-      ),
-      video: _buildVideo(context),
-      videoMinSide: widget.song.source is YouTubeSource ? 200 : 160,
-    );
-    return screen.width > screen.height
-        ? layout.landscape(parts, screen)
-        : layout.portrait(parts, screen);
-  }
+        ),
+      );
+    },
+  );
 
   Widget? _buildVideo(BuildContext context) {
     final view = _controller.player.buildView(context);

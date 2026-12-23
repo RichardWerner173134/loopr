@@ -9,9 +9,6 @@ class PracticeHeader extends StatelessWidget {
   const PracticeHeader({
     super.key,
     required this.actions,
-    required this.layoutName,
-    required this.layoutIcon,
-    required this.onSwitchLayout,
     required this.onBack,
   });
 
@@ -19,9 +16,6 @@ class PracticeHeader extends StatelessWidget {
       MediaQuery.textScalerOf(context).scale(44).clamp(52, 76);
 
   final PracticeActions actions;
-  final String layoutName;
-  final IconData layoutIcon;
-  final VoidCallback onSwitchLayout;
   final VoidCallback onBack;
 
   @override
@@ -72,12 +66,6 @@ class PracticeHeader extends StatelessWidget {
           tooltip: l10n.practiceSpeed,
           highlighted: snapshot.speed != 1,
           onPressed: canChangeSpeed ? actions.chooseSpeed : null,
-        ),
-        QuietButton(
-          icon: layoutIcon,
-          label: layoutName,
-          tooltip: l10n.practiceLayoutSwitch(layoutName),
-          onPressed: onSwitchLayout,
         ),
         const SizedBox(width: 4),
       ],

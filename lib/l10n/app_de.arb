@@ -160,6 +160,17 @@
       }
     }
   },
+  "practiceMarkerNumbered": "{number} · {time}",
+  "@practiceMarkerNumbered": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "practiceMarkerName": "Benennen",
   "practiceMarkerNameTitle": "Marke benennen",
   "practiceMarkerDeleted": "Marke gelöscht",
@@ -388,16 +399,5 @@
   "practiceLoopSecondMarker": "Ende: Marke wählen",
   "practiceLoopEdgeFree": "Freier Punkt",
   "practiceLoopStartReference": "Anfang A festlegen",
-  "practiceLoopEndReference": "Ende B festlegen",
-  "practiceLayoutBar": "Leiste",
-  "practiceLayoutSheet": "Notenblatt",
-  "practiceLayoutDesk": "Pult",
-  "practiceLayoutSwitch": "Layout wechseln, jetzt {layout}",
-  "@practiceLayoutSwitch": {
-    "placeholders": {
-      "layout": {
-        "type": "String"
-      }
-    }
-  }
+  "practiceLoopEndReference": "Ende B festlegen"
 }

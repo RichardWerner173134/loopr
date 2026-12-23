@@ -49,7 +49,7 @@ Exception: one short line where a workaround would otherwise look like a mistake
 - Watch streams emit on listen and on change, sorted by position; songs by last opened or added.
 - `save*` inserts when `id` is null, otherwise updates. `addSong` returns the id of an existing
   source. Deleting a song deletes its markers, loops and chords.
-- `PracticeTimeline` only reports gestures; drag callbacks fire once, at the end.
+- `SheetTimeline` only reports gestures; drag callbacks fire once, at the end.
 
 ## Loops bound to markers
 
@@ -60,11 +60,10 @@ Exception: one short line where a workaround would otherwise look like a mistake
 - A bound edge and its marker are one point: moving the edge means saving the marker.
 - Deleting a marker turns its bound edges into free positions at the marker's last place.
 
-## Layout options
+## Practice screen
 
-- Behaviour lives in the controller and shared widgets. `lib/practice/layouts/` holds one thin file per
-  design, chosen at runtime, so that a rejected design is removed by deleting its file.
-- `SheetTimeline` takes the same parameters as `PracticeTimeline` and wraps the song over several rows.
+- One layout in `lib/practice/practice_layout.dart`: video, chords and the marker and loop buttons above
+  (beside in landscape), `SheetTimeline` over several rows in the remaining space, play at the lower right.
 
 ## Screens and sheets
 
@@ -74,5 +73,6 @@ Exception: one short line where a workaround would otherwise look like a mistake
 
 ## Timeline following
 
-- While playing and zoomed in, the playhead stays at a fixed place and the timeline moves.
-- Scrolling by hand stops following, without a timer. Pressing play always starts it again.
+- The song wraps over several rows. While playing, the playhead runs through them from left to right
+  and the sheet scrolls only at a row change, once the next row would be hidden.
+- Scrolling by hand stops following, without a timer. Pressing play or "Zum Cursor" starts it again.

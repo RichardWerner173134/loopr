@@ -2,7 +2,6 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/models.dart';
-import 'sheet_scroller.dart';
 import 'timeline_input.dart';
 import 'timeline_surface.dart';
 
@@ -40,7 +39,6 @@ class SheetTimeline extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => TimelineSurface(
-    createScroller: SheetScroller.new,
     data: TimelineInput(
       duration: duration,
       position: position,
