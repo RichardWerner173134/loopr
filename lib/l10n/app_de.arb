@@ -244,8 +244,6 @@
     }
   },
   "timelineNotReady": "Die Zeitleiste erscheint, sobald der Song geladen ist.",
-  "timelineLoopStart": "A",
-  "timelineLoopEnd": "B",
   "timelineLoopStartLabel": "Loop-Anfang",
   "timelineLoopEndLabel": "Loop-Ende",
   "timelineBoundLoopEdgeLabel": "{edge}, mit Marke verbunden",

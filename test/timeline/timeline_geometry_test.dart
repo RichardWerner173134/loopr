@@ -119,8 +119,8 @@ void main() {
       final s = scene(
         loop: LoopRegion(songId: 1, start: ms(100000), end: ms(100200)),
       );
-      final start = s.hit(115, layout.barY)! as LoopHandleTarget;
-      final end = s.hit(133, layout.barY)! as LoopHandleTarget;
+      final start = s.hit(115, layout.handleY)! as LoopHandleTarget;
+      final end = s.hit(133, layout.handleY)! as LoopHandleTarget;
       expect((start.isStart, end.isStart), (true, false));
     });
 
@@ -130,7 +130,7 @@ void main() {
         loop: LoopRegion(songId: 1, start: ms(100000), end: ms(200000)),
       );
       expect(s.hit(124, layout.markerFlagY), isA<MarkerTarget>());
-      expect(s.hit(118, layout.barY), isA<LoopHandleTarget>());
+      expect(s.hit(118, layout.handleY), isA<LoopHandleTarget>());
     });
 
     test('nearest marker wins, a name belongs to its marker', () {
@@ -139,7 +139,46 @@ void main() {
           (s.hit(x, layout.markerFlagY)! as MarkerTarget).marker.id;
       expect((idAt(130), idAt(146)), (1, 2));
       final named = scene(markers: [marker(1, 100000, 'Solo')]);
-      expect(named.hit(168, layout.markerFlagY), isA<MarkerTarget>());
+      expect(named.hit(164, layout.markerFlagY), isA<MarkerTarget>());
+    });
+
+    test('flags show the name or the number in time order', () {
+      final s = scene(
+        markers: [
+          marker(1, 200000),
+          marker(2, 20000),
+          marker(3, 100000, 'Solo'),
+        ],
+      );
+      expect(s.flags.map((flag) => flag.label), ['1', 'Solo', '3']);
+    });
+
+    test('crowded flags shrink instead of overlapping', () {
+      final s = scene(
+        markers: [
+          for (final (i, at) in [100, 105, 121, 136, 162].indexed)
+            marker(i, at * 1000),
+        ],
+      );
+      expect(s.flags.map((flag) => flag.label), ['', '2', '3', '4', '5']);
+      for (var i = 1; i < s.flags.length; i++) {
+        final gap = s.flags[i].left - s.flags[i - 1].right;
+        expect(gap, greaterThan(s.flags[i - 1].isDot ? -4 : 0));
+      }
+    });
+
+    test('a name at the end of the song hangs to the left', () {
+      final flag = scene(markers: [marker(1, 270000, 'Outro')]).flags.single;
+      expect(flag.label, 'Outro');
+      expect(flag.right, flag.x);
+    });
+
+    test('symbols keep their size when the timeline grows', () {
+      for (final height in [112.0, 200.0, 400.0]) {
+        final layout = TimelineLayout(height);
+        expect(layout.trackTop - layout.markerFlagY, 19);
+        expect(layout.trackBottom, greaterThan(layout.trackTop + 13));
+      }
     });
 
     test('crowded chords can be tapped but not dragged', () {

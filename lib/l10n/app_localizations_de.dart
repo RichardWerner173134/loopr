@@ -301,12 +301,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Die Zeitleiste erscheint, sobald der Song geladen ist.';
 
   @override
-  String get timelineLoopStart => 'A';
-
-  @override
-  String get timelineLoopEnd => 'B';
-
-  @override
   String get timelineLoopStartLabel => 'Loop-Anfang';
 
   @override

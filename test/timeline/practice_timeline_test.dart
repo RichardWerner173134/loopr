@@ -10,8 +10,8 @@ Duration sec(num n) => Duration(milliseconds: (n * 1000).round());
 
 const songWithOneDpPerSecond = Duration(seconds: 272);
 const chordY = 72.0;
-const markerY = 108.0;
-const barY = 134.0;
+const markerY = 107.0;
+const handleY = 130.0;
 const dragSlop = 17.0;
 
 class Harness {
@@ -96,14 +96,14 @@ final chord = ChordEvent(
   chord: const ChordSymbol('A', ChordQuality.minor),
 );
 final loop = LoopRegion(id: 3, songId: 1, start: sec(100), end: sec(200));
-const gripA = Offset(113, barY);
-const gripB = Offset(235, barY);
+const gripA = Offset(113, handleY);
+const gripB = Offset(235, handleY);
 
 void main() {
   testWidgets('tap seeks: empty space, marker and chord exactly', (t) async {
     final h = Harness();
     await h.pump(t, markers: [marker], chords: [chord]);
-    await t.tapAt(const Offset(224, barY));
+    await t.tapAt(const Offset(224, handleY));
     await t.tapAt(const Offset(130, markerY));
     await t.tapAt(const Offset(90, chordY));
     expect(h.seeks, [sec(200), marker.position, chord.position]);
@@ -221,7 +221,7 @@ void main() {
   testWidgets('unknown duration is calm and inert', (t) async {
     final h = Harness();
     await h.pump(t, duration: Duration.zero, markers: [marker]);
-    await t.tapAt(const Offset(160, barY));
+    await t.tapAt(const Offset(160, handleY));
     await t.longPressAt(const Offset(124, markerY));
     expect(h.seeks, isEmpty);
     expect(h.pressedMarkers, isEmpty);

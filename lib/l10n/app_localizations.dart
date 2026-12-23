@@ -553,18 +553,6 @@ abstract class AppLocalizations {
   /// **'Die Zeitleiste erscheint, sobald der Song geladen ist.'**
   String get timelineNotReady;
 
-  /// No description provided for @timelineLoopStart.
-  ///
-  /// In de, this message translates to:
-  /// **'A'**
-  String get timelineLoopStart;
-
-  /// No description provided for @timelineLoopEnd.
-  ///
-  /// In de, this message translates to:
-  /// **'B'**
-  String get timelineLoopEnd;
-
   /// No description provided for @timelineLoopStartLabel.
   ///
   /// In de, this message translates to:

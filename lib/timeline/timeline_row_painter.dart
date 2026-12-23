@@ -2,34 +2,12 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
-import '../l10n/app_localizations.dart';
-import 'text_painter_cache.dart';
+import '../domain/models.dart';
+import 'loop_brace_painter.dart';
+import 'marker_flag_painter.dart';
 import 'timeline_formats.dart';
 import 'timeline_geometry.dart';
-
-class TimelineStyle {
-  const TimelineStyle({
-    required this.theme,
-    required this.textScaler,
-    required this.l10n,
-    required this.texts,
-  });
-
-  final ThemeData theme;
-  final TextScaler textScaler;
-  final AppLocalizations l10n;
-  final TextPainterCache texts;
-
-  @override
-  bool operator ==(Object other) =>
-      other is TimelineStyle &&
-      other.theme == theme &&
-      other.textScaler == textScaler &&
-      other.l10n == l10n &&
-      other.texts == texts;
-  @override
-  int get hashCode => Object.hash(theme, textScaler, l10n, texts);
-}
+import 'timeline_style.dart';
 
 class TimelineRowPainter {
   TimelineRowPainter({
@@ -47,8 +25,7 @@ class TimelineRowPainter {
   static const _minLabelledChipWidth = 20.0;
   static const _crowdedChipWidth = 8.0;
   static const _minTextShrink = 0.6;
-  static const _minLabelledFlagWidth = 26.0;
-  static const _flagPadding = 7.0;
+  static const _strengthWhileOpeningAnotherLoop = 0.35;
 
   late final TimelineLayout _layout = scene.layout;
   late final TimelineViewport _viewport = scene.viewport;
@@ -57,13 +34,54 @@ class TimelineRowPainter {
 
   void paint(Canvas canvas, Size size) {
     _paintChordLane(canvas, size);
-    _paintLoopArea(canvas);
-    _paintBar(canvas);
+    _paintTrack(canvas);
     _paintRuler(canvas, size);
-    _paintLoopEdges(canvas);
-    _paintMarkerStems(canvas);
-    _paintMarkers(canvas, size);
-    _paintGrips(canvas);
+    _paintLoopAndMarkers(canvas);
+  }
+
+  void _paintTrack(Canvas canvas) => canvas.drawRRect(
+    RRect.fromRectAndRadius(
+      _layout.trackRect(_viewport),
+      TimelineLayout.trackRadius,
+    ),
+    Paint()..color = _colors.surfaceContainer,
+  );
+
+  void _paintLoopAndMarkers(Canvas canvas) {
+    final brace = LoopBracePainter(
+      canvas: canvas,
+      viewport: _viewport,
+      layout: _layout,
+      colors: _colors,
+      strength: pendingLoopStart == null ? 1 : _strengthWhileOpeningAnotherLoop,
+    );
+    final flags = MarkerFlagPainter(
+      canvas: canvas,
+      scene: scene,
+      dragged: dragged,
+      style: style,
+    );
+    final loop = scene.loop;
+    if (loop != null) brace.paintTint(loop.start, loop.end);
+    flags.paintLines();
+    if (loop != null) _paintBrace(brace, loop);
+    flags.paintFlags();
+  }
+
+  void _paintBrace(LoopBracePainter brace, LoopRegion loop) {
+    brace.paintBar(loop.start, loop.end);
+    for (final isStart in const [true, false]) {
+      if (!scene.showsLoopEdge(isStart: isStart)) continue;
+      brace.paintHandle(
+        isStart ? loop.start : loop.end,
+        isStart: isStart,
+        isLifted: switch (dragged) {
+          LoopHandleTarget(isStart: final draggedStart) =>
+            draggedStart == isStart,
+          _ => false,
+        },
+      );
+    }
   }
 
   void _paintChordLane(Canvas canvas, Size size) {
@@ -129,54 +147,6 @@ class TimelineRowPainter {
     );
   }
 
-  void _paintLoopArea(Canvas canvas) {
-    final loop = scene.loop;
-    if (loop == null) return;
-    final left = _viewport.leftOf(loop.start);
-    final right = _viewport.rightOf(loop.end);
-    if (right <= left) return;
-    canvas
-      ..drawRect(
-        Rect.fromLTRB(left, _layout.trackTop, right, _layout.barY),
-        Paint()..color = _colors.primary.withValues(alpha: 0.28),
-      )
-      ..drawRect(
-        Rect.fromLTRB(left, _layout.trackTop, right, _layout.trackTop + 2),
-        Paint()..color = _colors.primary,
-      );
-  }
-
-  void _paintBar(Canvas canvas) {
-    void paintSpan(double left, double right, Color color) {
-      if (right <= left) return;
-      final half = _layout.barThickness / 2;
-      canvas.drawRRect(
-        RRect.fromLTRBR(
-          left,
-          _layout.barY - half,
-          right,
-          _layout.barY + half,
-          Radius.circular(half),
-        ),
-        Paint()..color = color,
-      );
-    }
-
-    final span = _viewport.span;
-    paintSpan(
-      _viewport.timeToX(span?.from ?? Duration.zero),
-      _viewport.timeToX(span?.to ?? _viewport.duration),
-      _colors.surfaceContainerHighest,
-    );
-    final loop = scene.loop;
-    if (loop == null) return;
-    paintSpan(
-      _viewport.leftOf(loop.start),
-      _viewport.rightOf(loop.end),
-      _colors.primary,
-    );
-  }
-
   void _paintRuler(Canvas canvas, Size size) {
     final step = rulerStep(
       _viewport.pixelsPerMicrosecond,
@@ -191,9 +161,13 @@ class TimelineRowPainter {
       if (!_viewport.beginsHere(time)) continue;
       final x = _viewport.timeToX(time);
       canvas.drawRect(
+        Rect.fromLTRB(x - 0.5, _layout.trackTop, x + 0.5, _layout.trackBottom),
+        Paint()..color = _colors.outlineVariant.withValues(alpha: 0.5),
+      );
+      canvas.drawRect(
         Rect.fromLTRB(
           x - 0.5,
-          _layout.barY + _layout.barThickness / 2 + 2,
+          _layout.trackBottom + 1,
           x + 0.5,
           size.height - _layout.rulerHeight,
         ),
@@ -210,147 +184,6 @@ class TimelineRowPainter {
         isCentered: true,
       );
     }
-  }
-
-  void _paintMarkers(Canvas canvas, Size size) {
-    for (final flag in scene.flags) {
-      if (flag.right < 0 || flag.x > size.width) continue;
-      final isBound = scene.isBoundToLoop(flag.marker);
-      _paintFlag(canvas, flag);
-      final name = flag.marker.name ?? '';
-      if (name.isEmpty || flag.width < _minLabelledFlagWidth) continue;
-      _paintText(
-        canvas,
-        name,
-        Offset(flag.x + _flagPadding, flag.centerY),
-        _textTheme.labelLarge,
-        isBound ? _colors.onPrimary : _colors.onTertiary,
-        maxWidth: flag.width - _flagPadding - 2,
-      );
-    }
-  }
-
-  Color _flagColor(MarkerFlag flag) =>
-      scene.isBoundToLoop(flag.marker) ? _colors.primary : _colors.tertiary;
-
-  void _paintMarkerStems(Canvas canvas) {
-    for (final flag in scene.flags) {
-      final top = flag.centerY - _layout.flagHeight / 2;
-      canvas.drawRect(
-        Rect.fromLTRB(flag.x - 1.5, top, flag.x + 1.5, _layout.barY),
-        Paint()..color = _flagColor(flag),
-      );
-    }
-  }
-
-  void _paintFlag(Canvas canvas, MarkerFlag flag) {
-    final half = _layout.flagHeight / 2;
-    final top = flag.centerY - half;
-    final bottom = flag.centerY + half;
-    final paint = Paint()..color = _flagColor(flag);
-    final hasName = (flag.marker.name ?? '').isNotEmpty;
-    if (hasName) {
-      canvas.drawRRect(
-        RRect.fromLTRBAndCorners(
-          flag.x - 1.5,
-          top,
-          flag.right,
-          bottom,
-          topRight: const Radius.circular(5),
-          bottomRight: const Radius.circular(5),
-        ),
-        paint,
-      );
-    } else {
-      canvas.drawPath(
-        Path()
-          ..moveTo(flag.x, top)
-          ..lineTo(flag.right, flag.centerY)
-          ..lineTo(flag.x, bottom)
-          ..close(),
-        paint,
-      );
-    }
-  }
-
-  Iterable<({Duration time, bool isStart, bool isPending})>
-  get _visibleLoopEdges sync* {
-    final loop = scene.loop;
-    if (loop != null) {
-      for (final isStart in const [true, false]) {
-        if (!scene.showsLoopEdge(isStart: isStart)) continue;
-        final time = isStart ? loop.start : loop.end;
-        yield (time: time, isStart: isStart, isPending: false);
-      }
-    }
-    final pending = pendingLoopStart;
-    if (pending != null && _viewport.beginsHere(pending)) {
-      yield (time: pending, isStart: true, isPending: true);
-    }
-  }
-
-  void _paintLoopEdges(Canvas canvas) {
-    for (final edge in _visibleLoopEdges) {
-      final x = _viewport.timeToX(edge.time);
-      canvas.drawRect(
-        Rect.fromLTRB(
-          x - 1.5,
-          _layout.trackTop,
-          x + 1.5,
-          _layout.barY + _layout.gripHeight / 2,
-        ),
-        Paint()..color = _colors.primary,
-      );
-    }
-  }
-
-  void _paintGrips(Canvas canvas) {
-    for (final edge in _visibleLoopEdges) {
-      _paintGrip(
-        canvas,
-        edge.time,
-        isStart: edge.isStart,
-        isPending: edge.isPending,
-      );
-    }
-  }
-
-  void _paintGrip(
-    Canvas canvas,
-    Duration time, {
-    required bool isStart,
-    required bool isPending,
-  }) {
-    final center = Offset(scene.gripXAt(time, isStart: isStart), _layout.barY);
-    final rect = Rect.fromCenter(
-      center: center,
-      width: _layout.gripWidth,
-      height: _layout.gripHeight,
-    );
-    const round = Radius.circular(8);
-    final shape = RRect.fromRectAndCorners(
-      rect,
-      topLeft: isStart ? round : Radius.zero,
-      bottomLeft: isStart ? round : Radius.zero,
-      topRight: isStart ? Radius.zero : round,
-      bottomRight: isStart ? Radius.zero : round,
-    );
-    final primary = Paint()..color = _colors.primary;
-    canvas.drawRRect(shape, primary);
-    if (isPending) {
-      canvas.drawRRect(
-        shape.deflate(2),
-        Paint()..color = _colors.surfaceContainerHigh,
-      );
-    }
-    _paintText(
-      canvas,
-      isStart ? style.l10n.timelineLoopStart : style.l10n.timelineLoopEnd,
-      center,
-      _textTheme.titleSmall,
-      isPending ? _colors.primary : _colors.onPrimary,
-      isCentered: true,
-    );
   }
 
   void _paintText(

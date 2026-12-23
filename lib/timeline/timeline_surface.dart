@@ -8,13 +8,14 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
+import 'drag_bubble_painter.dart';
 import 'text_painter_cache.dart';
 import 'timeline_controls.dart';
 import 'timeline_geometry.dart';
 import 'timeline_input.dart';
 import 'timeline_painters.dart';
-import 'timeline_row_painter.dart';
 import 'timeline_scroller.dart';
+import 'timeline_style.dart';
 
 class TimelineSurface extends StatefulWidget {
   const TimelineSurface({
@@ -119,7 +120,7 @@ class _TimelineSurfaceState extends State<TimelineSurface>
     _draft = null;
   }
 
-  TimelineScene _buildScene() {
+  TimelineScene _buildScene(TimelineStyle style) {
     final draft = _draft;
     final markers = draft?.applyToMarkers(_data.markers) ?? _data.markers;
     final loop = _data.loop;
@@ -129,6 +130,7 @@ class _TimelineSurfaceState extends State<TimelineSurface>
       markers: markers,
       chords: draft?.applyToChords(_data.chords) ?? _data.chords,
       loop: resolveBoundLoop(draft?.applyToLoop(loop) ?? loop, markers),
+      measureLabel: style.measureMarkerLabel,
     );
   }
 
@@ -299,7 +301,8 @@ class _TimelineSurfaceState extends State<TimelineSurface>
         Size(constraints.maxWidth, canvasHeight),
       );
       _builtView = _view;
-      _scene = _buildScene();
+      final style = _styleOf(context);
+      _scene = _buildScene(style);
       return SizedBox(
         height: height,
         child: Column(
@@ -308,7 +311,7 @@ class _TimelineSurfaceState extends State<TimelineSurface>
               height: math.min(height, _controlsHeight),
               child: _buildControls(),
             ),
-            SizedBox(height: canvasHeight, child: _buildCanvas(context)),
+            SizedBox(height: canvasHeight, child: _buildCanvas(style)),
           ],
         ),
       );
@@ -324,7 +327,7 @@ class _TimelineSurfaceState extends State<TimelineSurface>
     onSeek: _data.onSeek,
   );
 
-  Widget _buildCanvas(BuildContext context) => Listener(
+  Widget _buildCanvas(TimelineStyle style) => Listener(
     onPointerDown: _onPointerDown,
     onPointerUp: _onPointerGone,
     onPointerCancel: _onPointerGone,
@@ -332,38 +335,49 @@ class _TimelineSurfaceState extends State<TimelineSurface>
       behavior: HitTestBehavior.opaque,
       excludeFromSemantics: true,
       gestures: _gestures(),
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          RepaintBoundary(
-            child: CustomPaint(painter: _timelinePainter(context)),
-          ),
-          RepaintBoundary(
-            child: CustomPaint(
-              painter: PlayheadPainter(
-                position: _scroller.playhead,
-                view: _scroller.view,
-                color: Theme.of(context).colorScheme.onSurface,
-                outline: Theme.of(context).colorScheme.surface,
-              ),
-            ),
-          ),
-        ],
-      ),
+      child: _buildLayers(style, _timelinePainter(style)),
     ),
   );
 
-  TimelinePainter _timelinePainter(BuildContext context) => TimelinePainter(
+  Widget _buildLayers(TimelineStyle style, TimelinePainter timeline) => Stack(
+    fit: StackFit.expand,
+    children: [
+      RepaintBoundary(child: CustomPaint(painter: timeline)),
+      RepaintBoundary(
+        child: CustomPaint(
+          painter: PlayheadPainter(
+            position: _scroller.playhead,
+            view: _scroller.view,
+            pendingLoopStart: _data.pendingLoopStart,
+            colors: style.theme.colorScheme,
+          ),
+        ),
+      ),
+      if (_isDragging)
+        IgnorePointer(
+          child: CustomPaint(
+            painter: DragBubblePainter(
+              timeline: timeline,
+              time: _draft!.position,
+            ),
+          ),
+        ),
+    ],
+  );
+
+  TimelineStyle _styleOf(BuildContext context) => TimelineStyle(
+    theme: Theme.of(context),
+    textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.2),
+    l10n: AppLocalizations.of(context),
+    texts: _texts,
+  );
+
+  TimelinePainter _timelinePainter(TimelineStyle style) => TimelinePainter(
     content: _scene,
     view: _scroller.view,
     pendingLoopStart: _data.pendingLoopStart,
     dragged: _isDragging ? _draft?.target : null,
-    style: TimelineStyle(
-      theme: Theme.of(context),
-      textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.2),
-      l10n: AppLocalizations.of(context),
-      texts: _texts,
-    ),
+    style: style,
     onSeek: _data.onSeek,
     onLongPress: _data.reportLongPress,
     onLoopChanged: _data.onLoopChanged,

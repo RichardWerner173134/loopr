@@ -9,10 +9,15 @@ class SheetHost extends StatelessWidget {
   @override
   Widget build(BuildContext context) => _HostedContent(
     content: child,
-    child: Navigator(
-      key: navigatorKey,
-      onGenerateRoute: (_) =>
-          MaterialPageRoute<void>(builder: (_) => const _HostedPage()),
+    // Route barriers hide everything painted before them from screen readers.
+    child: Semantics(
+      container: true,
+      explicitChildNodes: true,
+      child: Navigator(
+        key: navigatorKey,
+        onGenerateRoute: (_) =>
+            MaterialPageRoute<void>(builder: (_) => const _HostedPage()),
+      ),
     ),
   );
 }

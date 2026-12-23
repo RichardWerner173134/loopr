@@ -8,22 +8,39 @@ String formatTime(AppLocalizations l10n, Duration time) => l10n.practiceTime(
   NumberFormat('00', l10n.localeName).format(time.inSeconds % 60),
 );
 
-String formatPreciseTime(AppLocalizations l10n, Duration time) {
-  final hundredths = time.inMilliseconds % 60000 ~/ 10;
+String formatPreciseTime(AppLocalizations l10n, Duration time) =>
+    _formatFraction(l10n, time, pattern: '00.00', unitsPerSecond: 100);
+
+String _formatTenths(AppLocalizations l10n, Duration time) =>
+    _formatFraction(l10n, time, pattern: '00.0', unitsPerSecond: 10);
+
+String _formatFraction(
+  AppLocalizations l10n,
+  Duration time, {
+  required String pattern,
+  required int unitsPerSecond,
+}) {
+  final units = time.inMilliseconds % 60000 * unitsPerSecond ~/ 1000;
   return l10n.practiceTime(
     time.inMinutes,
-    NumberFormat('00.00', l10n.localeName).format(hundredths / 100),
+    NumberFormat(pattern, l10n.localeName).format(units / unitsPerSecond),
   );
 }
 
 String markerLabel(AppLocalizations l10n, Marker marker) =>
     marker.name ?? formatTime(l10n, marker.position);
 
-String loopRange(AppLocalizations l10n, LoopRegion loop) =>
-    l10n.practiceLoopRange(
-      formatTime(l10n, loop.start),
-      formatTime(l10n, loop.end),
-    );
+const _tenthsBelow = Duration(seconds: 2);
+
+String loopRange(AppLocalizations l10n, LoopRegion loop) {
+  final format = loop.end - loop.start < _tenthsBelow
+      ? _formatTenths
+      : formatTime;
+  return l10n.practiceLoopRange(
+    format(l10n, loop.start),
+    format(l10n, loop.end),
+  );
+}
 
 String loopLabel(AppLocalizations l10n, LoopRegion loop) =>
     loop.name ?? loopRange(l10n, loop);

@@ -656,6 +656,60 @@ void main() {
       );
     }
 
+    for (final (index, layout) in practiceLayouts.indexed) {
+      for (final isVideo in [true, false]) {
+        for (final size in const [Size(400, 860), Size(820, 370)]) {
+          testWidgets(
+            '${layout.nameOf(german)} exposes all controls to screen readers, '
+            'video $isVideo at $size',
+            (tester) async {
+              final semantics = tester.ensureSemantics();
+              player = FakePlayer(hasView: isVideo);
+              repository.addLoop(3000, 8000);
+              await open(
+                tester,
+                song: isVideo ? youTubeSong() : localSong(),
+                size: size,
+                layout: index,
+              );
+              final header = [
+                find.semantics.byLabel(
+                  RegExp(isVideo ? 'langer Titel' : 'Testlied'),
+                ),
+                for (final tooltip in [
+                  l10n.practiceBack,
+                  l10n.practiceSpeed,
+                  l10n.practiceLayoutSwitch(layout.nameOf(l10n)),
+                ])
+                  find.semantics.byPredicate((node) => node.tooltip == tooltip),
+              ];
+              final controls = [
+                for (final tooltip in [
+                  l10n.practicePlay,
+                  l10n.practiceSkipBack(5),
+                  l10n.practiceLoopMenu,
+                ])
+                  find.semantics.byPredicate((node) => node.tooltip == tooltip),
+                find.semantics.byLabel(l10n.practiceMarker),
+              ];
+              for (final target in [...header, ...controls]) {
+                expect(target, findsOne);
+              }
+              if (isVideo) {
+                expect(find.semantics.byLabel('video'), findsOne);
+              }
+              await tester.tap(find.byTooltip(l10n.practiceLoopMenu));
+              await tester.pumpAndSettle();
+              for (final target in header) {
+                expect(target, findsOne);
+              }
+              semantics.dispose();
+            },
+          );
+        }
+      }
+    }
+
     testWidgets('switching keeps player, position, loop and open sheet', (
       tester,
     ) async {

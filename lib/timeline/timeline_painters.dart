@@ -2,9 +2,11 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/models.dart';
+import 'loop_brace_painter.dart';
 import 'timeline_geometry.dart';
 import 'timeline_row_painter.dart';
 import 'timeline_row_semantics.dart';
+import 'timeline_style.dart';
 
 typedef _SceneInRow = ({TimelineRow row, TimelineScene scene});
 
@@ -47,6 +49,20 @@ class TimelinePainter extends CustomPainter {
     for (final (:scene, row: _) in _rows) scene,
   ];
   TimelineScene get scene => _rows.first.scene;
+
+  Offset? get draggedAnchor {
+    for (final (:row, :scene) in _rows) {
+      final anchor = switch (dragged) {
+        MarkerTarget(:final marker) => scene.anchorOfMarker(marker),
+        LoopHandleTarget(:final isStart) => scene.anchorOfHandle(
+          isStart: isStart,
+        ),
+        _ => null,
+      };
+      if (anchor != null) return anchor.translate(0, row.top);
+    }
+    return null;
+  }
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -110,26 +126,54 @@ class PlayheadPainter extends CustomPainter {
   PlayheadPainter({
     required this.position,
     required this.view,
-    required this.color,
-    required this.outline,
+    required this.pendingLoopStart,
+    required this.colors,
   }) : super(repaint: Listenable.merge([position, view]));
 
   final ValueListenable<Duration> position;
   final ValueListenable<TimelineView> view;
-  final Color color;
-  final Color outline;
+  final Duration? pendingLoopStart;
+  final ColorScheme colors;
 
   @override
   void paint(Canvas canvas, Size size) {
+    canvas.clipRect(Offset.zero & size);
     final time = clampTime(position.value, view.value.duration);
+    _paintOpeningLoop(canvas, time);
+    _paintPlayhead(canvas, size, time);
+  }
+
+  void _paintOpeningLoop(Canvas canvas, Duration time) {
+    final start = pendingLoopStart;
+    if (start == null) return;
+    for (final row in view.value.visibleRows) {
+      final viewport = row.viewport;
+      final brace = LoopBracePainter(
+        canvas: canvas,
+        viewport: viewport,
+        layout: TimelineLayout(row.height),
+        colors: colors,
+      );
+      canvas
+        ..save()
+        ..translate(0, row.top);
+      if (viewport.overlaps(start, time)) {
+        brace
+          ..paintTint(start, time)
+          ..paintBar(start, time);
+      }
+      if (viewport.beginsHere(start)) brace.paintHandle(start, isStart: true);
+      canvas.restore();
+    }
+  }
+
+  void _paintPlayhead(Canvas canvas, Size size, Duration time) {
     final row = view.value.rowOf(time);
     final layout = TimelineLayout(row.height);
-    final knob = layout.gripWidth / 3;
+    final knob = layout.playheadKnob;
     final x = row.viewport.timeToX(time);
     if (x < -knob || x > size.width + knob) return;
-    canvas
-      ..clipRect(Offset.zero & size)
-      ..translate(0, row.top);
+    canvas.translate(0, row.top);
     final line = Rect.fromLTRB(
       x - 1.5,
       0,
@@ -137,15 +181,15 @@ class PlayheadPainter extends CustomPainter {
       row.height - layout.rulerHeight,
     );
     canvas
-      ..drawRect(line.inflate(1), Paint()..color = outline)
-      ..drawRect(line, Paint()..color = color)
+      ..drawRect(line.inflate(1), Paint()..color = colors.surface)
+      ..drawRect(line, Paint()..color = colors.onSurface)
       ..drawPath(
         Path()
           ..moveTo(x - knob, 0)
           ..lineTo(x + knob, 0)
           ..lineTo(x, knob * 1.4)
           ..close(),
-        Paint()..color = color,
+        Paint()..color = colors.onSurface,
       );
   }
 
@@ -153,6 +197,6 @@ class PlayheadPainter extends CustomPainter {
   bool shouldRepaint(PlayheadPainter old) =>
       position != old.position ||
       view != old.view ||
-      color != old.color ||
-      outline != old.outline;
+      pendingLoopStart != old.pendingLoopStart ||
+      colors != old.colors;
 }

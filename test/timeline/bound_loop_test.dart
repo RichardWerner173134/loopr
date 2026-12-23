@@ -16,8 +16,8 @@ final bound = LoopRegion(
 );
 
 void main() {
-  const flag = Offset(130, 109);
-  const gripA = Offset(113, 134);
+  const flag = Offset(130, 107);
+  const gripA = Offset(113, 130);
 
   TimelineScene scene(WidgetTester t) => painter(t).scene;
 
@@ -94,6 +94,6 @@ void main() {
     final tall = build(300).flags;
     expect(small.first.right, lessThanOrEqualTo(small.last.x));
     expect(tall.first.centerY, lessThan(tall.last.centerY));
-    expect(tall.first.width, greaterThan(70));
+    expect(tall.first.width, greaterThan(60));
   });
 }

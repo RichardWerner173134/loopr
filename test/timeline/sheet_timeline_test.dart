@@ -90,7 +90,7 @@ class Sheet {
   }
 
   Offset flagAt(Duration time) => _inRow(time, (layout) => layout.markerFlagY);
-  Offset barAt(Duration time) => _inRow(time, (layout) => layout.barY);
+  Offset barAt(Duration time) => _inRow(time, (layout) => layout.handleY);
   Offset chordAt(Duration time) => _inRow(time, (_) => 24);
 
   Future<TestGesture> drag(Offset from, Offset by) async {

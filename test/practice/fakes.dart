@@ -99,10 +99,14 @@ class FakePlayer implements PlayerPort {
 
   @override
   Widget? buildView(BuildContext context) => hasView
-      ? const ColoredBox(
+      ? ColoredBox(
           key: viewKey,
-          color: Color(0xFF000000),
-          child: SizedBox.expand(),
+          color: const Color(0xFF000000),
+          child: Semantics(
+            container: true,
+            label: 'video',
+            child: const SizedBox.expand(),
+          ),
         )
       : null;
 

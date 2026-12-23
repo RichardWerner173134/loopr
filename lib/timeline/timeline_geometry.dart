@@ -1,6 +1,8 @@
 import 'dart:math' as math;
+import 'dart:ui' show Offset, Radius, Rect;
 
 import '../domain/models.dart';
+import 'marker_flags.dart';
 
 const minLoopLength = Duration(milliseconds: 200);
 const minTouchTarget = 48.0;
@@ -122,6 +124,11 @@ class TimelineViewport implements TimelineView {
     final span = this.span;
     if (span == null) return true;
     return time <= span.to && (time > span.from || time <= Duration.zero);
+  }
+
+  bool overlaps(Duration from, Duration to) {
+    final span = this.span;
+    return from < to && (span == null || (from < span.to && to > span.from));
   }
 
   double leftOf(Duration from) =>
@@ -269,10 +276,18 @@ LoopRegion? resolveBoundLoop(LoopRegion? loop, List<Marker> markers) {
 class TimelineLayout {
   const TimelineLayout(this.height);
 
+  static const flagHeight = 20.0;
+  static const braceThickness = 6.0;
+  static const handleWidth = 12.0;
+  static const handleHeight = 20.0;
+  static const trackRadius = Radius.circular(4);
   static const _smallHeight = 112.0;
   static const _largeHeight = 420.0;
-  static const _maxFlagLevels = 3;
+  static const _laneGap = 1.0;
   static const _flagGap = 3.0;
+  static const _minTrackHeight = 14.0;
+  static const _heightPerExtraFlagLevel = 28.0;
+  static const _maxFlagLevels = 3;
 
   final double height;
 
@@ -283,41 +298,46 @@ class TimelineLayout {
 
   double get chordLaneHeight =>
       math.min(height * 0.43, _scaled(minTouchTarget, 100));
-  double get trackTop => chordLaneHeight;
   double get textScale => _scaled(1, 1.5);
   double get rulerHeight => _scaled(14, 21);
-  double get flagHeight => _scaled(22, 42);
-  double get gripWidth => _scaled(22, 28);
-  double get gripHeight => _scaled(32, 68);
-  double get barThickness => _scaled(8, 14);
+  double get tickHeight => _scaled(4, 10);
+  double get playheadKnob => _scaled(7.3, 9.3);
 
-  double get barY =>
-      math.max(trackTop + 12, height - rulerHeight - gripHeight / 2 - 1);
+  double get trackBottom => height - rulerHeight - tickHeight - 1;
+  double get _braceTopWithOneLevel =>
+      chordLaneHeight + _laneGap + flagHeight + _flagGap;
+  double get _spareHeight =>
+      trackBottom - _braceTopWithOneLevel - braceThickness - _minTrackHeight;
+
+  int get flagLevels =>
+      1 +
+      (_spareHeight / _heightPerExtraFlagLevel).floor().clamp(
+        0,
+        _maxFlagLevels - 1,
+      );
+
+  double get braceTop =>
+      _braceTopWithOneLevel + (flagLevels - 1) * (flagHeight + _flagGap);
+  double get trackTop => braceTop + braceThickness;
+  double get handleY => braceTop + handleHeight / 2;
   double get markerFlagY => flagY(0);
 
   double flagY(int level) =>
-      trackTop + 2 + flagHeight / 2 + level * (flagHeight + _flagGap);
+      braceTop - flagHeight / 2 - _flagGap - level * (flagHeight + _flagGap);
 
-  int get flagLevels {
-    final room = barY - gripHeight / 2 - trackTop;
-    return (room / (flagHeight + _flagGap)).floor().clamp(1, _maxFlagLevels);
-  }
-}
+  Rect trackRect(TimelineViewport viewport) => Rect.fromLTRB(
+    viewport.timeToX(viewport.span?.from ?? Duration.zero),
+    trackTop,
+    viewport.timeToX(viewport.span?.to ?? viewport.duration),
+    math.max(trackTop + 1, trackBottom),
+  );
 
-class MarkerFlag {
-  MarkerFlag({
-    required this.marker,
-    required this.x,
-    required this.centerY,
-    required this.width,
-  });
-
-  final Marker marker;
-  final double x;
-  final double centerY;
-  double width;
-
-  double get right => x + width;
+  Rect handleRect(double edgeX, {required bool isStart}) => Rect.fromLTWH(
+    isStart ? edgeX - handleWidth : edgeX,
+    braceTop,
+    handleWidth,
+    handleHeight,
+  );
 }
 
 sealed class TimelineTarget {
@@ -354,6 +374,7 @@ class TimelineScene {
     required List<Marker> markers,
     required List<ChordEvent> chords,
     this.loop,
+    this.measureLabel = estimateLabelWidth,
   }) : markers = [...markers]..sort((a, b) => a.position.compareTo(b.position)),
        chords = [...chords]..sort((a, b) => a.position.compareTo(b.position));
 
@@ -363,6 +384,7 @@ class TimelineScene {
     this.markers,
     this.chords,
     this.loop,
+    this.measureLabel,
   );
 
   TimelineScene withViewport(TimelineViewport viewport) =>
@@ -372,19 +394,18 @@ class TimelineScene {
         markers,
         chords,
         loop,
+        measureLabel,
       );
 
   static const minDraggableChordGap = 24.0;
   static const _chipReachLeft = 12.0;
-  static const _flagPadding = 8.0;
-  static const _letterWidth = 7.6;
-  static const _maxFlagLetters = 14;
 
   final TimelineViewport viewport;
   final TimelineLayout layout;
   final List<Marker> markers;
   final List<ChordEvent> chords;
   final LoopRegion? loop;
+  final LabelMeasure measureLabel;
 
   double chordX(int i) => viewport.timeToX(chords[i].position);
   double _gapAfterChord(int i) =>
@@ -394,52 +415,11 @@ class TimelineScene {
   double chordChipWidth(int i) =>
       math.min(_maxChipWidth, _gapAfterChord(i) - 2);
 
-  double get _emptyFlagWidth => layout.flagHeight * 0.8;
-
-  double _wantedFlagWidth(Marker marker) {
-    final letters = math.min((marker.name ?? '').length, _maxFlagLetters);
-    if (letters == 0) return _emptyFlagWidth;
-    return letters * _letterWidth * layout.textScale + 2 * _flagPadding;
-  }
-
-  late final List<MarkerFlag> flags = _arrangeFlags();
-
-  List<MarkerFlag> _arrangeFlags() {
-    final lastInLevel = List<MarkerFlag?>.filled(layout.flagLevels, null);
-    final flags = <MarkerFlag>[];
-    for (final marker in markers) {
-      if (!viewport.beginsHere(marker.position)) continue;
-      final x = viewport.timeToX(marker.position);
-      final level = _freestLevel(lastInLevel, x);
-      final previous = lastInLevel[level];
-      if (previous != null && previous.right > x - 2) {
-        previous.width = math.max(3, x - 2 - previous.x);
-      }
-      final flag = MarkerFlag(
-        marker: marker,
-        x: x,
-        centerY: layout.flagY(level),
-        width: _wantedFlagWidth(marker),
-      );
-      lastInLevel[level] = flag;
-      flags.add(flag);
-    }
-    return flags;
-  }
-
-  static int _freestLevel(List<MarkerFlag?> lastInLevel, double x) {
-    var freest = 0;
-    var earliestRight = double.infinity;
-    for (final (level, flag) in lastInLevel.indexed) {
-      final right = flag?.right ?? double.negativeInfinity;
-      if (right <= x - 2) return level;
-      if (right < earliestRight) {
-        freest = level;
-        earliestRight = right;
-      }
-    }
-    return freest;
-  }
+  late final List<MarkerFlag> flags = MarkerFlagArranger(
+    viewport: viewport,
+    layout: layout,
+    measure: measureLabel,
+  ).arrange(markers);
 
   bool isBoundToLoop(Marker marker) =>
       marker.id != null &&
@@ -453,11 +433,20 @@ class TimelineScene {
         : viewport.endsHere(loop.end);
   }
 
-  double gripXAt(Duration time, {required bool isStart}) =>
-      viewport.timeToX(time) + (isStart ? -1 : 1) * layout.gripWidth / 2;
+  Offset? anchorOfMarker(Marker marker) {
+    for (final flag in flags) {
+      if (isSameMarker(marker, flag.marker)) return Offset(flag.x, flag.top);
+    }
+    return null;
+  }
 
-  double gripX(LoopRegion loop, {required bool isStart}) =>
-      gripXAt(isStart ? loop.start : loop.end, isStart: isStart);
+  Offset? anchorOfHandle({required bool isStart}) =>
+      showsLoopEdge(isStart: isStart)
+      ? Offset(
+          viewport.timeToX(isStart ? loop!.start : loop!.end),
+          layout.braceTop,
+        )
+      : null;
 
   TimelineTarget? hit(double x, double y) {
     if (y >= layout.chordLaneHeight) return _hitTrack(x, y);
@@ -506,8 +495,30 @@ class TimelineScene {
     return nearest;
   }
 
-  static double _outside(double distance, double halfSize) =>
-      math.max(0, distance.abs() - halfSize);
+  static double _squaredDistance(double x, double y, Rect shape) {
+    double outside(double value, double from, double to) =>
+        math.max(0, math.max(from - value, value - to));
+    final dx = outside(x, shape.left, shape.right);
+    final dy = outside(y, shape.top, shape.bottom);
+    return dx * dx + dy * dy;
+  }
+
+  Rect _touchArea(Offset center) {
+    final area = Rect.fromCenter(
+      center: center,
+      width: minTouchTarget,
+      height: minTouchTarget,
+    );
+    final hidden = math.max(0.0, layout.chordLaneHeight - area.top);
+    return area.shift(Offset(0, hidden));
+  }
+
+  Rect flagTouchArea(MarkerFlag flag) =>
+      _touchArea(Offset(flag.x, flag.centerY));
+
+  Rect handleTouchArea(Duration time, {required bool isStart}) => _touchArea(
+    layout.handleRect(viewport.timeToX(time), isStart: isStart).center,
+  );
 
   Iterable<(TimelineTarget, double)> _loopHandlesNear(
     double x,
@@ -515,41 +526,32 @@ class TimelineScene {
   ) sync* {
     final loop = this.loop;
     if (loop == null) return;
-    const reach = minTouchTarget / 2;
     for (final isStart in const [true, false]) {
       if (!showsLoopEdge(isStart: isStart)) continue;
-      final dx = x - gripX(loop, isStart: isStart);
-      final dy = y - layout.barY;
-      if (dx.abs() > reach ||
-          dy.abs() > math.max(reach, layout.gripHeight / 2)) {
-        continue;
-      }
-      final outsideX = _outside(dx, layout.gripWidth / 2);
-      final outsideY = _outside(dy, layout.gripHeight / 2);
+      final edge = isStart ? loop.start : loop.end;
+      if (!_touches(handleTouchArea(edge, isStart: isStart), x, y)) continue;
       yield (
         LoopHandleTarget(loop, isStart: isStart),
-        outsideX * outsideX + outsideY * outsideY,
+        _squaredDistance(
+          x,
+          y,
+          layout.handleRect(viewport.timeToX(edge), isStart: isStart),
+        ),
       );
     }
   }
 
   Iterable<(TimelineTarget, double)> _markersNear(double x, double y) sync* {
-    const reach = minTouchTarget / 2;
     for (final flag in flags) {
-      final dy = y - flag.centerY;
-      final isInReach =
-          x >= flag.x - reach &&
-          x <= flag.x + math.max(reach, flag.width) &&
-          dy.abs() <= reach;
-      if (!isInReach) continue;
-      final outsideX = _outside(x - flag.x - flag.width / 2, flag.width / 2);
-      final outsideY = _outside(dy, layout.flagHeight / 2);
-      yield (
-        MarkerTarget(flag.marker),
-        outsideX * outsideX + outsideY * outsideY,
-      );
+      final isTouched =
+          _touches(flagTouchArea(flag), x, y) || _touches(flag.rect, x, y);
+      if (!isTouched) continue;
+      yield (MarkerTarget(flag.marker), _squaredDistance(x, y, flag.rect));
     }
   }
+
+  static bool _touches(Rect area, double x, double y) =>
+      x >= area.left && x <= area.right && y >= area.top && y <= area.bottom;
 
   bool hasSameContentAs(TimelineScene other) =>
       layout.height == other.layout.height &&

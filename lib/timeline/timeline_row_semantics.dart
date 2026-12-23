@@ -63,11 +63,7 @@ class TimelineRowSemantics {
       final time = formatTime(marker.position);
       yield _itemSemantics(
         key: 'marker${marker.id ?? marker.position}',
-        rect: Rect.fromCenter(
-          center: Offset(flag.x, flag.centerY),
-          width: minTouchTarget,
-          height: minTouchTarget,
-        ),
+        rect: scene.flagTouchArea(flag),
         label: name.isEmpty
             ? l10n.timelineMarkerUnnamedLabel(time)
             : l10n.timelineMarkerLabel(name, time),
@@ -118,7 +114,7 @@ class TimelineRowSemantics {
     final earlier = movedBy(-_accessibleLoopStep);
     return CustomPainterSemantics(
       key: ValueKey(isStart ? 'loopStart' : 'loopEnd'),
-      rect: _gripTouchRect(scene.gripX(loop, isStart: isStart)),
+      rect: scene.handleTouchArea(edgeOf(loop), isStart: isStart),
       properties: SemanticsProperties(
         label: _loopHandleLabel(loop, isStart: isStart),
         textDirection: TextDirection.ltr,
@@ -137,7 +133,7 @@ class TimelineRowSemantics {
     if (pending == null || !_viewport.beginsHere(pending)) return;
     yield CustomPainterSemantics(
       key: const ValueKey('pendingLoop'),
-      rect: _gripTouchRect(scene.gripXAt(pending, isStart: true)),
+      rect: scene.handleTouchArea(pending, isStart: true),
       properties: SemanticsProperties(
         label: l10n.timelinePendingLoopLabel(formatTime(pending)),
         textDirection: TextDirection.ltr,
@@ -152,10 +148,4 @@ class TimelineRowSemantics {
     final isBound = (isStart ? loop.startMarkerId : loop.endMarkerId) != null;
     return isBound ? l10n.timelineBoundLoopEdgeLabel(label) : label;
   }
-
-  Rect _gripTouchRect(double x) => Rect.fromCenter(
-    center: Offset(x, _layout.barY),
-    width: minTouchTarget,
-    height: minTouchTarget,
-  );
 }
