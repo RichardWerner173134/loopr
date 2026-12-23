@@ -11,6 +11,7 @@ In PowerShell 7, im Projektordner:
 .\dev.ps1 phone      # nur Handy
 .\dev.ps1 emulator   # nur Emulator
 .\dev.ps1 install    # fertige App aufs Handy, läuft danach ohne Kabel
+.\dev.ps1 devices    # prüfen, ob das Handy erkannt wird
 .\dev.ps1 test       # Code-Prüfung und automatische Tests
 .\dev.ps1 apk        # nur APK bauen
 ```
@@ -35,4 +36,4 @@ In PowerShell 7, im Projektordner:
 
 ## Aufbau
 
-Bereiche und Schnittstellen: [docs/architecture.md](docs/architecture.md). Texte: `lib/l10n/app_de.arb`.
+Bereiche und Schnittstellen: [docs/architecture.md](docs/architecture.md). Installierte Werkzeuge: [docs/tooling.md](docs/tooling.md). Texte: `lib/l10n/app_de.arb`.

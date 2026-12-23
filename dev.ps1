@@ -1,5 +1,5 @@
 param(
-    [ValidateSet('run', 'phone', 'emulator', 'install', 'test', 'apk')]
+    [ValidateSet('run', 'phone', 'emulator', 'install', 'devices', 'test', 'apk')]
     [string]$Task = 'run'
 )
 
@@ -56,6 +56,13 @@ function Get-EmulatorId {
     throw 'Der Emulator ist nach 5 Minuten noch nicht bereit.'
 }
 
+function Show-Devices {
+    $devices = @(Get-ConnectedDevices)
+    if ($devices) { $devices | Format-Table -AutoSize | Out-Host }
+    $phone = Get-PhoneId
+    Write-Host "Handy bereit: $phone"
+}
+
 function Install-ReleaseOnPhone {
     $phone = Get-PhoneId
     flutter build apk --release
@@ -73,6 +80,7 @@ switch ($Task) {
     'phone' { $device = Get-PhoneId; flutter run -d $device }
     'emulator' { $device = Get-EmulatorId; flutter run -d $device }
     'install' { Install-ReleaseOnPhone }
+    'devices' { Show-Devices }
     'test' {
         flutter analyze
         $analyzeExit = $LASTEXITCODE
