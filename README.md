@@ -12,6 +12,7 @@ In PowerShell 7, im Projektordner:
 .\dev.ps1 emulator   # nur Emulator
 .\dev.ps1 install    # fertige App aufs Handy, läuft danach ohne Kabel
 .\dev.ps1 devices    # prüfen, ob das Handy erkannt wird
+.\dev.ps1 ui         # App im Emulator automatisch durchklicken (Maestro)
 .\dev.ps1 test       # Code-Prüfung und automatische Tests
 .\dev.ps1 apk        # nur APK bauen
 ```

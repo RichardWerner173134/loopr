@@ -10,6 +10,7 @@ Stand: 23.12.2026, Windows 11.
 | Android NDK 28.2.13676358 | `%LOCALAPPDATA%\Android\Sdk\ndk` | 2,2 GB |
 | Android-Plattformen 35 und 36 | `%LOCALAPPDATA%\Android\Sdk\platforms` | 0,3 GB |
 | CMake 3.22.1 | `%LOCALAPPDATA%\Android\Sdk\cmake` | 44 MB |
+| Maestro 2.14.0 (UI-Tests) | `%USERPROFILE%\develop\maestro` | 0,4 GB |
 | Dart-Pakete | `%LOCALAPPDATA%\Pub\Cache` | 0,8 GB |
 | Gradle-Cache, evtl. teils schon vorher da | `%USERPROFILE%\.gradle` | 6,7 GB |
 | Build-Dateien, nicht in Git | `build`, `.dart_tool` im Projekt | 2,5 GB |
@@ -27,6 +28,15 @@ NDK, Plattformen und CMake hat der erste Android-Build selbst nachinstalliert.
 - Flutter: JDK 21 und Android-SDK-Pfad fest eingestellt, Nutzungsstatistik aus (`flutter config`)
 - Flutter steht nicht im `PATH`, `dev.ps1` findet es selbst
 - Git, nur in diesem Repo: Name, E-Mail, Signieren aus, Remote `origin`
+
+## MCP-Server für Claude Code
+
+Nur lokal für dieses Projekt eingetragen, nicht im Repo. Anzeigen mit `claude mcp list`, entfernen mit `claude mcp remove <name> -s local`.
+
+- `flutter`: offizieller Dart- und Flutter-Server, für Hot Reload, Widget-Baum und Laufzeitfehler
+- `maestro`: App im Emulator oder auf dem Handy bedienen und prüfen
+
+Maestro-Abläufe liegen in `.maestro/`. Sie legen ein YouTube-Testvideo in der Bibliothek an, deshalb laufen sie mit `dev.ps1 ui` nur im Emulator.
 
 ## Hintergrundprozesse
 

@@ -1,0 +1,20 @@
+appId: app.loopr.loopr
+---
+- launchApp
+- tapOn: "Song hinzufügen"
+- tapOn: "YouTube-Link.*"
+- tapOn: "Link zum Video.*"
+- inputText: "https://youtu.be/M7lc1UVf-VE"
+- tapOn: "Hinzufügen"
+- extendedWaitUntil:
+    visible: "Abspielen"
+    timeout: 20000
+- tapOn: "Abspielen"
+- extendedWaitUntil:
+    visible: "Pause"
+    timeout: 10000
+- tapOn: "Marke"
+- tapOn: "Zurück zu [0-9].*"
+- assertVisible: "Pause"
+- tapOn: "Pause"
+- assertVisible: "Abspielen"

@@ -1,5 +1,5 @@
 param(
-    [ValidateSet('run', 'phone', 'emulator', 'install', 'devices', 'test', 'apk')]
+    [ValidateSet('run', 'phone', 'emulator', 'install', 'devices', 'ui', 'test', 'apk')]
     [string]$Task = 'run'
 )
 
@@ -63,6 +63,20 @@ function Show-Devices {
     Write-Host "Handy bereit: $phone"
 }
 
+function Test-UiOnEmulator {
+    $maestro = Join-Path $env:USERPROFILE 'develop\maestro\bin\maestro.bat'
+    if (-not (Test-Path $maestro)) { throw "Maestro fehlt: $maestro (siehe docs/tooling.md)" }
+    $env:JAVA_HOME = (flutter config --machine | ConvertFrom-Json).'jdk-dir'
+    $env:ANDROID_HOME = $sdk
+    $env:MAESTRO_CLI_NO_ANALYTICS = '1'
+    $device = Get-EmulatorId
+    flutter build apk --debug --target-platform android-x64
+    if ($LASTEXITCODE -ne 0) { return }
+    & $adb -s $device install -r 'build\app\outputs\flutter-apk\app-debug.apk'
+    if ($LASTEXITCODE -ne 0) { return }
+    & $maestro --device $device test .maestro
+}
+
 function Install-ReleaseOnPhone {
     $phone = Get-PhoneId
     flutter build apk --release
@@ -81,6 +95,7 @@ switch ($Task) {
     'emulator' { $device = Get-EmulatorId; flutter run -d $device }
     'install' { Install-ReleaseOnPhone }
     'devices' { Show-Devices }
+    'ui' { Test-UiOnEmulator }
     'test' {
         flutter analyze
         $analyzeExit = $LASTEXITCODE
