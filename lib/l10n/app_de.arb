@@ -1,0 +1,317 @@
+{
+  "@@locale": "de",
+  "appTitle": "Loopr",
+  "commonCancel": "Abbrechen",
+  "commonDelete": "Löschen",
+  "commonSave": "Speichern",
+  "commonRename": "Umbenennen",
+  "libraryTitle": "Meine Songs",
+  "libraryAdd": "Song hinzufügen",
+  "libraryAddFile": "Datei",
+  "libraryAddFileHint": "Audio oder Video von diesem Gerät",
+  "libraryAddYouTube": "YouTube-Link",
+  "libraryAddYouTubeHint": "Video zum Üben, braucht Internet",
+  "libraryEmptyTitle": "Noch keine Songs",
+  "libraryEmptyBody": "Tippe auf +, um eine Datei oder ein YouTube-Video hinzuzufügen.",
+  "librarySourceAudio": "Audiodatei",
+  "librarySourceVideo": "Videodatei",
+  "librarySourceYouTube": "YouTube",
+  "librarySongMenu": "Optionen für {title}",
+  "@librarySongMenu": {"placeholders": {"title": {"type": "String"}}},
+  "libraryLinkLabel": "Link zum Video",
+  "libraryLinkInvalid": "Das ist kein gültiger YouTube-Link.",
+  "libraryTitleLabel": "Titel",
+  "libraryTitleOptionalLabel": "Titel (optional)",
+  "libraryAddConfirm": "Hinzufügen",
+  "libraryYouTubeDefaultTitle": "YouTube-Video vom {date}",
+  "@libraryYouTubeDefaultTitle": {"placeholders": {"date": {"type": "DateTime", "format": "yMd"}}},
+  "libraryUntitled": "Ohne Titel",
+  "libraryRenameTitle": "Song umbenennen",
+  "libraryDeleteTitle": "Song löschen?",
+  "libraryDeleteBody": "„{title}“ wird mit allen Marken, Loops und Akkorden gelöscht. Die Datei oder das Video selbst bleibt erhalten.",
+  "@libraryDeleteBody": {"placeholders": {"title": {"type": "String"}}},
+  "librarySharedInvalid": "Der geteilte Text enthält keinen YouTube-Link.",
+  "libraryLoadFailed": "Deine Songs konnten nicht geladen werden.",
+  "libraryActionFailed": "Das hat nicht geklappt. Bitte versuche es noch einmal.",
+  "practiceBack": "Zurück zur Bibliothek",
+  "practiceLoading": "Wird geladen …",
+  "practicePlay": "Abspielen",
+  "practicePause": "Pause",
+  "practiceSkipBack": "{seconds} Sekunden zurück",
+  "@practiceSkipBack": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "practiceSkipForward": "{seconds} Sekunden vor",
+  "@practiceSkipForward": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "practiceSpeed": "Tempo",
+  "practiceSpeedValue": "{speed}×",
+  "@practiceSpeedValue": {
+    "placeholders": {
+      "speed": {
+        "type": "double",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "practiceLoopSetStart": "Loop A",
+  "practiceLoopSetEnd": "Loop B",
+  "practiceLoopOff": "Loop aus",
+  "practiceLoopHint": "Loop: am Anfang A tippen, am Ende B.",
+  "practiceLoopStartSet": "A bei {time}. Tippe am Ende auf B.",
+  "@practiceLoopStartSet": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "practiceLoopRange": "{start} – {end}",
+  "@practiceLoopRange": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "practiceLoopEdit": "Loop bearbeiten",
+  "practiceLoopNameTitle": "Loop benennen",
+  "practiceLoopStart": "A {time}",
+  "@practiceLoopStart": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "practiceLoopEnd": "B {time}",
+  "@practiceLoopEnd": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "practiceLoopStartEarlier": "A {milliseconds} ms früher",
+  "@practiceLoopStartEarlier": {
+    "placeholders": {
+      "milliseconds": {
+        "type": "int"
+      }
+    }
+  },
+  "practiceLoopStartLater": "A {milliseconds} ms später",
+  "@practiceLoopStartLater": {
+    "placeholders": {
+      "milliseconds": {
+        "type": "int"
+      }
+    }
+  },
+  "practiceLoopEndEarlier": "B {milliseconds} ms früher",
+  "@practiceLoopEndEarlier": {
+    "placeholders": {
+      "milliseconds": {
+        "type": "int"
+      }
+    }
+  },
+  "practiceLoopEndLater": "B {milliseconds} ms später",
+  "@practiceLoopEndLater": {
+    "placeholders": {
+      "milliseconds": {
+        "type": "int"
+      }
+    }
+  },
+  "practiceLoopDeleted": "Loop gelöscht",
+  "practiceMarker": "Marke",
+  "practiceMarkerAt": "Marke bei {time}",
+  "@practiceMarkerAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "practiceMarkerAdded": "Marke bei {time} gesetzt",
+  "@practiceMarkerAdded": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "practiceMarkerName": "Benennen",
+  "practiceMarkerNameTitle": "Marke benennen",
+  "practiceMarkerDeleted": "Marke gelöscht",
+  "practiceName": "Name (optional)",
+  "practiceChord": "Akkord",
+  "practiceChordAt": "{chord} bei {time}",
+  "@practiceChordAt": {
+    "placeholders": {
+      "chord": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "practiceChordEdit": "Akkord ändern",
+  "practiceChordDeleted": "{chord} gelöscht",
+  "@practiceChordDeleted": {
+    "placeholders": {
+      "chord": {
+        "type": "String"
+      }
+    }
+  },
+  "practiceUndo": "Rückgängig",
+  "practiceSaveFailed": "Die Änderung konnte nicht gespeichert werden.",
+  "practiceLoadFailed": "Marken, Loops und Akkorde konnten nicht geladen werden.",
+  "practiceTime": "{minutes}:{seconds}",
+  "@practiceTime": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      },
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "practiceRetry": "Erneut versuchen",
+  "practiceErrorFileNotFound": "Die Datei wurde nicht gefunden. Vielleicht wurde sie verschoben oder gelöscht.",
+  "practiceErrorVideoNotFound": "Das Video wurde nicht gefunden. Vielleicht wurde es gelöscht oder ist privat.",
+  "practiceErrorAccessLost": "Loopr darf die Datei nicht mehr öffnen. Füge sie in der Bibliothek erneut hinzu.",
+  "practiceErrorEmbeddingBlocked": "Dieses Video ist nicht verfügbar oder darf nur auf YouTube selbst abgespielt werden. Wähle ein anderes Video.",
+  "practiceErrorOffline": "Keine Internetverbindung. YouTube-Videos brauchen Internet.",
+  "practiceErrorUnknown": "Die Wiedergabe ist fehlgeschlagen.",
+  "timelineWholeSong": "Ganzer Song",
+  "timelineZoomIn": "Vergrößern",
+  "timelinePosition": "{position} / {duration}",
+  "@timelinePosition": {
+    "placeholders": {
+      "position": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "timelinePositionLabel": "Position im Song",
+  "timelinePositionValue": "{position} von {duration}",
+  "@timelinePositionValue": {
+    "placeholders": {
+      "position": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "timelineTimePrecise": "{time},{fraction}",
+  "@timelineTimePrecise": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "fraction": {
+        "type": "String"
+      }
+    }
+  },
+  "timelineNotReady": "Die Zeitleiste erscheint, sobald der Song geladen ist.",
+  "timelineLoopStart": "A",
+  "timelineLoopEnd": "B",
+  "timelineLoopStartLabel": "Loop-Anfang",
+  "timelineLoopEndLabel": "Loop-Ende",
+  "timelinePendingLoopLabel": "Loop-Anfang bei {time}, Ende fehlt noch",
+  "@timelinePendingLoopLabel": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "timelineMarkerLabel": "Marke {name} bei {time}",
+  "@timelineMarkerLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "timelineMarkerUnnamedLabel": "Marke bei {time}",
+  "@timelineMarkerUnnamedLabel": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "timelineChordLabel": "Akkord {chord} bei {time}",
+  "@timelineChordLabel": {
+    "placeholders": {
+      "chord": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "timelineNoChords": "Noch keine Akkorde",
+  "timelineNoCurrentChord": "–",
+  "timelineNoCurrentChordLabel": "Gerade kein Akkord",
+  "timelineCurrentChordLabel": "Akkord {chord}",
+  "@timelineCurrentChordLabel": {
+    "placeholders": {
+      "chord": {
+        "type": "String"
+      }
+    }
+  },
+  "timelineNextChord": "Danach",
+  "timelineNextChordLabel": "Danach {chord}",
+  "@timelineNextChordLabel": {
+    "placeholders": {
+      "chord": {
+        "type": "String"
+      }
+    }
+  },
+  "timelineChordRoot": "Grundton",
+  "timelineChordType": "Akkordtyp",
+  "timelineSharps": "#",
+  "timelineFlats": "b",
+  "timelineSharpsLabel": "Schreibweise mit Kreuz",
+  "timelineFlatsLabel": "Schreibweise mit B",
+  "timelineChordQuality": "{quality, select, major{Dur} minor{Moll} dominant7{Septakkord} major7{Großer Septakkord} minor7{Moll-Septakkord} sus2{Sus 2} sus4{Sus 4} diminished{Vermindert} augmented{Übermäßig} power{Powerchord} other{Akkord}}",
+  "@timelineChordQuality": {
+    "placeholders": {
+      "quality": {
+        "type": "String"
+      }
+    }
+  },
+  "timelineChordApply": "Übernehmen"
+}

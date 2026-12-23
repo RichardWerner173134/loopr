@@ -1,0 +1,68 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../l10n/app_localizations.dart';
+
+enum AddSource { file, youTube }
+
+Future<AddSource?> showAddSourceSheet(BuildContext context) =>
+    showModalBottomSheet<AddSource>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (_) => const _AddSourceSheet(),
+    );
+
+class _AddSourceSheet extends StatelessWidget {
+  const _AddSourceSheet();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.only(bottom: 16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _SourceOption(
+              source: AddSource.file,
+              icon: Icons.folder_open,
+              title: l10n.libraryAddFile,
+              hint: l10n.libraryAddFileHint,
+            ),
+            _SourceOption(
+              source: AddSource.youTube,
+              icon: Icons.link,
+              title: l10n.libraryAddYouTube,
+              hint: l10n.libraryAddYouTubeHint,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SourceOption extends StatelessWidget {
+  const _SourceOption({
+    required this.source,
+    required this.icon,
+    required this.title,
+    required this.hint,
+  });
+
+  final AddSource source;
+  final IconData icon;
+  final String title;
+  final String hint;
+
+  @override
+  Widget build(BuildContext context) => ListTile(
+    minTileHeight: 80,
+    contentPadding: const EdgeInsets.symmetric(horizontal: 24),
+    leading: Icon(icon, size: 32),
+    title: Text(title),
+    subtitle: Text(hint),
+    onTap: () => Navigator.pop(context, source),
+  );
+}

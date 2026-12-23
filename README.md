@@ -1,0 +1,38 @@
+# Loopr
+
+Übe-Player zum Spielen nach Gehör: lokale Audio- und Videodateien oder YouTube, mit Sprungmarken, Loops und Akkorden.
+
+## Testen
+
+In PowerShell 7, im Projektordner:
+
+```powershell
+.\dev.ps1            # Handy, falls angeschlossen, sonst Emulator
+.\dev.ps1 phone      # nur Handy
+.\dev.ps1 emulator   # nur Emulator
+.\dev.ps1 install    # fertige App aufs Handy, läuft danach ohne Kabel
+.\dev.ps1 test       # Code-Prüfung und automatische Tests
+.\dev.ps1 apk        # nur APK bauen
+```
+
+`phone` und `emulator` bauen, installieren und starten die App in einem Schritt. Währenddessen: `r` lädt Änderungen neu, `R` startet neu, `q` beendet.
+
+### Handy einmalig vorbereiten
+
+1. Einstellungen, Telefoninfo: 7-mal auf die Build-Nummer tippen.
+2. Entwickleroptionen: USB-Debugging einschalten.
+3. Mit einem Datenkabel anschließen, USB-Modus „Dateiübertragung“ wählen.
+4. Handy entsperren und die Frage „USB-Debugging zulassen?“ bestätigen.
+
+### Kurz durchklicken
+
+1. Datei hinzufügen, abspielen, Tempo auf 0,5 stellen: Die Tonhöhe bleibt gleich.
+2. YouTube-Link hinzufügen, oder aus der YouTube-App teilen.
+3. Beim Hören eine Marke setzen, woanders hinspringen, Marke antippen.
+4. Loop mit A und B setzen: Er wiederholt sich, die Lücke stört nicht.
+5. Zwei Akkorde eintragen: Die Anzeige wechselt an der richtigen Stelle.
+6. App ganz schließen und neu öffnen: Alles ist noch da, die Datei spielt.
+
+## Aufbau
+
+Bereiche und Schnittstellen: [docs/architecture.md](docs/architecture.md). Texte: `lib/l10n/app_de.arb`.
