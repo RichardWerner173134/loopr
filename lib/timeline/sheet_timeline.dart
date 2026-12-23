@@ -2,8 +2,12 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/models.dart';
+import 'sheet_timeline_controller.dart';
 import 'timeline_input.dart';
 import 'timeline_surface.dart';
+
+export 'sheet_timeline_controller.dart' show SheetTimelineController;
+export 'timeline_header.dart' show TimelinePositionLabel, TimelineZoomButton;
 
 class SheetTimeline extends StatelessWidget {
   const SheetTimeline({
@@ -21,8 +25,10 @@ class SheetTimeline extends StatelessWidget {
     required this.onChordLongPress,
     this.pendingLoopStart,
     this.isPlaying = false,
+    this.controller,
   });
 
+  final SheetTimelineController? controller;
   final bool isPlaying;
   final Duration duration;
   final ValueListenable<Duration> position;
@@ -39,6 +45,7 @@ class SheetTimeline extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => TimelineSurface(
+    controller: controller,
     data: TimelineInput(
       duration: duration,
       position: position,

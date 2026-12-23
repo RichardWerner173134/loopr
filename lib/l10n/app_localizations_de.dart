@@ -315,6 +315,9 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get timelineEmptyHint => 'Hier erscheinen deine Akkorde';
+
+  @override
   String get timelineNotReady =>
       'Die Zeitleiste erscheint, sobald der Song geladen ist.';
 

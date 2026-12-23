@@ -2,6 +2,7 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:loopr/domain/models.dart';
 import 'package:loopr/timeline/timeline_geometry.dart';
+import 'package:loopr/timeline/timeline_scene.dart';
 
 import 'sheet_harness.dart';
 
@@ -28,18 +29,25 @@ void main() {
     );
   }
 
-  testWidgets('dragging the marker previews the loop and reports the marker', (
-    t,
-  ) async {
+  testWidgets('long press on a bound handle reports its marker', (t) async {
+    final s = sheet(t);
+    await s.show();
+    await t.longPressAt(s.gripAt(bound.start, isStart: true));
+    await t.tapAt(s.gripAt(bound.start, isStart: true));
+    expect(s.pressedMarkers, [start]);
+    expect(s.seeks, [bound.start]);
+  });
+
+  testWidgets('dragging the other marker leaves the loop alone', (t) async {
     final s = sheet(t);
     await s.show();
     final gesture = await s.drag(
-      s.flagAt(start.position),
-      Offset(-s.pixelsFor(3), 0),
+      s.flagAt(other.position),
+      Offset(s.pixelsFor(1), 0),
     );
-    expectBothAt(t, 5000);
+    expectBothAt(t, 8000);
     await gesture.up();
-    expect(s.movedMarkers.single.position.inMilliseconds, closeTo(5000, 1));
+    expect(s.movedMarkers.single.position.inMilliseconds, closeTo(13000, 1));
     expect(s.loops, isEmpty);
     await t.pump(const Duration(seconds: 2));
   });
@@ -81,34 +89,14 @@ void main() {
     final semantics = t.ensureSemantics();
     final s = sheet(t);
     await s.show();
-    expect(scene(t).isBoundToLoop(start), isTrue);
-    expect(scene(t).isBoundToLoop(other), isFalse);
+    final [startHandle, plain, endHandle] = scene(t).signs;
+    expect((startHandle.marker, startHandle.isHandle), (start, true));
+    expect((plain.marker, plain.isHandle), (other, false));
+    expect((endHandle.marker, endHandle.isHandle), (null, true));
     final grip = find.semantics.byLabel('Loop-Anfang, mit Marke verbunden');
     final node = grip.evaluate().single;
     node.owner!.performAction(node.id, SemanticsAction.increase);
     expect(s.loops.single.start, sec(8.1));
     semantics.dispose();
-  });
-
-  test('flags stay readable next to each other when there is height', () {
-    TimelineScene build(double height) => TimelineScene(
-      viewport: TimelineViewport(
-        span: (from: Duration.zero, to: sec(272)),
-        duration: sec(272),
-        width: 320,
-        height: height,
-        pixelsPerMicrosecond: 1e-6,
-      ),
-      markers: [
-        Marker(id: 1, songId: 1, position: sec(100), name: 'Strophe'),
-        Marker(id: 2, songId: 1, position: sec(110), name: 'Refrain'),
-      ],
-      chords: const [],
-    );
-    final small = build(112).flags;
-    final tall = build(160).flags;
-    expect(small.first.right, lessThanOrEqualTo(small.last.x));
-    expect(tall.first.centerY, lessThan(tall.last.centerY));
-    expect(tall.first.width, greaterThan(60));
   });
 }

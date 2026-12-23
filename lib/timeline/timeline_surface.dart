@@ -8,19 +8,24 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
-import 'drag_bubble_painter.dart';
+import 'drag_painter.dart';
+import 'playhead_painter.dart';
+import 'return_to_playhead_button.dart';
 import 'sheet_scroller.dart';
 import 'sheet_viewport.dart';
 import 'text_painter_cache.dart';
+import 'sheet_timeline_controller.dart';
 import 'timeline_controls.dart';
 import 'timeline_geometry.dart';
 import 'timeline_input.dart';
-import 'timeline_painters.dart';
+import 'timeline_painter.dart';
+import 'timeline_scene.dart';
 import 'timeline_style.dart';
 
 class TimelineSurface extends StatefulWidget {
-  const TimelineSurface({super.key, required this.data});
+  const TimelineSurface({super.key, required this.data, this.controller});
 
+  final SheetTimelineController? controller;
   final TimelineInput data;
 
   @override
@@ -29,12 +34,12 @@ class TimelineSurface extends StatefulWidget {
 
 class _TimelineSurfaceState extends State<TimelineSurface>
     with TickerProviderStateMixin {
-  static const _controlsHeight = minTouchTarget;
-  static const _defaultHeight = 196.0;
+  static const _defaultHeight = 336.0;
   static const _maxWaitForOwner = Duration(seconds: 1);
   static const _staleSemanticsDistance = 24.0;
 
   late final SheetScroller _scroller;
+  final _ownController = SheetTimelineController();
   final _texts = TextPainterCache();
   late SheetViewport _builtView = _scroller.view.value;
   late TimelineScene _scene;
@@ -42,7 +47,7 @@ class _TimelineSurfaceState extends State<TimelineSurface>
 
   DragDraft? _draft;
   bool _isDragging = false;
-  Offset _dragOrigin = Offset.zero;
+  double _grabOffset = 0;
   Timer? _draftExpiry;
 
   int _pointerCount = 0;
@@ -51,6 +56,8 @@ class _TimelineSurfaceState extends State<TimelineSurface>
   Offset _gestureStart = Offset.zero;
 
   TimelineInput get _data => widget.data;
+  SheetTimelineController get _controller =>
+      widget.controller ?? _ownController;
   SheetViewport get _view => _scroller.view.value;
 
   @override
@@ -61,6 +68,7 @@ class _TimelineSurfaceState extends State<TimelineSurface>
     _data.position.addListener(_reportPosition);
     _reportPosition();
     _scroller.setPlaying(_data.isPlaying);
+    _controller.attach(_scroller);
   }
 
   @override
@@ -72,6 +80,10 @@ class _TimelineSurfaceState extends State<TimelineSurface>
   @override
   void didUpdateWidget(TimelineSurface old) {
     super.didUpdateWidget(old);
+    if (old.controller != widget.controller) {
+      (old.controller ?? _ownController).detach(_scroller);
+      _controller.attach(_scroller);
+    }
     if (old.data.position != _data.position) {
       old.data.position.removeListener(_reportPosition);
       _data.position.addListener(_reportPosition);
@@ -83,6 +95,8 @@ class _TimelineSurfaceState extends State<TimelineSurface>
 
   @override
   void dispose() {
+    _controller.detach(_scroller);
+    _ownController.dispose();
     _data.position.removeListener(_reportPosition);
     _draftExpiry?.cancel();
     _scroller.dispose();
@@ -125,33 +139,22 @@ class _TimelineSurfaceState extends State<TimelineSurface>
       markers: markers,
       chords: draft?.applyToChords(_data.chords) ?? _data.chords,
       loop: resolveBoundLoop(draft?.applyToLoop(loop) ?? loop, markers),
-      measureLabel: style.measureMarkerLabel,
+      measureLabel: style.measureSign,
     );
   }
 
-  T _inRowNear<T>(
-    Offset at,
-    T Function(TimelineScene scene, double x, double y) read,
-  ) {
+  T _inRowNear<T>(Offset at, T Function(TimelineScene scene, Offset at) read) {
     final row = _view.rowNear(at.dy);
-    return read(_scene.withViewport(row.viewport), at.dx, at.dy - row.top);
+    return read(_scene.withViewport(row.viewport), at.translate(0, -row.top));
   }
 
   TimelineTarget? _hit(Offset at) =>
-      _inRowNear(at, (scene, x, y) => scene.hit(x, y));
+      _inRowNear(at, (scene, at) => scene.hit(at));
 
   TimelineTarget? _hitForDrag(Offset at) =>
-      _inRowNear(at, (scene, x, y) => scene.hitForDrag(x, y));
+      _inRowNear(at, (scene, at) => scene.hitForDrag(at));
 
   Duration _timeAt(Offset at) => _view.rowNear(at.dy).viewport.xToTime(at.dx);
-
-  Offset _placeOf(TimelineTarget target) {
-    final row = _view.rowOf(target.position);
-    return Offset(
-      row.viewport.timeToX(target.position),
-      row.top + row.height / 2,
-    );
-  }
 
   void _onPointerDown(PointerDownEvent event) {
     _pointerCount++;
@@ -167,20 +170,25 @@ class _TimelineSurfaceState extends State<TimelineSurface>
   }
 
   void _onScaleStart(ScaleStartDetails details) {
-    _scroller.startGesture();
     _gestureStart = details.localFocalPoint;
     final down = _firstPointerDown;
-    if (_isMultiTouchSequence || down == null) return;
-    final target = _hitForDrag(down);
-    if (target != null) _startDrag(target);
+    final target = _isMultiTouchSequence || down == null
+        ? null
+        : _hitForDrag(down);
+    if (target == null) {
+      _scroller.startGesture();
+    } else {
+      _startDrag(target, _gestureStart);
+    }
   }
 
-  void _startDrag(TimelineTarget target) {
+  void _startDrag(TimelineTarget target, Offset at) {
     HapticFeedback.selectionClick();
     _draftExpiry?.cancel();
     _isDragging = true;
-    _dragOrigin = _placeOf(target);
-    setState(() => _draft = DragDraft(target, target.position));
+    final row = _view.rowNear(at.dy);
+    _grabOffset = row.viewport.timeToX(target.position) - at.dx;
+    _showDraft(DragDraft(target, target.position));
   }
 
   void _onScaleUpdate(ScaleUpdateDetails details) {
@@ -196,7 +204,8 @@ class _TimelineSurfaceState extends State<TimelineSurface>
 
   void _dragTo(Offset at) {
     final target = _draft!.target;
-    final wanted = _timeAt(_dragOrigin + at - _gestureStart);
+    final row = _view.rowNear(at.dy);
+    final wanted = _timeInRow(row, at.dx + _grabOffset, target);
     final allowed = switch (target) {
       LoopHandleTarget(:final loop, :final isStart) => LoopHandleTarget(
         moveLoopEdge(loop, wanted, _data.duration, isStart: isStart),
@@ -205,7 +214,20 @@ class _TimelineSurfaceState extends State<TimelineSurface>
       _ => wanted,
     };
     if (allowed == _draft!.position) return;
-    setState(() => _draft = DragDraft(target, allowed));
+    _showDraft(DragDraft(target, allowed));
+  }
+
+  void _showDraft(DragDraft draft) {
+    setState(() => _draft = draft);
+    _controller.showDraggedTime(draft.position);
+  }
+
+  Duration _timeInRow(TimelineRow row, double x, TimelineTarget target) {
+    final time = row.viewport.xToTime(x);
+    final span = row.viewport.span;
+    final endsRow = target is LoopHandleTarget && !target.isStart;
+    final staysInRow = endsRow || time < span.to || time >= _data.duration;
+    return staysInRow ? time : span.to - const Duration(milliseconds: 1);
   }
 
   void _onScaleEnd(ScaleEndDetails details) {
@@ -220,6 +242,7 @@ class _TimelineSurfaceState extends State<TimelineSurface>
     final draft = _draft!;
     final current = _data.currentVersionOf(draft.target);
     _isDragging = false;
+    _controller.showDraggedTime(null);
     if (current == null || current.position == draft.position) {
       setState(_discardDraft);
       return;
@@ -231,10 +254,8 @@ class _TimelineSurfaceState extends State<TimelineSurface>
 
   void _onTap(Offset at) => _data.onSeek(_hit(at)?.position ?? _timeAt(at));
 
-  TimelineTarget? _longPressTarget(Offset at) {
-    final target = _hit(at);
-    return target is LoopHandleTarget ? null : target;
-  }
+  TimelineTarget? _longPressTarget(Offset at) =>
+      _inRowNear(at, (scene, at) => scene.hitForLongPress(at));
 
   void _onLongPress(Offset at) {
     final target = _longPressTarget(at);
@@ -287,10 +308,14 @@ class _TimelineSurfaceState extends State<TimelineSurface>
           ),
         );
       }
-      final canvasHeight = math.max(0.0, height - _controlsHeight);
+      final controlsHeight = widget.controller == null
+          ? math.min(height, TimelineControls.height)
+          : 0.0;
+      final canvasHeight = height - controlsHeight;
       _scroller.resize(
         _data.duration,
         Size(constraints.maxWidth, canvasHeight),
+        chordSeconds: typicalChordSeconds(_data.chords),
       );
       _builtView = _view;
       final style = _styleOf(context);
@@ -299,24 +324,39 @@ class _TimelineSurfaceState extends State<TimelineSurface>
         height: height,
         child: Column(
           children: [
+            if (widget.controller == null)
+              SizedBox(
+                height: controlsHeight,
+                child: TimelineControls(
+                  scroller: _scroller,
+                  controller: _controller,
+                  data: _data,
+                ),
+              ),
             SizedBox(
-              height: math.min(height, _controlsHeight),
-              child: _buildControls(),
+              height: canvasHeight,
+              child: widget.controller == null
+                  ? _buildCanvas(style)
+                  : _withReturnButton(_buildCanvas(style)),
             ),
-            SizedBox(height: canvasHeight, child: _buildCanvas(style)),
           ],
         ),
       );
     },
   );
 
-  Widget _buildControls() => TimelineControls(
-    scroller: _scroller,
-    duration: _data.duration,
-    position: _data.position,
-    isPlaying: _data.isPlaying,
-    draggedTime: _isDragging ? _draft?.position : null,
-    onSeek: _data.onSeek,
+  Widget _withReturnButton(Widget canvas) => Stack(
+    fit: StackFit.expand,
+    children: [
+      canvas,
+      Align(
+        alignment: Alignment.bottomCenter,
+        child: ReturnToPlayheadButton(
+          scroller: _scroller,
+          isPlaying: _data.isPlaying,
+        ),
+      ),
+    ],
   );
 
   Widget _buildCanvas(TimelineStyle style) => Listener(
@@ -341,16 +381,21 @@ class _TimelineSurfaceState extends State<TimelineSurface>
             position: _scroller.playhead,
             view: _scroller.view,
             pendingLoopStart: _data.pendingLoopStart,
-            colors: style.theme.colorScheme,
+            chords: _scene.chords,
+            style: style,
           ),
         ),
       ),
       if (_isDragging)
         IgnorePointer(
-          child: CustomPaint(
-            painter: DragBubblePainter(
-              timeline: timeline,
-              time: _draft!.position,
+          child: RepaintBoundary(
+            child: CustomPaint(
+              painter: DragPainter(
+                drag: _draft!,
+                content: _scene,
+                view: _scroller.view,
+                style: style,
+              ),
             ),
           ),
         ),
@@ -368,7 +413,7 @@ class _TimelineSurfaceState extends State<TimelineSurface>
     content: _scene,
     view: _scroller.view,
     pendingLoopStart: _data.pendingLoopStart,
-    dragged: _isDragging ? _draft?.target : null,
+    drag: _isDragging ? _draft : null,
     style: style,
     onSeek: _data.onSeek,
     onLongPress: _data.reportLongPress,

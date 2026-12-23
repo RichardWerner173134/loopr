@@ -3,11 +3,12 @@ import 'package:loopr/domain/models.dart';
 import 'package:loopr/l10n/app_localizations.dart';
 import 'package:loopr/timeline/sheet_timeline.dart';
 import 'package:loopr/timeline/sheet_viewport.dart';
-import 'package:loopr/timeline/timeline_geometry.dart';
-import 'package:loopr/timeline/timeline_painters.dart';
+import 'package:loopr/timeline/playhead_painter.dart';
+import 'package:loopr/timeline/row_layout.dart';
+import 'package:loopr/timeline/timeline_painter.dart';
 import 'package:material_ui/material_ui.dart';
 
-const controlsHeight = 48.0;
+const headerHeight = 48.0;
 const frame = Duration(milliseconds: 16);
 const returnLabel = 'Zum Cursor';
 const song = Duration(minutes: 4);
@@ -35,6 +36,7 @@ class Sheet {
   List<ChordEvent> chords;
   LoopRegion? loop;
   Duration? pending;
+  final controller = SheetTimelineController();
   final position = ValueNotifier(Duration.zero);
   final seeks = <Duration>[];
   final movedMarkers = <Marker>[];
@@ -49,35 +51,72 @@ class Sheet {
     bool isPlaying = false,
     Size size = const Size(360, 448),
     Duration duration = song,
-  }) => t.pumpWidget(
-    MaterialApp(
-      theme: ThemeData.dark(),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      home: Align(
-        alignment: Alignment.topLeft,
-        child: SizedBox.fromSize(
-          size: size,
-          child: Material(
-            child: SheetTimeline(
-              duration: duration,
-              position: position,
-              isPlaying: isPlaying,
-              markers: markers,
-              chords: chords,
-              activeLoop: loop,
-              pendingLoopStart: pending,
-              onSeek: seeks.add,
-              onMarkerMoved: movedMarkers.add,
-              onMarkerLongPress: pressedMarkers.add,
-              onLoopChanged: loops.add,
-              onChordMoved: movedChords.add,
-              onChordLongPress: pressedChords.add,
+    bool animates = true,
+  }) async {
+    await t.pumpWidget(_app(isPlaying, size, duration, animates));
+    await t.pump();
+  }
+
+  Widget _app(bool isPlaying, Size size, Duration duration, bool animates) =>
+      MaterialApp(
+        theme: ThemeData.dark(),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(disableAnimations: !animates),
+          child: child!,
+        ),
+        home: Align(
+          alignment: Alignment.topLeft,
+          child: SizedBox.fromSize(
+            size: size,
+            child: Material(
+              child: _withHeader(
+                duration,
+                SheetTimeline(
+                  controller: controller,
+                  duration: duration,
+                  position: position,
+                  isPlaying: isPlaying,
+                  markers: markers,
+                  chords: chords,
+                  activeLoop: loop,
+                  pendingLoopStart: pending,
+                  onSeek: seeks.add,
+                  onMarkerMoved: movedMarkers.add,
+                  onMarkerLongPress: pressedMarkers.add,
+                  onLoopChanged: loops.add,
+                  onChordMoved: movedChords.add,
+                  onChordLongPress: pressedChords.add,
+                ),
+              ),
             ),
           ),
         ),
+      );
+
+  Widget _withHeader(Duration duration, Widget timeline) => Column(
+    children: [
+      SizedBox(
+        height: headerHeight,
+        child: Row(
+          children: [
+            Flexible(
+              child: FittedBox(
+                child: TimelinePositionLabel(
+                  controller: controller,
+                  duration: duration,
+                  position: position,
+                  onSeek: seeks.add,
+                ),
+              ),
+            ),
+            TimelineZoomButton(controller: controller),
+          ],
+        ),
       ),
-    ),
+      Expanded(child: timeline),
+    ],
   );
 
   void seek(double to) {
@@ -96,19 +135,24 @@ class Sheet {
 
   SheetViewport get view => painter(t).view.value;
 
-  Offset _inRow(Duration time, double Function(TimelineLayout layout) y) {
+  Offset _inRow(Duration time, double Function(RowLayout layout) y) {
     final row = view.rowOf(time);
     return Offset(
       row.viewport.timeToX(time),
-      controlsHeight + row.top + y(TimelineLayout(row.height)),
+      headerHeight + row.top + y(RowLayout(row.viewport)),
     );
   }
 
-  Offset flagAt(Duration time) => _inRow(time, (layout) => layout.markerFlagY);
-  Offset barAt(Duration time) => _inRow(time, (layout) => layout.handleY);
-  Offset gripAt(Duration time, {required bool isStart}) =>
-      _inRow(time, (layout) => layout.handleY).translate(isStart ? -6 : 6, 0);
-  Offset chordAt(Duration time) => _inRow(time, (_) => 24);
+  Offset flagAt(Duration time) => _inRow(time, (layout) => layout.lineY + 10);
+  Offset barAt(Duration time) => _inRow(time, (layout) => layout.lineY + 25);
+  double rowsBetween(Duration from, Duration to) =>
+      flagAt(to).dy - flagAt(from).dy;
+  Offset gripAt(Duration time, {required bool isStart}) => _inRow(
+    time,
+    (layout) => layout.lineY + 14,
+  ).translate(isStart ? -13 : 13, 0);
+  Offset chordAt(Duration time) =>
+      _inRow(time, (layout) => layout.chordBaseline - 4);
 
   Future<TestGesture> drag(Offset from, Offset by) async {
     final gesture = await t.startGesture(from);
@@ -135,7 +179,7 @@ class Sheet {
       .value;
 
   Future<void> scrollBy(double dy) async {
-    final gesture = await t.startGesture(barAt(sec(12)));
+    final gesture = await t.startGesture(barAt(sec(19)));
     await gesture.moveBy(Offset(0, dy.sign * 17));
     await gesture.moveBy(Offset(0, dy));
     await t.pump(const Duration(milliseconds: 200));

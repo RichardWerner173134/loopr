@@ -2,6 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:loopr/domain/models.dart';
 import 'package:loopr/timeline/chord_lookup.dart';
 import 'package:loopr/timeline/timeline_geometry.dart';
+import 'package:loopr/timeline/timeline_input.dart';
+import 'package:loopr/timeline/timeline_scene.dart';
 
 Duration ms(int n) => Duration(milliseconds: n);
 const song = Duration(seconds: 272);
@@ -18,23 +20,25 @@ ChordEvent chord(int id, int at, [String root = 'C']) => ChordEvent(
 TimelineViewport rowViewport({
   required Duration from,
   required Duration to,
-  required double height,
+  bool isLarge = false,
 }) => TimelineViewport(
   span: (from: from, to: to),
   duration: song,
   width: 320,
-  height: height,
-  pixelsPerMicrosecond: 272 / (to - from).inMicroseconds,
+  height: isLarge ? 152 : 58,
+  focusHeight: 152,
+  emphasis: isLarge ? 1 : 0,
+  pixelsPerMicrosecond: 253 / (to - from).inMicroseconds,
 );
 
 void main() {
   group('row viewport', () {
-    final row = rowViewport(from: ms(20000), to: ms(40000), height: 112);
+    final row = rowViewport(from: ms(20000), to: ms(40000));
 
     test('the row spans the width between the insets', () {
-      expect(row.timeToX(ms(20000)), 24);
-      expect(row.timeToX(ms(40000)), closeTo(296, 1e-6));
-      expect(row.xToTime(160), ms(30000));
+      expect(row.timeToX(ms(20000)), 52);
+      expect(row.timeToX(ms(40000)), closeTo(305, 1e-6));
+      expect(row.xToTime(178.5), ms(30000));
     });
 
     test('x outside the row clamps', () {
@@ -60,56 +64,87 @@ void main() {
   });
 
   group('hit test at one dp per second', () {
-    const layout = TimelineLayout(112);
     TimelineScene scene({
       List<Marker> markers = const [],
       List<ChordEvent> chords = const [],
       LoopRegion? loop,
+      bool isLarge = false,
     }) => TimelineScene(
-      viewport: rowViewport(from: Duration.zero, to: song, height: 112),
+      viewport: TimelineViewport(
+        span: (from: Duration.zero, to: song),
+        duration: song,
+        width: 340,
+        height: isLarge ? 152 : 58,
+        focusHeight: 152,
+        emphasis: isLarge ? 1 : 0,
+        pixelsPerMicrosecond: 1e-6,
+      ),
       markers: markers,
       chords: chords,
       loop: loop,
     );
+    TimelineTarget? below(TimelineScene s, double x) =>
+        s.hit(Offset(x, s.layout.lineY + 12));
+    TimelineTarget? above(TimelineScene s, double x) =>
+        s.hit(Offset(x, s.layout.lineY - 8));
 
-    test('targets are at least 48 dp', () {
+    for (final isLarge in [false, true]) {
+      test('touch areas have 48 dp inside the row, large: $isLarge', () {
+        final s = scene(
+          isLarge: isLarge,
+          markers: [marker(1, 100000)],
+          chords: [chord(1, 100000)],
+          loop: LoopRegion(songId: 1, start: ms(150000), end: ms(200000)),
+        );
+        for (final area in [
+          s.chordTouchArea(0),
+          for (final sign in s.signs) s.signTouchArea(sign),
+        ]) {
+          expect(area.width, greaterThanOrEqualTo(48));
+          expect(area.height, greaterThanOrEqualTo(48));
+          expect(area.top, greaterThanOrEqualTo(0));
+          expect(area.bottom, lessThanOrEqualTo(s.layout.height));
+        }
+      });
+    }
+
+    test('chords win above the line, markers below', () {
       final s = scene(markers: [marker(1, 100000)], chords: [chord(1, 100000)]);
-      expect(s.hit(101, layout.markerFlagY), isA<MarkerTarget>());
-      expect(s.hit(147, layout.markerFlagY), isA<MarkerTarget>());
-      expect(s.hit(150, layout.markerFlagY), isNull);
-      expect(s.hit(113, 20), isA<ChordTarget>());
-      expect(s.hit(160, 20), isA<ChordTarget>());
-      expect(s.hit(220, 20), isNull);
+      expect(above(s, 155), isA<ChordTarget>());
+      expect(below(s, 155), isA<MarkerTarget>());
+      expect(below(s, 130), isA<MarkerTarget>());
+      expect(above(s, 230), isNull);
+      expect(above(scene(markers: s.markers), 155), isA<MarkerTarget>());
     });
 
-    test('both grips of a tiny loop are reachable', () {
+    test('the nearest sign wins, a handle wins a tie', () {
+      final s = scene(
+        markers: [marker(1, 110000)],
+        loop: LoopRegion(songId: 1, start: ms(100000), end: ms(200000)),
+      );
+      expect(below(s, 140), isA<LoopHandleTarget>());
+      expect(below(s, 163), isA<MarkerTarget>());
+      expect(below(s, 154), isA<LoopHandleTarget>());
+    });
+
+    test('both handles of a tiny loop are reachable', () {
       final s = scene(
         loop: LoopRegion(songId: 1, start: ms(100000), end: ms(100200)),
       );
-      final start = s.hit(115, layout.handleY)! as LoopHandleTarget;
-      final end = s.hit(133, layout.handleY)! as LoopHandleTarget;
+      final start = below(s, 140)! as LoopHandleTarget;
+      final end = below(s, 165)! as LoopHandleTarget;
       expect((start.isStart, end.isStart), (true, false));
     });
 
-    test('flag wins above, grip wins below', () {
+    test('handles stay clear of the row time and the screen edge', () {
       final s = scene(
-        markers: [marker(1, 100000)],
-        loop: LoopRegion(songId: 1, start: ms(100000), end: ms(200000)),
+        loop: LoopRegion(songId: 1, start: Duration.zero, end: song),
       );
-      expect(s.hit(124, layout.markerFlagY), isA<MarkerTarget>());
-      expect(s.hit(118, layout.handleY), isA<LoopHandleTarget>());
+      expect(s.signs.first.symbol.left, greaterThanOrEqualTo(44));
+      expect(s.signs.last.symbol.right, lessThanOrEqualTo(340));
     });
 
-    test('nearest marker wins, a name belongs to its marker', () {
-      final s = scene(markers: [marker(2, 120000), marker(1, 100000, 'Solo')]);
-      int? idAt(double x) =>
-          (s.hit(x, layout.markerFlagY)! as MarkerTarget).marker.id;
-      expect((idAt(130), idAt(146)), (1, 2));
-      final named = scene(markers: [marker(1, 100000, 'Solo')]);
-      expect(named.hit(164, layout.markerFlagY), isA<MarkerTarget>());
-    });
-
-    test('flags show the name or the number in time order', () {
+    test('signs show the name or the number in time order', () {
       final s = scene(
         markers: [
           marker(1, 200000),
@@ -117,44 +152,62 @@ void main() {
           marker(3, 100000, 'Solo'),
         ],
       );
-      expect(s.flags.map((flag) => flag.label), ['1', 'Solo', '3']);
+      expect(s.signs.map((sign) => sign.label), ['1', 'Solo', '3']);
     });
 
-    test('crowded flags shrink instead of overlapping', () {
+    test('free loop ends show their time, bound ones the marker', () {
+      final s = scene(
+        markers: [marker(4, 100000, 'Solo')],
+        loop: LoopRegion(
+          songId: 1,
+          start: ms(100000),
+          end: ms(200000),
+          startMarkerId: 4,
+        ),
+      );
+      expect(s.signs.map((sign) => sign.label), ['Solo', '3:20']);
+      expect(s.signs.map((sign) => sign.isHandle), [true, true]);
+    });
+
+    test('crowded labels give way instead of overlapping', () {
       final s = scene(
         markers: [
-          for (final (i, at) in [100, 105, 121, 136, 162].indexed)
-            marker(i, at * 1000),
+          for (final (i, at) in [100, 112, 145, 180, 230].indexed)
+            marker(i, at * 1000, i == 3 ? 'Refrain' : null),
         ],
       );
-      expect(s.flags.map((flag) => flag.label), ['', '2', '3', '4', '5']);
-      for (var i = 1; i < s.flags.length; i++) {
-        final gap = s.flags[i].left - s.flags[i - 1].right;
-        expect(gap, greaterThan(s.flags[i - 1].isDot ? -4 : 0));
+      expect(s.signs.map((sign) => sign.label), ['1', '2', '3', '4', '5']);
+      for (var i = 1; i < s.signs.length; i++) {
+        expect(s.signs[i].left, greaterThanOrEqualTo(s.signs[i - 1].right));
       }
     });
 
     test('a name at the end of the song hangs to the left', () {
-      final flag = scene(markers: [marker(1, 270000, 'Outro')]).flags.single;
-      expect(flag.label, 'Outro');
-      expect(flag.right, flag.x);
-    });
-
-    test('symbols keep their size when the timeline grows', () {
-      for (final height in [112.0, 140.0, 165.0]) {
-        final layout = TimelineLayout(height);
-        expect(layout.trackTop - layout.markerFlagY, 19);
-        expect(layout.trackBottom, greaterThan(layout.trackTop + 13));
-      }
+      final sign = scene(markers: [marker(1, 270000, 'Outro')]).signs.single;
+      expect(sign.label, 'Outro');
+      expect(sign.right, sign.symbol.right);
     });
 
     test('crowded chords can be tapped but not dragged', () {
       final s = scene(chords: [chord(1, 100000), chord(2, 110000)]);
-      expect((s.hit(130, 20)! as ChordTarget).chord.id, 1);
-      expect((s.hit(135, 20)! as ChordTarget).chord.id, 2);
-      expect(s.hitForDrag(135, 20), isNull);
-      expect(scene(chords: [chord(1, 0)]).hitForDrag(30, 20), isNotNull);
+      expect((above(s, 155)! as ChordTarget).chord.id, 1);
+      expect((above(s, 165)! as ChordTarget).chord.id, 2);
+      expect(s.hitForDrag(const Offset(165, 19)), isNull);
+      expect(
+        scene(chords: [chord(1, 0)]).hitForDrag(const Offset(60, 19)),
+        isNotNull,
+      );
     });
+  });
+
+  test('the typical chord length ignores single long pauses', () {
+    expect(typicalChordSeconds(const []), double.infinity);
+    expect(
+      typicalChordSeconds([
+        for (final at in [0, 60000, 62000, 64000]) chord(at, at),
+      ]),
+      2,
+    );
   });
 
   test('ruler labels keep their distance', () {

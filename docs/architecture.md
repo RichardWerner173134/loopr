@@ -74,6 +74,13 @@ Exception: one short line where a workaround would otherwise look like a mistake
 
 ## Timeline following
 
-- The song wraps over several rows. While playing, the playhead runs through them from left to right
-  and the sheet scrolls only at a row change, once the next row would be hidden.
+- The song wraps over several rows, each one thin line: chords above, markers and loop handles below.
+- The row of the playhead is large, all others are slim. `SheetViewport.emphasis` moves between two rows
+  in a short animation, the total height stays constant. It never changes while a finger rests on the
+  sheet or a fling runs.
+- While playing, the playhead runs through the rows from left to right and the sheet scrolls only at a
+  row change, once the next row would be hidden. The large row and two slim ones fit from 240 dp on.
+- Frequent chords give shorter time per row and more row height, decided when the song is laid out.
+- Touch priority: above the line chords win, below it the nearest sign, on a tie the loop handle.
+- Playback frames repaint only `PlayheadPainter`, which also draws the sounding chord.
 - Scrolling by hand stops following, without a timer. Pressing play or "Zum Cursor" starts it again.

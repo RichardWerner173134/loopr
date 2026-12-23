@@ -5,6 +5,7 @@ import '../domain/models.dart';
 import '../l10n/app_localizations.dart';
 import 'timeline_formats.dart';
 import 'timeline_geometry.dart';
+import 'timeline_scene.dart';
 
 class TimelineRowSemantics {
   const TimelineRowSemantics({
@@ -25,7 +26,6 @@ class TimelineRowSemantics {
 
   static const _accessibleLoopStep = Duration(milliseconds: 100);
 
-  TimelineLayout get _layout => scene.layout;
   TimelineViewport get _viewport => scene.viewport;
 
   Iterable<CustomPainterSemantics> get nodes => [
@@ -41,12 +41,7 @@ class TimelineRowSemantics {
       final chord = scene.chords[i];
       yield _itemSemantics(
         key: 'chord$i',
-        rect: Rect.fromLTWH(
-          scene.chordX(i),
-          0,
-          minTouchTarget,
-          _layout.chordLaneHeight,
-        ),
+        rect: scene.chordTouchArea(i),
         label: l10n.timelineChordLabel(
           chord.chord.label,
           formatTime(chord.position),
@@ -57,13 +52,14 @@ class TimelineRowSemantics {
   }
 
   Iterable<CustomPainterSemantics> _markerSemantics() sync* {
-    for (final flag in scene.flags) {
-      final marker = flag.marker;
+    for (final sign in scene.signs) {
+      final marker = sign.marker;
+      if (marker == null) continue;
       final name = marker.name ?? '';
       final time = formatTime(marker.position);
       yield _itemSemantics(
         key: 'marker${marker.id ?? marker.position}',
-        rect: scene.flagTouchArea(flag),
+        rect: scene.signTouchArea(sign),
         label: name.isEmpty
             ? l10n.timelineMarkerUnnamedLabel(time)
             : l10n.timelineMarkerLabel(name, time),
@@ -90,17 +86,21 @@ class TimelineRowSemantics {
   );
 
   Iterable<CustomPainterSemantics> _loopSemantics() sync* {
-    final loop = scene.loop;
-    if (loop == null) return;
-    for (final isStart in const [true, false]) {
-      if (!scene.showsLoopEdge(isStart: isStart)) continue;
-      yield _loopHandleSemantics(loop, isStart: isStart);
+    for (final sign in scene.signs) {
+      if (sign.target case LoopHandleTarget(:final loop, :final isStart)) {
+        yield _loopHandleSemantics(
+          loop,
+          isStart: isStart,
+          rect: scene.signTouchArea(sign),
+        );
+      }
     }
   }
 
   CustomPainterSemantics _loopHandleSemantics(
     LoopRegion loop, {
     required bool isStart,
+    required Rect rect,
   }) {
     Duration edgeOf(LoopRegion l) => isStart ? l.start : l.end;
     String valueOf(LoopRegion l) => formatPreciseTime(l10n, edgeOf(l), 1);
@@ -114,11 +114,12 @@ class TimelineRowSemantics {
     final earlier = movedBy(-_accessibleLoopStep);
     return CustomPainterSemantics(
       key: ValueKey(isStart ? 'loopStart' : 'loopEnd'),
-      rect: scene.handleTouchArea(edgeOf(loop), isStart: isStart),
+      rect: rect,
       properties: SemanticsProperties(
         label: _loopHandleLabel(loop, isStart: isStart),
         textDirection: TextDirection.ltr,
         slider: true,
+        onTap: () => onSeek(edgeOf(loop)),
         value: valueOf(loop),
         increasedValue: valueOf(later),
         decreasedValue: valueOf(earlier),
@@ -133,11 +134,23 @@ class TimelineRowSemantics {
     if (pending == null || !_viewport.beginsHere(pending)) return;
     yield CustomPainterSemantics(
       key: const ValueKey('pendingLoop'),
-      rect: scene.handleTouchArea(pending, isStart: true),
+      rect: _pendingTouchArea(pending),
       properties: SemanticsProperties(
         label: l10n.timelinePendingLoopLabel(formatTime(pending)),
         textDirection: TextDirection.ltr,
       ),
+    );
+  }
+
+  Rect _pendingTouchArea(Duration pending) {
+    final symbol = scene.layout.handleSymbol(
+      _viewport.timeToX(pending),
+      isStart: true,
+    );
+    return Rect.fromCenter(
+      center: symbol.center,
+      width: minTouchTarget,
+      height: minTouchTarget,
     );
   }
 

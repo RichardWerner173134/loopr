@@ -583,6 +583,12 @@ abstract class AppLocalizations {
   /// **'{time},{fraction}'**
   String timelineTimePrecise(String time, String fraction);
 
+  /// No description provided for @timelineEmptyHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Hier erscheinen deine Akkorde'**
+  String get timelineEmptyHint;
+
   /// No description provided for @timelineNotReady.
   ///
   /// In de, this message translates to:

@@ -1,30 +1,26 @@
-import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
 import 'sheet_scroller.dart';
+import 'sheet_timeline_controller.dart';
 import 'timeline_geometry.dart';
-import 'timeline_formats.dart';
-
+import 'timeline_header.dart';
+import 'timeline_input.dart';
 import 'value_selector.dart';
 
 class TimelineControls extends StatelessWidget {
   const TimelineControls({
     super.key,
     required this.scroller,
-    required this.duration,
-    required this.position,
-    required this.isPlaying,
-    required this.draggedTime,
-    required this.onSeek,
+    required this.controller,
+    required this.data,
   });
 
+  static const height = 48.0;
+
   final SheetScroller scroller;
-  final Duration duration;
-  final ValueListenable<Duration> position;
-  final bool isPlaying;
-  final Duration? draggedTime;
-  final ValueChanged<Duration> onSeek;
+  final SheetTimelineController controller;
+  final TimelineInput data;
 
   @override
   Widget build(BuildContext context) => ValueListenableBuilder(
@@ -38,7 +34,7 @@ class TimelineControls extends StatelessWidget {
           context,
           isWhole: isWhole,
           canZoomIn: canZoomIn,
-          isAway: isPlaying && !isAttached && !isWhole,
+          isAway: data.isPlaying && !isAttached && !isWhole,
         );
       },
     ),
@@ -51,7 +47,6 @@ class TimelineControls extends StatelessWidget {
     required bool isAway,
   }) {
     final l10n = AppLocalizations.of(context);
-    final dragged = draggedTime;
     return Row(
       children: [
         const SizedBox(width: 12),
@@ -61,13 +56,12 @@ class TimelineControls extends StatelessWidget {
             alignment: AlignmentDirectional.centerStart,
             child: FittedBox(
               fit: BoxFit.scaleDown,
-              child: dragged != null
-                  ? _DraggedTimeLabel(dragged)
-                  : _PositionLabel(
-                      duration: duration,
-                      position: position,
-                      onSeek: onSeek,
-                    ),
+              child: TimelinePositionLabel(
+                controller: controller,
+                duration: data.duration,
+                position: data.position,
+                onSeek: data.onSeek,
+              ),
             ),
           ),
         ),
@@ -169,59 +163,4 @@ class _LabelledButton extends StatelessWidget {
             ),
     );
   }
-}
-
-class _DraggedTimeLabel extends StatelessWidget {
-  const _DraggedTimeLabel(this.time);
-
-  final Duration time;
-
-  @override
-  Widget build(BuildContext context) => Text(
-    formatPreciseTime(AppLocalizations.of(context), time, 2),
-    style: Theme.of(context).textTheme.titleMedium
-        ?.copyWith(color: Theme.of(context).colorScheme.primary),
-  );
-}
-
-class _PositionLabel extends StatelessWidget {
-  const _PositionLabel({
-    required this.duration,
-    required this.position,
-    required this.onSeek,
-  });
-
-  final Duration duration;
-  final ValueListenable<Duration> position;
-  final ValueChanged<Duration> onSeek;
-
-  static const _accessibleSeekStep = Duration(seconds: 5);
-
-  Duration _clamped(Duration time) => clampTime(time, duration);
-  void _seekBy(Duration delta) => onSeek(_clamped(position.value + delta));
-
-  @override
-  Widget build(BuildContext context) => ValueSelector<Duration, int>(
-    listenable: position,
-    selector: (position) => _clamped(position).inSeconds,
-    builder: (context, seconds) {
-      final l10n = AppLocalizations.of(context);
-      final now = Duration(seconds: seconds);
-      final total = formatTime(duration);
-      return Semantics(
-        slider: true,
-        label: l10n.timelinePositionLabel,
-        value: l10n.timelinePositionValue(formatTime(now), total),
-        increasedValue: formatTime(_clamped(now + _accessibleSeekStep)),
-        decreasedValue: formatTime(_clamped(now - _accessibleSeekStep)),
-        onIncrease: () => _seekBy(_accessibleSeekStep),
-        onDecrease: () => _seekBy(-_accessibleSeekStep),
-        excludeSemantics: true,
-        child: Text(
-          l10n.timelinePosition(formatTime(now), total),
-          style: Theme.of(context).textTheme.titleMedium,
-        ),
-      );
-    },
-  );
 }

@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:flutter/animation.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
@@ -12,21 +10,26 @@ class SheetScroller {
   SheetScroller(TickerProvider vsync) {
     _controller = AnimationController(vsync: vsync)..addListener(_onGlideFrame);
     _motionTicker = vsync.createTicker(_onMotionFrame);
+    _sheet.addListener(() => isWhole.value = _view.isWhole);
   }
 
-  static const _rowChangeDuration = Duration(milliseconds: 450);
+  static const _focusDuration = Duration(milliseconds: 280);
   static const _flingDuration = Duration(milliseconds: 600);
   static const _flingReach = 0.3;
   static const _minFlingSpeed = 200.0;
 
   final playhead = ValueNotifier(Duration.zero);
   final isAttached = ValueNotifier(true);
+  final isWhole = ValueNotifier(true);
   final _sheet = ValueNotifier(SheetViewport.initial(Duration.zero, 0, 0));
 
   late final AnimationController _controller;
   late final Ticker _motionTicker;
   final _motion = PlayheadMotion();
-  ValueChanged<double>? _onGlideProgress;
+  SheetViewport? _glideStart;
+  SheetViewport? _glideGoal;
+  Curve _glideCurve = Curves.linear;
+  bool _isFlinging = false;
   Duration? _unseenReport;
   SheetViewport? _gestureStart;
   Duration? _zoomAnchor;
@@ -39,23 +42,28 @@ class SheetScroller {
 
   SheetViewport get _view => _sheet.value;
   Duration get _playheadTime => clampTime(playhead.value, _view.duration);
-  bool get _isGliding => _onGlideProgress != null;
 
   void dispose() {
     _controller.dispose();
     _motionTicker.dispose();
     playhead.dispose();
     isAttached.dispose();
+    isWhole.dispose();
     _sheet.dispose();
   }
 
-  void resize(Duration duration, Size size) {
-    final adapted = _view.adaptedTo(duration, size.width, size.height);
+  void resize(Duration duration, Size size, {required double chordSeconds}) {
+    final focus = clampTime(playhead.value, duration);
+    final adapted = _view.adaptedTo(
+      duration,
+      size.width,
+      size.height,
+      focus: focus,
+      chordSeconds: chordSeconds,
+    );
     if (adapted == _view) return;
     _stopGliding();
-    _sheet.value = isAttached.value
-        ? adapted.following(clampTime(playhead.value, duration))
-        : adapted;
+    _sheet.value = isAttached.value ? adapted.following(focus) : adapted;
   }
 
   void setPlaying(bool isPlaying) {
@@ -71,27 +79,30 @@ class SheetScroller {
       return;
     }
     playhead.value = position;
-    _onPlayheadMoved();
+    _focusPlayhead();
   }
 
   void returnToPlayhead() {
     isAttached.value = true;
-    _follow();
+    _isFlinging = false;
+    _focusPlayhead();
   }
 
   void showWholeSong() {
     _stopGliding();
-    _sheet.value = _view.whole;
+    _sheet.value = _view.whole(focus: _playheadTime);
   }
 
   void zoomIn() {
     _stopGliding();
     if (_view.isWhole) isAttached.value = true;
-    final around = isAttached.value
-        ? _playheadTime
-        : _view.visibleRows.first.viewport.span.from;
-    _sheet.value = _view.zoomedIn(around: around);
-    if (isAttached.value) _follow();
+    _sheet.value = _view.zoomedIn(
+      around: isAttached.value
+          ? _playheadTime
+          : _view.rowNear(_view.height / 2).viewport.span.from,
+      focus: _playheadTime,
+    );
+    _focusPlayhead();
   }
 
   void hold() {
@@ -102,16 +113,14 @@ class SheetScroller {
   void release() {
     _isHeld = false;
     _zoomAnchor = null;
-    if (_isPlaying) _follow();
+    _focusPlayhead();
   }
 
   void startGesture() => _gestureStart = _view;
 
   void pan(Offset from, Offset to) {
     if (_zoomAnchor != null) return;
-    final next = _gestureStart!.scrolledTo(
-      _gestureStart!.scrollY + from.dy - to.dy,
-    );
+    final next = _view.scrolledTo(_gestureStart!.scrollY + from.dy - to.dy);
     if (next == _view) return;
     isAttached.value = false;
     _sheet.value = next;
@@ -122,44 +131,42 @@ class SheetScroller {
     final anchor = _zoomAnchor ??= _isPlaying && isAttached.value
         ? _playheadTime
         : start.rowNear(from.dy).viewport.xToTime(from.dx);
-    _sheet.value = start.zoomed(factor, around: anchor);
+    _sheet.value = start.zoomed(factor, around: anchor, focus: _playheadTime);
   }
 
   void fling(Offset velocity) {
     if (isAttached.value || velocity.distance < _minFlingSpeed) return;
     _glideTo(
-      _view.scrollY - velocity.dy * _flingReach,
+      _view.scrolledTo(_view.scrollY - velocity.dy * _flingReach),
       duration: _flingDuration,
       curve: Curves.decelerate,
     );
+    _isFlinging = _glideGoal != null;
   }
 
-  void _onPlayheadMoved() {
-    if (_isPlaying || !_view.showsRowOf(_playheadTime)) _follow();
+  void _focusPlayhead() {
+    if (_isHeld || _isFlinging) return;
+    final settled = _glideGoal ?? _view;
+    final goal = isAttached.value
+        ? settled.following(_playheadTime)
+        : settled.focusedKeepingCentre(_playheadTime);
+    _glideTo(goal, duration: _focusDuration, curve: Curves.easeInOutCubic);
   }
 
-  void _follow() {
-    if (!isAttached.value || _isHeld || _isGliding) return;
-    final target = _view.following(_playheadTime);
-    if (target == _view) return;
-    _glideTo(
-      target.scrollY,
-      duration: _rowChangeDuration,
-      curve: Curves.easeInOutCubic,
-    );
-  }
-
-  void _glideTo(double y, {required Duration duration, required Curve curve}) {
+  void _glideTo(
+    SheetViewport goal, {
+    required Duration duration,
+    required Curve curve,
+  }) {
+    if (goal == (_glideGoal ?? _view)) return;
     _stopGliding();
-    final from = _view.scrollY;
-    final to = _view.scrolledTo(y).scrollY;
     if (!animationsEnabled) {
-      _sheet.value = _view.scrolledTo(to);
+      _sheet.value = goal;
       return;
     }
-    _onGlideProgress = (progress) => _sheet.value = _view.scrolledTo(
-      lerpDouble(from, to, curve.transform(progress))!,
-    );
+    _glideStart = _view;
+    _glideGoal = goal;
+    _glideCurve = curve;
     _controller
       ..duration = duration
       ..forward(from: 0);
@@ -167,12 +174,20 @@ class SheetScroller {
 
   void _stopGliding() {
     _controller.stop();
-    _onGlideProgress = null;
+    _glideStart = null;
+    _glideGoal = null;
+    _isFlinging = false;
   }
 
   void _onGlideFrame() {
-    _onGlideProgress?.call(_controller.value);
-    if (_controller.isCompleted) _onGlideProgress = null;
+    final start = _glideStart;
+    final goal = _glideGoal;
+    if (start == null || goal == null) return;
+    final progress = _glideCurve.transform(_controller.value);
+    _sheet.value = SheetViewport.lerp(start, goal, progress);
+    if (!_controller.isCompleted) return;
+    _stopGliding();
+    _focusPlayhead();
   }
 
   void _startMotion() {
@@ -188,7 +203,7 @@ class SheetScroller {
       isPlaying: _isPlaying,
     );
     _unseenReport = null;
-    _onPlayheadMoved();
+    _focusPlayhead();
     if (_motion.isSettled) _motionTicker.stop();
   }
 }

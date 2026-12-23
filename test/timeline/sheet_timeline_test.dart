@@ -1,8 +1,10 @@
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:loopr/domain/models.dart';
-import 'package:loopr/timeline/timeline_geometry.dart';
-import 'package:loopr/timeline/timeline_painters.dart';
+import 'package:loopr/l10n/app_localizations.dart';
+import 'package:loopr/timeline/timeline_scene.dart';
+import 'package:loopr/timeline/sheet_timeline.dart';
+import 'package:loopr/timeline/timeline_painter.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'sheet_harness.dart';
@@ -40,18 +42,15 @@ void main() {
     final s = Sheet(t, markers: [refrain], chords: [chord]);
     await s.show();
     final scroll = s.view.scrollY;
-    final rowHeight = s.view.rowHeight;
-    final marker = await s.drag(
-      s.flagAt(refrain.position),
-      Offset(0, rowHeight),
-    );
+    final oneRow = s.rowsBetween(refrain.position, chord.position);
+    final marker = await s.drag(s.flagAt(refrain.position), Offset(0, oneRow));
     expect(s.movedMarkers, isEmpty);
-    final shown = painter(t).scenes[1].flags.single.marker.position;
+    final shown = painter(t).scenes[1].signs.single.target.position;
     expect(shown.inMilliseconds, closeTo(28000, 60));
     await marker.up();
     final chordDrag = await s.drag(
       s.chordAt(chord.position) + const Offset(10, 0),
-      Offset(0, -rowHeight),
+      Offset(0, -oneRow),
     );
     await chordDrag.up();
     expect(s.movedMarkers.single.position.inMilliseconds, closeTo(28000, 60));
@@ -66,16 +65,23 @@ void main() {
       loop: LoopRegion(id: 1, songId: 1, start: sec(10), end: sec(50)),
     );
     await s.show();
-    final [first, middle, last] = painter(t).scenes;
-    bool a(TimelineScene scene) => scene.showsLoopEdge(isStart: true);
-    bool b(TimelineScene scene) => scene.showsLoopEdge(isStart: false);
-    expect([a(first), a(middle), a(last)], [true, false, false]);
-    expect([b(first), b(middle), b(last)], [false, false, true]);
-    expect(middle.viewport.leftOf(sec(10)), 0);
+    final [first, middle, last, ...] = painter(t).scenes;
+    List<String> labels(TimelineScene scene) => [
+      for (final sign in scene.signs) sign.label,
+    ];
+    expect(
+      [labels(first), labels(middle), labels(last)],
+      [
+        ['0:10'],
+        isEmpty,
+        ['0:50'],
+      ],
+    );
+    expect(middle.viewport.leftOf(sec(10)), 46);
     expect(middle.viewport.rightOf(sec(50)), 360);
 
-    final end = s.barAt(sec(50)) + const Offset(11, 0);
-    await (await s.drag(end, Offset(0, -s.view.rowHeight))).up();
+    final end = s.gripAt(sec(50), isStart: false);
+    await (await s.drag(end, Offset(0, s.rowsBetween(sec(50), sec(30))))).up();
     expect(s.loops.single.end.inMilliseconds, closeTo(30000, 60));
     expect(s.loops.single.start, sec(10));
     await t.pump(const Duration(seconds: 2));
@@ -84,7 +90,7 @@ void main() {
   testWidgets('dragging a marker previews and reports once', (t) async {
     final s = Sheet(t, markers: [refrain]);
     int shownMilliseconds() =>
-        painter(t).scenes.first.flags.single.marker.position.inMilliseconds;
+        painter(t).scenes.first.signs.single.target.position.inMilliseconds;
     await s.show();
     final gesture = await s.drag(
       s.flagAt(refrain.position),
@@ -132,11 +138,12 @@ void main() {
   testWidgets('loop handles keep order, length and bounds', (t) async {
     final s = Sheet(
       t,
-      loop: LoopRegion(id: 3, songId: 1, start: sec(5), end: sec(15)),
+      loop: LoopRegion(id: 3, songId: 1, start: sec(6), end: sec(14)),
     );
     await s.show(duration: sec(20));
-    final start = s.gripAt(sec(5), isStart: true);
-    final end = s.gripAt(sec(15), isStart: false);
+    expect(s.view.rowSeconds, 5);
+    final start = s.gripAt(sec(6), isStart: true);
+    final end = s.gripAt(sec(14), isStart: false);
     for (final (from, dx) in [
       (start, 380.0),
       (end, -380.0),
@@ -145,12 +152,11 @@ void main() {
     ]) {
       await s.dragAndExpireDraft(from, dx);
     }
-    final last = s.view.rowOf(sec(15)).viewport.span.to;
     expect(s.loops.map((l) => (l.start, l.end)), [
-      (s.view.rowOf(sec(5)).viewport.span.to, sec(15)),
-      (sec(5), s.view.rowOf(sec(15)).viewport.span.from),
-      (sec(5), last),
-      (Duration.zero, sec(15)),
+      (sec(9.999), sec(14)),
+      (sec(6), sec(10)),
+      (sec(6), sec(15)),
+      (sec(5), sec(14)),
     ]);
   });
 
@@ -198,7 +204,7 @@ void main() {
       final before = s.view;
       final fingers = [const Offset(140, 330), const Offset(220, 330)];
       final time = isAway
-          ? before.rowNear(330 - controlsHeight).viewport.xToTime(180)
+          ? before.rowNear(330 - headerHeight).viewport.xToTime(180)
           : sec(s.seconds);
       final top = before.rowOf(time).top;
       final one = await t.startGesture(fingers.first, pointer: 1);
@@ -210,7 +216,7 @@ void main() {
       await t.pump();
       expect(s.view.rowSeconds, lessThan(before.rowSeconds * 0.8));
       final drift = (s.view.rowOf(time).top - top).abs();
-      expect(drift, lessThanOrEqualTo(s.view.rowHeight + 1));
+      expect(drift, lessThanOrEqualTo(s.view.focusHeight + 1));
       await one.up();
       await two.up();
       final after = s.view;
@@ -247,11 +253,15 @@ void main() {
   testWidgets('the whole song never scrolls', (t) async {
     final s = Sheet(t);
     await s.show();
-    await t.tap(find.text('Ganzer Song'));
+    await t.tap(find.byIcon(Icons.zoom_in));
+    await t.pump();
+    await t.tap(find.byTooltip('Ganzer Song'));
     s.seek(78);
     await s.show(isPlaying: true);
+    await s.run(0.5);
     final view = s.view;
-    await s.run(4);
+    expect(view.maxScroll, 0);
+    await s.run(3.5);
     await s.scrollBy(-200);
     expect(s.view, view);
     expect(find.text(returnLabel), findsNothing);
@@ -342,11 +352,19 @@ void main() {
       await s.show(isPlaying: true);
       await s.run(1);
       final before = s.view;
+      expect(before.emphasis, {1: 1.0});
       await s.run(8.5, onFrame: () => expect(s.view, before));
-      await s.run(1.5);
-      expect(s.view.scrollY, closeTo(2 * s.view.rowHeight, 0.5));
+      await s.run(1.5, onFrame: () => expect(s.view.scrollY, 0));
       final settled = s.view;
-      await s.run(3, onFrame: () => expect(s.view, settled));
+      expect(settled.emphasis, {2: 1.0});
+      expect(settled.contentHeight, before.contentHeight);
+      await s.run(18, onFrame: () => expect(s.view, settled));
+      s.seek(78);
+      await s.run(1);
+      expect(s.view.scrollY, 0);
+      await s.run(2);
+      expect(s.view.emphasis, {4: 1.0});
+      expect(s.view.scrollY, closeTo(4 * s.view.slimHeight, 0.5));
     },
   );
 
@@ -406,11 +424,11 @@ void main() {
     expect(s.view.rowSeconds, 20);
     await t.tap(find.byIcon(Icons.zoom_in));
     await t.pump();
-    expect(s.view.rowSeconds, 15);
-    await t.tap(find.text('Ganzer Song'));
+    expect(s.view.rowSeconds, 10);
+    await t.tap(find.byTooltip('Ganzer Song'));
     await t.pump();
-    expect(s.view.rowSeconds, 80);
-    expect(find.text('Ganzer Song'), findsNothing);
+    expect(s.view.rowSeconds, 60);
+    expect(find.byTooltip('Ganzer Song'), findsNothing);
 
     final one = await t.startGesture(const Offset(140, 120), pointer: 1);
     final two = await t.startGesture(const Offset(220, 120), pointer: 2);
@@ -419,7 +437,7 @@ void main() {
       await two.moveBy(const Offset(1, 0));
     }
     await t.pump();
-    expect(s.view.rowSeconds, inInclusiveRange(38, 60));
+    expect(s.view.rowSeconds, inInclusiveRange(25, 45));
     await one.up();
     final zoomed = s.view;
     await two.moveBy(const Offset(0, -80));
@@ -457,7 +475,7 @@ void main() {
     await s.show();
     await s.scrollBy(-200);
     expect(s.view.rowCount, 12);
-    expect(painter(t).scenes.length, inInclusiveRange(3, 4));
+    expect(painter(t).scenes.length, inInclusiveRange(5, 8));
   });
 
   testWidgets('semantics sit on their rows', (t) async {
@@ -465,7 +483,7 @@ void main() {
     final s = Sheet(t, chords: [chord]);
     await s.show();
     final node = find.semantics.byLabel('Akkord Am bei 0:28').evaluate().single;
-    expect(node.rect.top, closeTo(s.view.rowHeight, 1));
+    expect(node.rect.top, closeTo(s.view.focusHeight, 1));
     semantics.dispose();
   });
 
@@ -493,9 +511,106 @@ void main() {
       await t.tap(find.byIcon(Icons.zoom_in));
       await t.pumpAndSettle();
       expect(t.takeException(), isNull);
-      await t.tap(find.byIcon(Icons.zoom_out_map));
+      await t.tap(find.byIcon(Icons.zoom_out));
       await t.pumpAndSettle();
       expect(t.takeException(), isNull);
     });
   }
+
+  testWidgets('tapping a loop handle jumps to its end', (t) async {
+    final s = Sheet(
+      t,
+      loop: LoopRegion(id: 1, songId: 1, start: sec(6), end: sec(33)),
+    );
+    await s.show();
+    await t.tapAt(s.gripAt(sec(6), isStart: true));
+    await t.tapAt(s.gripAt(sec(33), isStart: false));
+    expect(s.seeks, [sec(6), sec(33)]);
+  });
+
+  testWidgets('the large row changes at once without animations', (t) async {
+    final s = Sheet(t);
+    await s.show(animates: false);
+    s.seek(25);
+    await t.pump();
+    expect(s.view.emphasis, {1: 1.0});
+  });
+
+  testWidgets('touching the rows stops the change until release', (t) async {
+    final s = Sheet(t);
+    await s.show();
+    s.seek(25);
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 100));
+    final touch = await t.startGesture(s.barAt(sec(70)));
+    final held = s.view;
+    expect(held.emphasis, hasLength(2));
+    await t.pump(const Duration(seconds: 1));
+    expect(s.view, held);
+    await touch.up();
+    await t.pumpAndSettle();
+    expect(s.view.emphasis, {1: 1.0});
+  });
+
+  testWidgets('works without a controller, with its own controls', (t) async {
+    final position = ValueNotifier(sec(9));
+    await t.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Material(
+          child: SheetTimeline(
+            duration: song,
+            position: position,
+            markers: const [],
+            chords: const [],
+            activeLoop: null,
+            onSeek: (_) {},
+            onMarkerMoved: (_) {},
+            onMarkerLongPress: (_) {},
+            onLoopChanged: (_) {},
+            onChordMoved: (_) {},
+            onChordLongPress: (_) {},
+          ),
+        ),
+      ),
+    );
+    expect(find.text('0:09 / 4:00'), findsOneWidget);
+    await t.tap(find.byIcon(Icons.zoom_in));
+    await t.pump();
+    await t.tap(find.text('Ganzer Song'));
+    await t.pump();
+    expect(painter(t).view.value.isWhole, isTrue);
+  });
+
+  testWidgets('unusual content paints in every size', (t) async {
+    for (final size in const [Size(320, 240), Size(412, 448), Size(740, 200)]) {
+      final s = Sheet(
+        t,
+        markers: [
+          for (var i = 0; i < 12; i++)
+            Marker(id: i, songId: 1, position: sec(i * 1.5), name: 'Marke $i'),
+        ],
+        chords: [
+          for (var i = 0; i < 40; i++)
+            ChordEvent(
+              id: i,
+              songId: 1,
+              position: sec(i * 0.4),
+              chord: chord.chord,
+            ),
+        ],
+        loop: LoopRegion(songId: 1, start: Duration.zero, end: song),
+        pending: sec(3),
+      );
+      await s.show(size: size);
+      for (final seconds in [0.0, 3.1, 21.0, 240.0]) {
+        s.seek(seconds);
+        await t.pump(const Duration(milliseconds: 100));
+        await t.pumpAndSettle();
+      }
+      expect(t.takeException(), isNull);
+      await t.pumpWidget(const SizedBox());
+    }
+  });
 }

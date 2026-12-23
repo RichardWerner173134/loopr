@@ -258,6 +258,7 @@
       }
     }
   },
+  "timelineEmptyHint": "Hier erscheinen deine Akkorde",
   "timelineNotReady": "Die Zeitleiste erscheint, sobald der Song geladen ist.",
   "timelineLoopStartLabel": "Loop-Anfang",
   "timelineLoopEndLabel": "Loop-Ende",

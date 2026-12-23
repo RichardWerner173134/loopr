@@ -2,219 +2,205 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
-import '../domain/models.dart';
-import 'loop_brace_painter.dart';
-import 'marker_flag_painter.dart';
+import 'row_layout.dart';
+import 'sign_painter.dart';
 import 'timeline_formats.dart';
 import 'timeline_geometry.dart';
+import 'timeline_input.dart';
+import 'timeline_scene.dart';
 import 'timeline_style.dart';
 
 class TimelineRowPainter {
   TimelineRowPainter({
+    required this.canvas,
     required this.scene,
-    required this.pendingLoopStart,
-    required this.dragged,
+    required this.isOpeningLoop,
+    required this.drag,
     required this.style,
   });
 
+  static const _strengthWhileOpeningAnotherLoop = 0.4;
+  static const _minTickGap = 90.0;
+  static const _chordGap = 5.0;
+  static const _hintInset = 12.0;
+
+  final Canvas canvas;
   final TimelineScene scene;
-  final Duration? pendingLoopStart;
-  final TimelineTarget? dragged;
+  final bool isOpeningLoop;
+  final DragDraft? drag;
   final TimelineStyle style;
 
-  static const _minLabelledChipWidth = 20.0;
-  static const _crowdedChipWidth = 8.0;
-  static const _minTextShrink = 0.6;
-  static const _strengthWhileOpeningAnotherLoop = 0.35;
-
-  late final TimelineLayout _layout = scene.layout;
+  late final RowLayout _layout = scene.layout;
   late final TimelineViewport _viewport = scene.viewport;
-  late final ColorScheme _colors = style.theme.colorScheme;
-  late final TextTheme _textTheme = style.theme.textTheme;
 
-  void paint(Canvas canvas, Size size) {
-    _paintChordLane(canvas, size);
-    _paintTrack(canvas);
-    _paintRuler(canvas, size);
-    _paintLoopAndMarkers(canvas);
-  }
-
-  void _paintTrack(Canvas canvas) => canvas.drawRRect(
-    RRect.fromRectAndRadius(
-      _layout.trackRect(_viewport),
-      TimelineLayout.trackRadius,
-    ),
-    Paint()..color = _colors.surfaceContainer,
-  );
-
-  void _paintLoopAndMarkers(Canvas canvas) {
-    final brace = LoopBracePainter(
-      canvas: canvas,
-      viewport: _viewport,
-      layout: _layout,
-      colors: _colors,
-      strength: pendingLoopStart == null ? 1 : _strengthWhileOpeningAnotherLoop,
-    );
-    final flags = MarkerFlagPainter(
-      canvas: canvas,
-      scene: scene,
-      dragged: dragged,
-      style: style,
-    );
+  void paint() {
+    _paintStartTime();
+    _paintLine();
+    _paintChords();
     final loop = scene.loop;
-    if (loop != null) brace.paintTint(loop.start, loop.end);
-    flags.paintLines();
-    if (loop != null) _paintBrace(brace, loop);
-    flags.paintFlags();
-  }
-
-  void _paintBrace(LoopBracePainter brace, LoopRegion loop) {
-    brace.paintBar(loop.start, loop.end);
-    for (final isStart in const [true, false]) {
-      if (!scene.showsLoopEdge(isStart: isStart)) continue;
-      brace.paintHandle(
-        isStart ? loop.start : loop.end,
-        isStart: isStart,
-        isLifted: switch (dragged) {
-          LoopHandleTarget(isStart: final draggedStart) =>
-            draggedStart == isStart,
-          _ => false,
-        },
-      );
-    }
-  }
-
-  void _paintChordLane(Canvas canvas, Size size) {
-    final lane = Rect.fromLTRB(0, 2, size.width, _layout.chordLaneHeight - 2);
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(lane, const Radius.circular(8)),
-      Paint()..color = _colors.surfaceContainerHigh,
+    final signs = SignPainter(
+      canvas: canvas,
+      layout: _layout,
+      style: style,
+      loopStrength: isOpeningLoop ? _strengthWhileOpeningAnotherLoop : 1,
     );
-    for (var i = 0; i < scene.chords.length; i++) {
-      final from = scene.chords[i].position;
-      final to = i + 1 < scene.chords.length
-          ? scene.chords[i + 1].position
-          : _viewport.duration;
-      final left = _viewport.leftOf(from);
-      final right = _viewport.rightOf(to);
-      if (left <= size.width && right >= 0 && right > left) {
-        canvas.drawRect(
-          Rect.fromLTRB(left, lane.bottom - 4, right, lane.bottom),
-          Paint()..color = _colors.secondaryContainer,
-        );
-      }
-      final isChipVisible =
-          _viewport.beginsHere(from) &&
-          left <= size.width &&
-          left + scene.chordChipWidth(i) >= 0;
-      if (isChipVisible) _paintChordChip(canvas, lane, i);
+    if (loop != null && _viewport.overlaps(loop.start, loop.end)) {
+      signs.paintRail(
+        _viewport.leftOf(loop.start),
+        _viewport.rightOf(loop.end),
+      );
+    }
+    _paintSigns(signs);
+  }
+
+  void _paintStartTime() {
+    final start = _viewport.span.from;
+    style.paintText(
+      canvas,
+      start.inMilliseconds % 1000 == 0
+          ? formatTime(start)
+          : formatPreciseTime(style.l10n, start, 1),
+      style.startTimeStyle(isCurrent: _layout.emphasis >= 0.5),
+      Color.lerp(style.mutedColor, style.nowColor, _layout.emphasis)!,
+      Offset(_viewport.left - 10, _layout.startTimeBaseline),
+      alignment: 1,
+      scale: _layout.startTimeFontSize / TimelineStyle.startTimeFontSize,
+      maxWidth: _viewport.left - 14,
+    );
+  }
+
+  void _paintLine() {
+    final paint = Paint()..color = style.lineColor;
+    canvas.drawRect(
+      Rect.fromLTRB(
+        _viewport.left,
+        _layout.lineTop,
+        _viewport.right,
+        _layout.lineBottom,
+      ),
+      paint,
+    );
+    final step = rulerStep(_viewport.pixelsPerMicrosecond, minGap: _minTickGap);
+    final first = _viewport.span.from.inMicroseconds ~/ step.inMicroseconds;
+    for (
+      var time = step * (first + 1);
+      time < _viewport.span.to;
+      time += step
+    ) {
+      canvas.drawRect(
+        Rect.fromLTWH(_viewport.timeToX(time) - 1, _layout.lineBottom, 2, 4),
+        paint,
+      );
     }
   }
 
-  void _paintChordChip(Canvas canvas, Rect lane, int i) {
-    final left = scene.chordX(i);
-    final width = scene.chordChipWidth(i);
-    if (width < _minLabelledChipWidth) {
-      canvas.drawRect(
-        Rect.fromLTRB(left, lane.top + 8, left + 2, lane.bottom),
-        Paint()
-          ..color = _colors.secondary.withValues(
-            alpha: width < _crowdedChipWidth ? 0.35 : 1,
-          ),
-      );
+  void _paintChords() {
+    if (scene.chords.isEmpty) {
+      _paintEmptyHint();
       return;
     }
-    final isDragged = switch (dragged) {
-      ChordTarget(:final chord) => isSameChord(chord, scene.chords[i]),
-      _ => false,
-    };
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        Rect.fromLTWH(left, lane.top + 4, width, lane.height - 8),
-        const Radius.circular(6),
-      ),
-      Paint()
-        ..color = isDragged ? _colors.secondary : _colors.secondaryContainer,
-    );
-    _paintText(
-      canvas,
-      scene.chords[i].chord.label,
-      Offset(left + 5, lane.center.dy),
-      _textTheme.titleSmall,
-      isDragged ? _colors.onSecondary : _colors.onSecondaryContainer,
-      maxWidth: width - 8,
-      shrinksToFit: true,
-    );
-  }
-
-  void _paintRuler(Canvas canvas, Size size) {
-    final step = rulerStep(
-      _viewport.pixelsPerMicrosecond,
-      minGap: style.textScaler.scale(60 * _layout.textScale),
-    );
-    final firstTick =
-        _viewport.xToTime(0).inMicroseconds ~/ step.inMicroseconds;
-    final lastVisible = _viewport.xToTime(size.width);
-    final needsFraction = step < const Duration(seconds: 1);
-    final tickPaint = Paint()..color = _colors.outline;
-    for (var time = step * firstTick; time <= lastVisible; time += step) {
-      if (!_viewport.beginsHere(time)) continue;
-      final x = _viewport.timeToX(time);
-      canvas.drawRect(
-        Rect.fromLTRB(x - 0.5, _layout.trackTop, x + 0.5, _layout.trackBottom),
-        Paint()..color = _colors.outlineVariant.withValues(alpha: 0.5),
-      );
-      canvas.drawRect(
-        Rect.fromLTRB(
-          x - 0.5,
-          _layout.trackBottom + 1,
-          x + 0.5,
-          size.height - _layout.rulerHeight,
-        ),
-        tickPaint,
-      );
-      _paintText(
-        canvas,
-        needsFraction
-            ? formatPreciseTime(style.l10n, time, 1)
-            : formatTime(time),
-        Offset(x, size.height - _layout.rulerHeight / 2),
-        _textTheme.labelSmall,
-        _colors.onSurfaceVariant,
-        isCentered: true,
-      );
+    _paintContinuedChord();
+    for (var i = 0; i < scene.chords.length; i++) {
+      if (_viewport.beginsHere(scene.chords[i].position)) _paintChord(i);
     }
   }
 
-  void _paintText(
-    Canvas canvas,
-    String text,
-    Offset middleLeft,
-    TextStyle? textStyle,
-    Color color, {
-    double maxWidth = double.infinity,
-    bool isCentered = false,
-    bool shrinksToFit = false,
-  }) {
-    final base = textStyle ?? const TextStyle();
-    final painter = style.texts.layout(
-      text,
-      base.copyWith(
-        color: color,
-        fontSize: (base.fontSize ?? 14) * _layout.textScale,
-      ),
-      style.textScaler,
-      maxWidth: shrinksToFit ? maxWidth / _minTextShrink : maxWidth,
-    );
-    final shrink = math.min(1.0, maxWidth / painter.width);
-    canvas
-      ..save()
-      ..translate(middleLeft.dx, middleLeft.dy)
-      ..scale(shrink);
-    painter.paint(
+  void _paintEmptyHint() {
+    if (_layout.largeOpacity == 0) return;
+    style.paintText(
       canvas,
-      Offset(isCentered ? -painter.width / 2 : 0, -painter.height / 2),
+      style.l10n.timelineEmptyHint,
+      style.hintStyle,
+      style.mutedColor.withValues(alpha: _layout.largeOpacity),
+      Offset(_viewport.left + _hintInset, _layout.chordBaseline),
+      maxWidth: _viewport.width - _viewport.left - 2 * _hintInset,
     );
-    canvas.restore();
+  }
+
+  double get _chordScale => _layout.chordFontSize / TimelineStyle.chordFontSize;
+
+  void _paintContinuedChord() {
+    final previous = scene.chords.lastIndexWhere(
+      (chord) => chord.position < _viewport.span.from,
+    );
+    if (previous < 0) return;
+    final label = scene.chords[previous].chord.label;
+    final painter = style.layout(
+      label,
+      style.continuedChordStyle,
+      style.mutedColor,
+    );
+    final room = _chordEndX(previous) - _viewport.left - _chordGap;
+    if (room < painter.width * _chordScale * _chordShrink) return;
+    style.paintText(
+      canvas,
+      label,
+      style.continuedChordStyle,
+      style.mutedColor,
+      Offset(_viewport.left, _layout.chordBaseline),
+      scale: _chordScale * _chordShrink,
+    );
+  }
+
+  void _paintChord(int i) {
+    final x = scene.chordX(i);
+    final color = style.colors.onSurface;
+    canvas.drawRect(
+      Rect.fromLTRB(
+        x,
+        _layout.lineTop - _layout.chordTickHeight,
+        x + 2,
+        _layout.lineTop,
+      ),
+      Paint()..color = color,
+    );
+    style.paintText(
+      canvas,
+      scene.chords[i].chord.label,
+      style.chordStyle,
+      color,
+      Offset(x, _layout.chordBaseline),
+      scale: _chordScale * _chordShrink,
+      maxWidth: math.max(1, _chordRoom(i)),
+    );
+  }
+
+  double _chordEndX(int i) => i + 1 < scene.chords.length
+      ? math.min(scene.chordX(i + 1), _viewport.width)
+      : _viewport.width;
+
+  double _chordRoom(int i) => _chordEndX(i) - scene.chordX(i) - _chordGap;
+
+  late final double _chordShrink = _findCommonChordShrink();
+
+  double _findCommonChordShrink() {
+    var shrink = 1.0;
+    for (var i = 0; i < scene.chords.length; i++) {
+      if (!_viewport.beginsHere(scene.chords[i].position)) continue;
+      final width = style
+          .layout(
+            scene.chords[i].chord.label,
+            style.chordStyle,
+            style.colors.onSurface,
+          )
+          .width;
+      final fitting = _chordRoom(i) / (width * _chordScale);
+      if (fitting >= TimelineStyle.smallestShrink) {
+        shrink = math.min(shrink, fitting);
+      }
+    }
+    return shrink;
+  }
+
+  void _paintSigns(SignPainter painter) {
+    final signs = scene.signs
+        .where((sign) => !(drag?.moves(sign.target) ?? false))
+        .toList();
+    for (final sign in signs.where((sign) => sign.isHandle)) {
+      painter.paint(sign);
+    }
+    for (final sign in signs.where((sign) => !sign.isHandle)) {
+      painter.paint(sign);
+    }
   }
 }

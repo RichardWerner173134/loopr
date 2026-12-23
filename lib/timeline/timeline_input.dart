@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 
 import '../domain/models.dart';
@@ -78,11 +80,30 @@ class TimelineInput {
   }
 }
 
+double typicalChordSeconds(List<ChordEvent> chords) {
+  final starts = [for (final chord in chords) chord.position.inMilliseconds]
+    ..sort();
+  final gaps = [
+    for (var i = 1; i < starts.length; i++) starts[i] - starts[i - 1],
+  ]..sort();
+  return gaps.isEmpty
+      ? double.infinity
+      : math.max(0.1, gaps[gaps.length ~/ 2] / 1000);
+}
+
 class DragDraft {
   const DragDraft(this.target, this.position);
 
   final TimelineTarget target;
   final Duration position;
+
+  bool moves(TimelineTarget other) => switch ((target, other)) {
+    (MarkerTarget(marker: final a), MarkerTarget(marker: final b)) =>
+      isSameMarker(a, b),
+    (LoopHandleTarget(isStart: final a), LoopHandleTarget(isStart: final b)) =>
+      a == b,
+    _ => false,
+  };
 
   List<Marker> applyToMarkers(List<Marker> markers) => switch (target) {
     MarkerTarget(marker: final dragged) => [
