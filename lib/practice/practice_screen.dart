@@ -5,6 +5,7 @@ import '../app/popup_host.dart';
 import '../app/providers.dart';
 import '../domain/models.dart';
 import '../l10n/app_localizations.dart';
+import '../timeline/sheet_timeline.dart';
 import 'practice_actions.dart';
 import 'practice_controller.dart';
 import 'practice_error_view.dart';
@@ -21,6 +22,7 @@ class PracticeScreen extends ConsumerStatefulWidget {
 
 class _PracticeScreenState extends ConsumerState<PracticeScreen> {
   final _notices = PracticeNoticeController();
+  final _timeline = SheetTimelineController();
   final _sheetNavigator = GlobalKey<NavigatorState>();
   late final PopupHost _popups;
   late final PracticeController _controller;
@@ -43,6 +45,7 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
       notices: _notices,
       sheetNavigator: _sheetNavigator,
       popups: _popups,
+      timeline: _timeline,
     );
     _lifecycle = AppLifecycleListener(onHide: _controller.pause);
   }
@@ -51,6 +54,7 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
   void dispose() {
     _lifecycle.dispose();
     _actions.dispose();
+    _timeline.dispose();
     _controller.dispose();
     _notices.dispose();
     super.dispose();

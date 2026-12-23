@@ -4,6 +4,7 @@ import '../app/popup_host.dart';
 import '../domain/models.dart';
 import '../l10n/app_localizations.dart';
 import '../timeline/chord_widgets.dart';
+import '../timeline/sheet_timeline.dart';
 import 'loop_edges.dart';
 import 'loop_sheets.dart';
 import 'marker_sheets.dart';
@@ -25,12 +26,14 @@ class PracticeActions {
     required this.notices,
     required this.sheetNavigator,
     required this.popups,
+    required this.timeline,
   });
 
   final PracticeController controller;
   final PracticeNoticeController notices;
   final GlobalKey<NavigatorState> sheetNavigator;
   final PopupHost popups;
+  final SheetTimelineController timeline;
   final openList = ValueNotifier<PlaceList?>(null);
   final popupReach = ValueNotifier(PopupReach.aboveBar);
 

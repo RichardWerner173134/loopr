@@ -31,6 +31,13 @@ class TimelineZoomButton extends StatelessWidget {
   );
 }
 
+TextStyle _positionStyle(BuildContext context, Color color) =>
+    (Theme.of(context).textTheme.bodyMedium ?? const TextStyle()).copyWith(
+      color: color,
+      fontWeight: FontWeight.w600,
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
+
 class TimelinePositionLabel extends StatelessWidget {
   const TimelinePositionLabel({
     super.key,
@@ -67,8 +74,7 @@ class _DraggedTimeLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Text(
     formatPreciseTime(AppLocalizations.of(context), time, 2),
-    style: Theme.of(context).textTheme.titleMedium
-        ?.copyWith(color: Theme.of(context).colorScheme.primary),
+    style: _positionStyle(context, Theme.of(context).colorScheme.primary),
   );
 }
 
@@ -94,6 +100,7 @@ class _PositionLabel extends StatelessWidget {
     selector: (position) => _clamped(position).inSeconds,
     builder: (context, seconds) {
       final l10n = AppLocalizations.of(context);
+      final colors = Theme.of(context).colorScheme;
       final now = Duration(seconds: seconds);
       final total = formatTime(duration);
       return Semantics(
@@ -105,9 +112,20 @@ class _PositionLabel extends StatelessWidget {
         onIncrease: () => _seekBy(_accessibleSeekStep),
         onDecrease: () => _seekBy(-_accessibleSeekStep),
         excludeSemantics: true,
-        child: Text(
-          l10n.timelinePosition(formatTime(now), total),
-          style: Theme.of(context).textTheme.titleMedium,
+        child: Text.rich(
+          TextSpan(
+            text: formatTime(now),
+            style: _positionStyle(context, colors.onSurface),
+            children: [
+              TextSpan(
+                text: l10n.timelineTotalDuration(total),
+                style: TextStyle(
+                  color: colors.onSurfaceVariant,
+                  fontWeight: FontWeight.w400,
+                ),
+              ),
+            ],
+          ),
         ),
       );
     },

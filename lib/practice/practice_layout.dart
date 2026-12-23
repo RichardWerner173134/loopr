@@ -280,6 +280,7 @@ class _Timeline extends StatelessWidget {
     final controller = actions.controller;
     if (controller.isLoading) return const _Loading();
     return SheetTimeline(
+      controller: actions.timeline,
       duration: controller.duration,
       position: controller.player.position,
       isPlaying: controller.wantsToPlay,

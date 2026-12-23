@@ -240,12 +240,9 @@
   "timelineWholeSong": "Ganzer Song",
   "timelineReturnToPlayhead": "Zum Cursor",
   "timelineZoomIn": "Vergrößern",
-  "timelinePosition": "{position} / {duration}",
-  "@timelinePosition": {
+  "timelineTotalDuration": " / {duration}",
+  "@timelineTotalDuration": {
     "placeholders": {
-      "position": {
-        "type": "String"
-      },
       "duration": {
         "type": "String"
       }

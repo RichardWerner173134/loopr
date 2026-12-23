@@ -307,8 +307,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get timelineZoomIn => 'Vergrößern';
 
   @override
-  String timelinePosition(String position, String duration) {
-    return '$position / $duration';
+  String timelineTotalDuration(String duration) {
+    return ' / $duration';
   }
 
   @override

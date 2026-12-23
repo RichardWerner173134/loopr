@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
+import '../timeline/sheet_timeline.dart';
 import 'practice_actions.dart';
 import 'practice_buttons.dart';
 import 'practice_format.dart';
@@ -45,22 +46,42 @@ class PracticeHeader extends StatelessWidget {
 
   Widget _buildTitle(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final snapshot = actions.controller.snapshot;
+    final controller = actions.controller;
+    final snapshot = controller.snapshot;
     final canChangeSpeed =
-        !actions.controller.isLoading && snapshot.availableSpeeds.length > 1;
+        !controller.isLoading && snapshot.availableSpeeds.length > 1;
     return Row(
       children: [
         Expanded(
           child: MediaQuery.withClampedTextScaling(
-            maxScaleFactor: 1.6,
-            child: Text(
-              actions.controller.song.title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.titleMedium,
+            maxScaleFactor: 1.4,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  controller.song.title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                if (!controller.isLoading)
+                  Flexible(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: TimelinePositionLabel(
+                        controller: actions.timeline,
+                        duration: controller.duration,
+                        position: controller.player.position,
+                        onSeek: controller.seekByUser,
+                      ),
+                    ),
+                  ),
+              ],
             ),
           ),
         ),
+        TimelineZoomButton(controller: actions.timeline),
         QuietButton(
           icon: Icons.speed,
           label: formatSpeed(l10n, snapshot.speed),

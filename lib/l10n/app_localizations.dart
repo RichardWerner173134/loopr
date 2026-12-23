@@ -571,11 +571,11 @@ abstract class AppLocalizations {
   /// **'Vergrößern'**
   String get timelineZoomIn;
 
-  /// No description provided for @timelinePosition.
+  /// No description provided for @timelineTotalDuration.
   ///
   /// In de, this message translates to:
-  /// **'{position} / {duration}'**
-  String timelinePosition(String position, String duration);
+  /// **' / {duration}'**
+  String timelineTotalDuration(String duration);
 
   /// No description provided for @timelinePositionLabel.
   ///

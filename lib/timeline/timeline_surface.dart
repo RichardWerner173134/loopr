@@ -15,7 +15,6 @@ import 'sheet_scroller.dart';
 import 'sheet_viewport.dart';
 import 'text_painter_cache.dart';
 import 'sheet_timeline_controller.dart';
-import 'timeline_controls.dart';
 import 'timeline_geometry.dart';
 import 'timeline_input.dart';
 import 'timeline_painter.dart';
@@ -23,9 +22,13 @@ import 'timeline_scene.dart';
 import 'timeline_style.dart';
 
 class TimelineSurface extends StatefulWidget {
-  const TimelineSurface({super.key, required this.data, this.controller});
+  const TimelineSurface({
+    super.key,
+    required this.controller,
+    required this.data,
+  });
 
-  final SheetTimelineController? controller;
+  final SheetTimelineController controller;
   final TimelineInput data;
 
   @override
@@ -39,7 +42,6 @@ class _TimelineSurfaceState extends State<TimelineSurface>
   static const _staleSemanticsDistance = 24.0;
 
   late final SheetScroller _scroller;
-  final _ownController = SheetTimelineController();
   final _texts = TextPainterCache();
   late SheetViewport _builtView = _scroller.view.value;
   late TimelineScene _scene;
@@ -56,8 +58,7 @@ class _TimelineSurfaceState extends State<TimelineSurface>
   Offset _gestureStart = Offset.zero;
 
   TimelineInput get _data => widget.data;
-  SheetTimelineController get _controller =>
-      widget.controller ?? _ownController;
+  SheetTimelineController get _controller => widget.controller;
   SheetViewport get _view => _scroller.view.value;
 
   @override
@@ -81,7 +82,7 @@ class _TimelineSurfaceState extends State<TimelineSurface>
   void didUpdateWidget(TimelineSurface old) {
     super.didUpdateWidget(old);
     if (old.controller != widget.controller) {
-      (old.controller ?? _ownController).detach(_scroller);
+      old.controller.detach(_scroller);
       _controller.attach(_scroller);
     }
     if (old.data.position != _data.position) {
@@ -96,7 +97,6 @@ class _TimelineSurfaceState extends State<TimelineSurface>
   @override
   void dispose() {
     _controller.detach(_scroller);
-    _ownController.dispose();
     _data.position.removeListener(_reportPosition);
     _draftExpiry?.cancel();
     _scroller.dispose();
@@ -308,13 +308,9 @@ class _TimelineSurfaceState extends State<TimelineSurface>
           ),
         );
       }
-      final controlsHeight = widget.controller == null
-          ? math.min(height, TimelineControls.height)
-          : 0.0;
-      final canvasHeight = height - controlsHeight;
       _scroller.resize(
         _data.duration,
-        Size(constraints.maxWidth, canvasHeight),
+        Size(constraints.maxWidth, height),
         chordSeconds: typicalChordSeconds(_data.chords),
       );
       _builtView = _view;
@@ -322,25 +318,7 @@ class _TimelineSurfaceState extends State<TimelineSurface>
       _scene = _buildScene(style);
       return SizedBox(
         height: height,
-        child: Column(
-          children: [
-            if (widget.controller == null)
-              SizedBox(
-                height: controlsHeight,
-                child: TimelineControls(
-                  scroller: _scroller,
-                  controller: _controller,
-                  data: _data,
-                ),
-              ),
-            SizedBox(
-              height: canvasHeight,
-              child: widget.controller == null
-                  ? _buildCanvas(style)
-                  : _withReturnButton(_buildCanvas(style)),
-            ),
-          ],
-        ),
+        child: _withReturnButton(_buildCanvas(style)),
       );
     },
   );

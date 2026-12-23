@@ -12,6 +12,7 @@ export 'timeline_header.dart' show TimelinePositionLabel, TimelineZoomButton;
 class SheetTimeline extends StatelessWidget {
   const SheetTimeline({
     super.key,
+    required this.controller,
     required this.duration,
     required this.position,
     required this.markers,
@@ -25,10 +26,9 @@ class SheetTimeline extends StatelessWidget {
     required this.onChordLongPress,
     this.pendingLoopStart,
     this.isPlaying = false,
-    this.controller,
   });
 
-  final SheetTimelineController? controller;
+  final SheetTimelineController controller;
   final bool isPlaying;
   final Duration duration;
   final ValueListenable<Duration> position;

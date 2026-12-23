@@ -589,10 +589,10 @@ void main() {
         final semantics = tester.ensureSemantics();
         await openSpeed(tester, speeds);
         final slider = find.semantics.byPredicate(
-          (node) => node.flagsCollection.isSlider,
+          (node) =>
+              node.flagsCollection.isSlider && node.label == l10n.practiceSpeed,
         );
         final node = slider.evaluate().single;
-        expect(node.label, l10n.practiceSpeed);
         expect(node.value, '1×');
         tester.semantics.increase(slider);
         await tester.pumpAndSettle();
@@ -1211,6 +1211,30 @@ void main() {
       expect(timeline.bottom, lessThanOrEqualTo(336));
       expect(timelineFinder().hitTestable(), findsOneWidget);
     });
+
+    for (final size in const [Size(320, 568), Size(568, 320), Size(400, 860)]) {
+      for (final textScale in [1.0, 2.0]) {
+        testWidgets('header shows position and zoom at $size x$textScale', (
+          tester,
+        ) async {
+          await open(tester, size: size, textScale: textScale);
+          final zoomIn = find.byTooltip(l10n.timelineZoomIn);
+          final position = tester.getRect(find.byType(TimelinePositionLabel));
+          final title = tester.getRect(find.textContaining('langer Titel'));
+          final zoom = tester.getRect(zoomIn);
+          final speed = tester.getRect(find.byTooltip(l10n.practiceSpeed));
+          expect(position.top, greaterThanOrEqualTo(title.bottom - 0.01));
+          expect(position.height, greaterThanOrEqualTo(14));
+          expect(title.width, greaterThan(60));
+          expect(zoom.left, greaterThanOrEqualTo(title.right));
+          expect(speed.left, greaterThanOrEqualTo(zoom.right));
+          await tester.tap(zoomIn);
+          await tester.pumpAndSettle();
+          expect(find.byTooltip(l10n.timelineWholeSong), findsOneWidget);
+          expect(tester.takeException(), isNull);
+        });
+      }
+    }
 
     for (final isVideo in [true, false]) {
       for (final size in const [Size(400, 860), Size(820, 370)]) {

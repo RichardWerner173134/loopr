@@ -1,9 +1,7 @@
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:loopr/domain/models.dart';
-import 'package:loopr/l10n/app_localizations.dart';
 import 'package:loopr/timeline/timeline_scene.dart';
-import 'package:loopr/timeline/sheet_timeline.dart';
 import 'package:loopr/timeline/timeline_painter.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -550,37 +548,6 @@ void main() {
     await touch.up();
     await t.pumpAndSettle();
     expect(s.view.emphasis, {1: 1.0});
-  });
-
-  testWidgets('works without a controller, with its own controls', (t) async {
-    final position = ValueNotifier(sec(9));
-    await t.pumpWidget(
-      MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: Material(
-          child: SheetTimeline(
-            duration: song,
-            position: position,
-            markers: const [],
-            chords: const [],
-            activeLoop: null,
-            onSeek: (_) {},
-            onMarkerMoved: (_) {},
-            onMarkerLongPress: (_) {},
-            onLoopChanged: (_) {},
-            onChordMoved: (_) {},
-            onChordLongPress: (_) {},
-          ),
-        ),
-      ),
-    );
-    expect(find.text('0:09 / 4:00'), findsOneWidget);
-    await t.tap(find.byIcon(Icons.zoom_in));
-    await t.pump();
-    await t.tap(find.text('Ganzer Song'));
-    await t.pump();
-    expect(painter(t).view.value.isWhole, isTrue);
   });
 
   testWidgets('unusual content paints in every size', (t) async {

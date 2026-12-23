@@ -64,6 +64,8 @@ Exception: one short line where a workaround would otherwise look like a mistake
 
 - One layout in `lib/practice/practice_layout.dart`: header, video and chords (beside in landscape),
   `SheetTimeline` over several rows in the remaining space, `ControlBar` at the bottom.
+- The header shows `TimelinePositionLabel` and `TimelineZoomButton`. They and `SheetTimeline` share the
+  `SheetTimelineController` that the screen creates and disposes.
 - `ControlBar` has two rows: "Zurück zu" and loop as `SplitPill`s, below them Marke, the transport group
   (-5 s, play, +5 s) and Akkord. The transport group stays one unit. Wide landscape screens put all in one row.
 - A pill acts on tap, its arrow opens the list as a `ListPanel` above the bar. The three dots of an entry
