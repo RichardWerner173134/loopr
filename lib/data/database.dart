@@ -60,6 +60,7 @@ class LooprDatabase extends _$LooprDatabase {
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
+    onUpgrade: (_, _, _) async {},
     beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),
   );
 }
