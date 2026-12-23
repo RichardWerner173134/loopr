@@ -1,0 +1,7 @@
+- Idee: Eine durchgehende Leiste ist der Kopf der Timeline-Fläche. Alles, was Stellen im Song betrifft, sitzt dort; unten bleibt nur die Wiedergabe.
+- Reihenfolge: Marke setzen | Zurück zu <Marke> + Liste | Loop + Liste | Akkord setzen. Setzen und Anspringen der Marke liegen direkt nebeneinander.
+- Gelbe Symbole mit Plus setzen etwas Neues. Ein voll gelbes Loop-Feld heißt: Loop ist an.
+- -5, Pause, +5 schweben als Kapsel in der rechten unteren Ecke, die Timeline läuft links daneben bis zur Navigationsleiste. Verdeckte Stellen rechts werden durch Scrollen frei.
+- Die Markenliste klappt aus ihrem Feld in der Leiste auf. Ein Tipp springt sofort, die Wiedergabe bleibt bedienbar.
+- Timeline vereinfacht: ein Akkordband je Zeile, Marken als Fahnen darüber.
+- Kompromiss: Marke setzen liegt oben links statt in Daumennähe. Lange Markennamen müssen in der Leiste gekürzt werden.

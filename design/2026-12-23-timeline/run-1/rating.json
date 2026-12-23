@@ -1,0 +1,40 @@
+{
+  "run": "run-1",
+  "scores": {
+    "clarity": 6,
+    "playability": 3,
+    "timeline": 5,
+    "space": 4,
+    "look": 5
+  },
+  "reasons": {
+    "clarity": "Zeilen mit Zeit links, weißer Abspielkopf und gelbe Loop-Linie sind schnell verstanden. Unklar: Der Loop-Endgriff zeigt zwei senkrechte Striche im Kreis und sieht wie ein Pause-Knopf aus. Loop-Anfang und Marke „Refrain“ sind ein einziger Kreis. „… E“ am Zeilenanfang muss man erst deuten.",
+    "playability": "Die Loop-Griffe sind kleine Kreise, etwa so hoch wie ein Akkordname. Die Marken „Strophe“, „Solo“ und „4“ sind nur ein Mini-Fähnchen mit dünnem Text dicht unter der Linie. Mit der Gitarre in der Hand trifft man sie schlecht, im dichten Song erst recht.",
+    "timeline": "Die Akkorde sind gut lesbar, aktueller Akkord und aktive Zeile sind hervorgehoben. Die Akkorddauer ist nur an kleinen Strichen abzulesen. Der Loop ist eine dünne Linie, über das Zeilenende hinaus nur mit Pfeil. Im dichten Bild stehen viele gleich aussehende Akkorde ohne Gliederung. Der Zieh-Zustand mit „Bridge 0:52,4“ und gestricheltem Ursprung ist sehr klar.",
+    "space": "Zwischen den Linien liegt viel leere Fläche, während Griffe und Marken winzig bleiben. Im neuen Song stehen sieben identische graue Linien ohne Inhalt. Die aktuelle Zeile ist nicht größer als die übrigen.",
+    "look": "Ruhig und einheitlich in Warmgelb auf Dunkel, wirkt aber wie ein technisches Diagramm oder Drahtgerüst. Im neuen Song wirkt es wie ein leeres Linienblatt."
+  },
+  "tasks": [
+    {
+      "task": "Position und nächster Akkord",
+      "success": true,
+      "hesitation": "0 Tipps. 0:55, C, danach E. In der Zeitleiste ist C nur durch die Farbe markiert, die Position ergibt sich aus Zeilenzeit plus Lage des Abspielkopfs."
+    },
+    {
+      "task": "Loop von wo bis wo, etwas verlängern",
+      "success": true,
+      "hesitation": "0:48 bis 1:09. Ein Zug am rechten Griff in der Zeile 1:00 nach rechts. Ich zögere, weil der Griff nach Pause aussieht und direkt auf einem Teilstrich sitzt."
+    },
+    {
+      "task": "Marke „Refrain“ antippen",
+      "success": true,
+      "hesitation": "Ein Tipp auf den Kreis oder das Wort. Unsicher, ob ich zur Marke springe oder den Loop-Anfang verschiebe."
+    }
+  ],
+  "best": "Der Zieh-Zustand: große Sprechblase mit Name und Zehntelsekunde über dem Finger und ein gestrichelter Umriss an der alten Stelle.",
+  "problems": [
+    "Marken und Loop-Griffe sind für Finger beim Üben viel zu klein.",
+    "Der Loop-Endgriff sieht wie ein Pause-Symbol aus, der Anfangsgriff ist mit der Marke verschmolzen.",
+    "Schwache Hierarchie: dünne Linien, die aktuelle Zeile hebt sich kaum ab, viel Platz bleibt ungenutzt."
+  ]
+}

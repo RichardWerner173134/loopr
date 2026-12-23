@@ -1,0 +1,7 @@
+- **Fokuszeile:** Die spielende Zeile ist 168 px hoch, alle anderen 48 px. So passt ein Song von 4 Minuten ganz auf den Schirm; beim Zeilenwechsel wandert die Vergrößerung weiter.
+- **Eine Spur:** Im Fokus ist es ein Band aus Akkordblöcken, kompakt nur eine feine Linie. Akkorde stehen über der Linie, Marken darunter, so stoßen sie nie zusammen.
+- **Akkord gilt weiter:** Die Linie ist ab dem ersten Akkord goldbraun, jeder Wechsel ist eine kleine Lücke. Am Zeilenanfang steht der laufende Akkord blass noch einmal.
+- **Loop:** Gelb mit Griffen, am Zeilenwechsel ohne Kappe offen. Hängt ein Ende an einer Marke, sind Griff und Markenschild ein gelbes Stück; ein freies Ende hat nur den Griff.
+- **Leer:** Zeilen ohne Inhalt sind nur Zeit und graue Linie. Die letzte Zeile endet dort, wo der Song endet.
+- **Dicht:** Hier 20 s statt 30 s pro Zeile (Lupe). Die gezogene Marke wird hell und zeigt ihre Zeit, der alte Platz bleibt gestrichelt.
+- **Offen:** Bei dicht liegenden Marken und Loop-Griffen überlappen sich die 48-px-Tippflächen; der Griff sollte dann Vorrang haben.

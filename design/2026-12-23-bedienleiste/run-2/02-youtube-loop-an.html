@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=412">
+<title>Loopr – YouTube, Loop an</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:412px;height:915px;overflow:hidden;position:relative;background:#17130c;color:#eee4d6;font-family:Roboto,"Segoe UI",Arial,sans-serif}
+button{background:none;border:0;color:inherit;font:inherit;display:flex;align-items:center;justify-content:center}
+svg{display:block;fill:currentColor;flex:none}
+.status{height:24px;padding:0 14px;display:flex;justify-content:space-between;align-items:center;font-size:13px}
+.head{height:56px;display:flex;align-items:center;padding:0 4px}
+.head button{width:52px;height:52px;flex-direction:column;font-size:13px}
+.head h1{flex:1;font-size:18px;font-weight:500;padding-left:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.video{height:232px;background:#47474a;color:#f2f2f2;display:flex;align-items:center;justify-content:center;font-size:15px}
+.chord{height:64px;display:flex;align-items:center;justify-content:center;gap:28px}
+.chord strong{font-size:54px;line-height:1;color:#ebc06d}
+.chord small{display:block;font-size:14px;color:#cfc4b4}
+.chord em{font-style:normal;font-size:28px;line-height:1.1}
+.panel{position:absolute;top:376px;bottom:48px;left:0;width:412px;background:#1f1a13;border-radius:18px 18px 0 0;overflow:hidden}
+.bar{height:64px;display:flex;background:#352f27;border-bottom:1px solid #51483b}
+.bar button{height:64px}
+.set{width:58px;flex-direction:column;gap:3px;font-size:13px;font-weight:500}
+.set svg{color:#ebc06d}
+.seg{display:flex;border-left:1px solid #51483b}
+.seg .go{justify-content:flex-start;padding-left:7px;gap:5px;text-align:left;white-space:nowrap}
+.seg .go small{display:block;font-size:12px;color:#d3c8b8}
+.seg .go b{display:block;font-size:16px;font-weight:600;line-height:20px}
+.seg .more{width:48px}
+.back{width:140px}.back .go{width:91px}
+.loop{width:156px;border-right:1px solid #51483b}.loop .go{width:106px}.loop .go b{font-size:15px}
+.loop.on{background:#ebc06d;color:#2c1f00}.loop.on .go small{color:#2c1f00;font-weight:600}
+.time{height:48px;display:flex;align-items:center;justify-content:space-between;padding-left:16px;font-size:20px;font-weight:500}
+.time span{color:#cfc4b4;font-weight:400}
+.time button{width:52px;height:48px}
+.row{position:relative;height:86px;margin:0 16px}
+.flag{position:absolute;top:0;height:64px;border-left:2px solid #cfc4b4;z-index:2}
+.flag i{display:block;font-style:normal;font-size:14px;font-weight:500;line-height:20px;padding:0 8px;background:#665b4c;border-radius:0 6px 6px 0;white-space:nowrap}
+.band{position:absolute;top:24px;left:0;right:0;height:40px;display:flex;gap:2px}
+.band b{flex:1;background:#4d4028;color:#f8e3b6;border-radius:5px;font-size:17px;font-weight:500;line-height:40px;padding-left:12px}
+.band .now{background:#7a5e22;color:#fff3d6}
+.region{position:absolute;top:21px;left:-9px;right:-9px;height:46px;border:3px solid #ebc06d;border-left-width:9px;border-right-width:9px;border-radius:8px;z-index:1}
+.row>span{position:absolute;top:68px;font-size:13px;line-height:16px;color:#c4b9a8}
+.head-line{position:absolute;top:14px;height:54px;width:4px;margin-left:-2px;background:#fff6e6;z-index:3;box-shadow:0 0 0 2px #1f1a13}
+.head-line svg{position:absolute;left:-6px;top:-2px}
+.play{position:absolute;right:8px;bottom:56px;width:204px;height:80px;border-radius:40px;background:#352f27;border:1px solid #51483b;display:flex;align-items:center;justify-content:space-between;padding:0 4px;box-shadow:0 0 0 6px #1f1a13,0 6px 20px 6px #0009;z-index:5}
+.play button{width:58px;height:64px}
+.play .pp{width:72px;height:72px;border-radius:50%;background:#ebc06d;color:#2c1f00}
+.nav{position:absolute;left:0;bottom:0;width:412px;height:48px;background:#0f0c07;color:#cfc4b4;display:flex;justify-content:space-around;align-items:center;padding:0 34px}
+</style>
+</head>
+<body>
+<div class="status"><span>19:48</span><svg width="22" height="12" viewBox="0 0 22 12"><rect width="19" height="12" rx="3"/><rect x="20" y="4" width="2" height="4"/></svg></div>
+<div class="head">
+  <button aria-label="Zurück"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg></button>
+  <h1>The Cranberries – Zombie</h1>
+  <button aria-label="Tempo"><svg width="26" height="24" viewBox="0 0 24 24"><path d="M4 18a9 9 0 1 1 16 0z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M10.6 14.8 17 8l-3.6 8.4a1.8 1.8 0 0 1-2.8-1.6z"/></svg>0,75×</button>
+</div>
+<div class="video">YouTube-Video</div>
+<div class="chord"><strong>C</strong><div><small>Danach</small><em>G</em></div></div>
+
+<div class="panel">
+  <div class="bar">
+    <button class="set" aria-label="Marke setzen"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M13 3H7a2 2 0 0 0-2 2v16l7-3 7 3V11h-2v7l-5-2.200-5 2.200V5h6zM17 1h2v3h3v2h-3v3h-2V6h-3V4h3z"/></svg>Marke</button>
+    <div class="seg back">
+      <button class="go"><svg width="18" height="20" viewBox="0 0 18 20"><path d="M3 1h12a1 1 0 0 1 1 1v17l-7-3-7 3V2a1 1 0 0 1 1-1z"/></svg><span><small>Zurück zu</small><b>Refrain</b></span></button>
+      <button class="more" aria-label="Markenliste öffnen"><svg width="24" height="24" viewBox="0 0 24 24"><path d="m7 9 5 5 5-5 1.400 1.400L12 16.800 5.600 10.400z"/></svg></button>
+    </div>
+    <div class="seg loop on">
+      <button class="go"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2z"/></svg><span><small>Loop an</small><b>1:24–1:36</b></span></button>
+      <button class="more" aria-label="Loop-Liste öffnen"><svg width="24" height="24" viewBox="0 0 24 24"><path d="m7 9 5 5 5-5 1.400 1.400L12 16.800 5.600 10.400z"/></svg></button>
+    </div>
+    <button class="set" aria-label="Akkord setzen"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M9 4h2v10.500A4 4 0 1 1 9 11.500zM11 4h3v4h-3zM18 9h2v3h3v2h-3v3h-2v-3h-3v-2h3z"/></svg>Akkord</button>
+  </div>
+
+  <div class="time"><div>1:28 <span>/ 5:06</span></div><button aria-label="Timeline vergrößern"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M10 3a7 7 0 1 0 4.200 12.600L19.600 21 21 19.600l-5.400-5.400A7 7 0 0 0 10 3zm0 2a5 5 0 1 1 0 10 5 5 0 0 1 0-10zM9 7h2v2h2v2h-2v2H9v-2H7V9h2z"/></svg></button></div>
+
+  <div class="row"><div class="band"><b>Em</b><b>C</b><b>G</b><b>D</b></div><span style="left:0">1:12</span><span style="left:50%">1:18</span></div>
+  <div class="row"><div class="flag" style="left:0"><i>Refrain</i></div><div class="band"><b>Em</b><b class="now">C</b><b>G</b><b>D</b></div><div class="region"></div><div class="head-line" style="left:33.3%"><svg width="16" height="12" viewBox="0 0 16 12"><path d="M0 0h16L8 12z" fill="#fff6e6"/></svg></div><span style="left:0">1:24</span><span style="left:50%">1:30</span></div>
+  <div class="row"><div class="band"><b>Em</b><b>C</b><b>G</b><b>D</b></div><span style="left:0">1:36</span><span style="left:50%">1:42</span></div>
+  <div class="row"><div class="flag" style="left:0"><i>Strophe 2</i></div><div class="band"><b>Em</b><b>C</b><b>G</b><b>D</b></div><span style="left:0">1:48</span></div>
+</div>
+
+<div class="play">
+  <button aria-label="5 Sekunden zurück"><svg width="42" height="42" viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z"/><text x="12" y="15.600" font-size="7.500" font-weight="700" text-anchor="middle">5</text></svg></button>
+  <button class="pp" aria-label="Pause"><svg width="34" height="34" viewBox="0 0 24 24"><rect x="5" y="3" width="5" height="18" rx="1.500"/><rect x="14" y="3" width="5" height="18" rx="1.500"/></svg></button>
+  <button aria-label="5 Sekunden vor"><svg width="42" height="42" viewBox="0 0 24 24"><path transform="matrix(-1 0 0 1 24 0)" d="M12 5V1L7 6l5 5V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z"/><text x="12" y="15.600" font-size="7.500" font-weight="700" text-anchor="middle">5</text></svg></button>
+</div>
+<div class="nav"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M16 3v14L4 10z"/></svg><svg width="20" height="20" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8"/></svg><svg width="20" height="20" viewBox="0 0 20 20"><rect x="3" y="3" width="14" height="14" rx="2"/></svg></div>
+</body>
+</html>

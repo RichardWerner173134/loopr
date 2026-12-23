@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=412">
+<title>Loopr – Neuer Song</title>
+<style>
+html,body{margin:0;padding:0;background:#17130c}
+body{width:412px;height:915px;overflow:hidden}
+svg{display:block;font-family:Roboto,"Segoe UI",Arial,sans-serif;fill:#ece3d3}
+.m{fill:#b0a693}.y{fill:#e9c069}
+.i{fill:none;stroke:#d6cbb8;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.t{font-size:14px;fill:#b0a693;text-anchor:end}
+.now{fill:#fff8ea;font-weight:700}
+.line{stroke:#6f6656;stroke-width:2}
+.tick{stroke:#6f6656;stroke-width:1.5}
+</style>
+</head>
+<body>
+<svg width="412" height="915" viewBox="0 0 412 915">
+<defs>
+<g id="row"><path class="line" d="M52 0H382"/><path class="tick" d="M162 0v6M272 0v6"/></g>
+</defs>
+<rect width="412" height="915" fill="#17130c"/>
+
+<!-- Statusleiste -->
+<text x="16" y="17" font-size="13">19:42</text>
+<path d="M352 17h-10l10-10z"/><rect x="362" y="7" width="20" height="10" rx="3"/><rect x="383" y="10" width="2" height="4"/>
+
+<!-- Kopfzeile -->
+<path class="i" d="M32 50H16M23 43l-7 7 7 7"/>
+<text x="52" y="57" font-size="20" font-weight="500">Hey Joe</text>
+<path class="i" d="M371 52a10 10 0 1 1 18 0zM380 48l4-5"/>
+<text x="380" y="69" font-size="13" text-anchor="middle" class="m">1×</text>
+
+<!-- Akkord -->
+<text x="206" y="99" font-size="22" font-weight="500" text-anchor="middle">Noch keine Akkorde</text>
+<text x="206" y="122" font-size="15" text-anchor="middle" class="m">Beim Hören unten auf „Akkord“ tippen</text>
+
+<!-- Zurück zu / Loop -->
+<rect x="8" y="138" width="194" height="52" rx="16" fill="#2e2921"/>
+<path d="M25 154h13v20l-6.500-5-6.500 5z"/>
+<text x="52" y="159" font-size="13" class="m">Zurück zu</text>
+<text x="52" y="179" font-size="17" font-weight="500">Anfang · 0:00</text>
+<path class="i" d="M174 162l5 5 5-5"/>
+<rect x="210" y="138" width="194" height="52" rx="16" fill="#2e2921"/>
+<path class="i" d="M226 162v-5h16M239 153l4 4-4 4M242 166v5h-16M229 167l-4 4 4 4"/>
+<text x="254" y="159" font-size="13" class="m">Loop</text>
+<text x="254" y="179" font-size="17" font-weight="500">Aus</text>
+<path class="i" d="M376 162l5 5 5-5"/>
+
+<text x="12" y="221" font-size="18" font-weight="500">0:12 <tspan class="m" font-weight="400">/ 3:28</tspan></text>
+<g class="i"><circle cx="384" cy="213" r="7"/><path d="M389 218l6 6M381 213h6M384 210v6"/></g>
+
+<!-- Timeline: 30 s je Zeile, 11 px je Sekunde -->
+<g transform="translate(0 282)">
+<text class="t now" x="40" y="5">0:00</text><use href="#row"/>
+<path d="M184-32V24" stroke="#17130c" stroke-width="7"/><path d="M184-34V24" stroke="#fff8ea" stroke-width="3"/><path d="M176-40h16l-8 10z" fill="#fff8ea"/>
+</g>
+<g transform="translate(0 348)"><text class="t" x="40" y="5">0:30</text><use href="#row"/></g>
+<g transform="translate(0 414)"><text class="t" x="40" y="5">1:00</text><use href="#row"/></g>
+<g transform="translate(0 480)"><text class="t" x="40" y="5">1:30</text><use href="#row"/></g>
+<g transform="translate(0 546)"><text class="t" x="40" y="5">2:00</text><use href="#row"/></g>
+<g transform="translate(0 612)"><text class="t" x="40" y="5">2:30</text><use href="#row"/></g>
+<g transform="translate(0 678)"><text class="t" x="40" y="5">3:00</text>
+<path class="line" d="M52 0H360M360-6V6"/><path class="tick" d="M162 0v6M272 0v6"/></g>
+
+<!-- Bedienleiste -->
+<path class="i" d="M44 803h-9v20l7-5 7 5v-9M50 800v8M46 804h8"/>
+<text x="42" y="845" font-size="14" text-anchor="middle">Marke</text>
+<g class="i"><circle cx="107" cy="819" r="4"/><path d="M111 819v-18h7v5h-7"/></g>
+<text x="110" y="845" font-size="14" text-anchor="middle">Akkord</text>
+<path class="i" d="M216 814a12 12 0 1 0 8-3M228 806l-5 5 5 5"/>
+<text x="224" y="827" font-size="11" font-weight="700" text-anchor="middle">5</text>
+<circle cx="296" cy="823" r="37" fill="#e9c069"/>
+<rect x="284" y="809" width="8" height="28" rx="3" fill="#3a2b05"/><rect x="300" y="809" width="8" height="28" rx="3" fill="#3a2b05"/>
+<path class="i" d="M376 814a12 12 0 1 1-8-3M364 806l5 5-5 5"/>
+<text x="368" y="827" font-size="11" font-weight="700" text-anchor="middle">5</text>
+
+<!-- Navigationsleiste -->
+<rect y="867" width="412" height="48" fill="#0f0c07"/>
+<path d="M95 884v14l-13-7z" class="m"/><circle cx="206" cy="891" r="7.500" class="m"/><rect x="317" y="884" width="14" height="14" rx="2" class="m"/>
+</svg>
+</body>
+</html>

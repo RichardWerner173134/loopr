@@ -1,0 +1,7 @@
+- Ein Band je Zeile: Die Akkorde sind die Zeitleiste. Jede Fläche reicht bis zum nächsten Akkord, gleicher Akkord hat immer den gleichen Ton.
+- Gespielt ist hell und warm, Kommendes dunkel. Läuft ein Akkord über den Zeilenwechsel, steht sein Name am Zeilenanfang (in 01) leiser noch einmal.
+- Marken sind Reiter in den oberen 22 px des Bands, Akkordnamen stehen darunter. Tippfläche der Marke ist die ganze Bandhöhe, mindestens 48 px breit.
+- Loop ist ein gelber Rahmen; am Zeilenwechsel läuft er offen über den Bildschirmrand. Griffe sitzen außen und greifen auf 48 px Breite.
+- Freies Ende: Griff mit Rillen. Ende an einer Marke: Griff mit Lesezeichen, mit dem gelb gefärbten Reiter verschmolzen.
+- Zeilen ohne Akkorde: flacheres Band (40 statt 64 px), eine Fläche, ein Punkt alle 10 s.
+- Ziehen: Die Marke hebt sich mit Name und Zeit über das Band, der alte Platz bleibt gestrichelt. Zoom: 40 s je Zeile, dicht 20 s.

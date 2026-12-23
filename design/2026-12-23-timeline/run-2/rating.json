@@ -1,0 +1,40 @@
+{
+  "run": "run-2",
+  "scores": {
+    "clarity": 7,
+    "playability": 7,
+    "timeline": 7,
+    "space": 8,
+    "look": 6
+  },
+  "reasons": {
+    "clarity": "Akkorde als Blöcke zeigen sofort, wie lange was gilt, und der gelbe Rahmen zeigt den Loop. Unklar sind die verschiedenen Brauntöne (gespielt, ungespielt oder Akkordwechsel?), die kleinen Wiederholungen „F“, „G“, „Dm“ am Zeilenanfang und die Punkte im leeren Song.",
+    "playability": "Die hohen Blöcke und die Marken-Reiter „Refrain“ und „Bridge“ sind deutlich besser treffbar als bloße Linien. Die Loop-Griffe sind hoch, aber schmal. Der Reiter „4“ ist sehr klein und klebt am Loop-Ende.",
+    "timeline": "Akkorde sind groß, fett und auch im dichten Song lesbar. Marken sind als helle Reiter sofort zu finden. Der Loop läuft offen über den Bildrand in die nächste Zeile, was verständlich, aber unruhig ist. Im dichten Bild trägt das Loop-Ende bei 1:05 ein Lesezeichen statt Griffstrichen und ist nicht als Ende erkennbar.",
+    "space": "Die Blöcke füllen Breite und Höhe fast vollständig und die Akkorde sind groß. Im leeren Song stehen dagegen sechs Balken ohne Information mit breiten Lücken.",
+    "look": "Geschlossen und kräftig, aber eine schwere braune Fläche mit vielen ähnlichen Tönen. Der dichte Zustand wirkt wie ein Kachelmuster. Die cremefarbenen Reiter und die Zieh-Blase stechen hart heraus."
+  },
+  "tasks": [
+    {
+      "task": "Position und nächster Akkord",
+      "success": true,
+      "hesitation": "0 Tipps. 1:31, Am, danach Dm. Der Am-Block ist vom Abspielkopf und vom Loop-Griff zerschnitten, dadurch kurz unklar, wo der nächste Wechsel liegt."
+    },
+    {
+      "task": "Loop von wo bis wo, etwas verlängern",
+      "success": true,
+      "hesitation": "1:10 bis 1:38. Ein Zug am rechten Griff mit den zwei Strichen nach rechts. Kaum Zögern, nur ist der Griff schmal."
+    },
+    {
+      "task": "Marke „Refrain“ antippen",
+      "success": true,
+      "hesitation": "Ein Tipp auf den gelben Reiter. Kurz unsicher, weil der Reiter zugleich Teil des Loop-Anfangsgriffs ist."
+    }
+  ],
+  "best": "Akkorde als große Blöcke: Dauer, Wechsel und Name sind auch aus Abstand erfassbar.",
+  "problems": [
+    "Marke und Loop-Griff verschmelzen, ein Ende trägt ein Lesezeichen statt eines Griffzeichens.",
+    "Die Brauntöne der Blöcke haben keine erkennbare Bedeutung und schwächen Loop und Fortschritt.",
+    "Die Zieh-Blase „Solo 1:29,5“ verdeckt Teile der Zeile darüber, und der gestrichelte Ursprung ist auf den Blöcken schwach."
+  ]
+}

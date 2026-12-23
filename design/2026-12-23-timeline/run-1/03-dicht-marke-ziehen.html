@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=412">
+<title>Loopr – Dicht, Marke wird gezogen</title>
+<style>
+html,body{margin:0;padding:0;background:#17130c}
+body{width:412px;height:915px;overflow:hidden}
+svg{display:block;font-family:Roboto,"Segoe UI",Arial,sans-serif;fill:#ece3d3}
+.m{fill:#b0a693}.y{fill:#e9c069}
+.i{fill:none;stroke:#d6cbb8;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.t{font-size:14px;fill:#b0a693;text-anchor:end}
+.now{fill:#fff8ea;font-weight:700}
+.c{font-size:17px;font-weight:500}
+.h{font-size:14px;fill:#a0967f}
+.n{font-size:15px;fill:#d6cbb8}
+.line{stroke:#6f6656;stroke-width:2}
+.tick{stroke:#6f6656;stroke-width:1.5}
+.stem{stroke:#b0a693;stroke-width:2}
+.loop{stroke:#e9c069;stroke-width:5}
+</style>
+</head>
+<body>
+<svg width="412" height="915" viewBox="0 0 412 915">
+<defs>
+<g id="row"><path class="line" d="M52 0H382"/><path class="tick" d="M162 0v6M272 0v6"/></g>
+<path id="mark" d="M-5 3h10v15l-5-4-5 4z" fill="#d6cbb8"/>
+<path id="stem" class="stem" d="M0-9V0"/>
+<g id="grip"><circle r="12" fill="#e9c069"/><path d="M-3-5V5M3-5V5" stroke="#3a2b05" stroke-width="2" stroke-linecap="round"/></g>
+<g id="gripmark"><circle r="12" fill="#e9c069"/><path d="M-4.500-6.500h9v13l-4.500-3.500-4.500 3.500z" fill="#3a2b05"/></g>
+</defs>
+<rect width="412" height="915" fill="#17130c"/>
+
+<!-- Statusleiste -->
+<text x="16" y="17" font-size="13">19:42</text>
+<path d="M352 17h-10l10-10z"/><rect x="362" y="7" width="20" height="10" rx="3"/><rect x="383" y="10" width="2" height="4"/>
+
+<!-- Kopfzeile -->
+<path class="i" d="M32 50H16M23 43l-7 7 7 7"/>
+<text x="52" y="57" font-size="20" font-weight="500">Autumn Leaves – Duo</text>
+<path class="i" d="M371 52a10 10 0 1 1 18 0zM380 48l4-5"/>
+<text x="380" y="69" font-size="13" text-anchor="middle" class="m">0,7×</text>
+
+<!-- Akkord -->
+<text x="194" y="125" font-size="56" font-weight="700" text-anchor="end" class="y">D7</text>
+<text x="222" y="97" font-size="14" class="m">Danach</text>
+<text x="222" y="124" font-size="27">G</text>
+
+<!-- Zurück zu / Loop -->
+<rect x="8" y="138" width="194" height="52" rx="16" fill="#2e2921"/>
+<path d="M25 154h13v20l-6.500-5-6.500 5z"/>
+<text x="52" y="159" font-size="13" class="m">Zurück zu</text>
+<text x="52" y="179" font-size="17" font-weight="500">2. Runde · 0:17</text>
+<path class="i" d="M178 162l5 5 5-5"/>
+<rect x="210" y="138" width="194" height="52" rx="16" fill="#594200"/>
+<path class="i" style="stroke:#ffe2a0" d="M226 162v-5h16M239 153l4 4-4 4M242 166v5h-16M229 167l-4 4 4 4"/>
+<text x="254" y="159" font-size="13" fill="#f0d491">Loop an</text>
+<text x="254" y="179" font-size="17" font-weight="500" fill="#ffe2a0">0:17 – 0:26</text>
+<path class="i" style="stroke:#ffe2a0" d="M376 162l5 5 5-5"/>
+
+<text x="12" y="221" font-size="18" font-weight="500">0:21 <tspan class="m" font-weight="400">/ 2:00</tspan></text>
+<g class="i"><circle cx="384" cy="213" r="7"/><path d="M389 218l6 6M381 213h6M384 210v6"/></g>
+
+<!-- Timeline: 15 s je Zeile, 22 px je Sekunde -->
+<g transform="translate(0 282)">
+<text class="t" x="40" y="5">0:00</text><use href="#row"/>
+<use href="#stem" x="52"/><text class="c" x="52" y="-14">Am7</text>
+<use href="#stem" x="109"/><text class="c" x="109" y="-14">D7</text>
+<use href="#stem" x="162"/><text class="c" x="162" y="-14">G</text>
+<use href="#stem" x="215"/><text class="c" x="215" y="-14">C</text>
+<use href="#stem" x="254"/><text class="c" x="254" y="-14">F#m7</text>
+<use href="#stem" x="316"/><text class="c" x="316" y="-14">B7</text>
+<use href="#stem" x="356"/><text class="c" x="356" y="-14">Em</text>
+<use href="#mark" x="52"/><text class="n" x="63" y="18">Thema</text>
+</g>
+
+<g transform="translate(0 348)">
+<text class="t now" x="40" y="5">0:15</text><use href="#row"/>
+<text class="h" x="52" y="-14">… Em</text>
+<path class="loop" d="M105 0H285"/>
+<use href="#stem" x="105"/><text class="c" x="105" y="-14">Am7</text>
+<use href="#stem" x="158"/><text class="c" x="158" y="-14" style="fill:#e9c069;font-weight:700">D7</text>
+<use href="#stem" x="206"/><text class="c" x="206" y="-14">G</text>
+<use href="#stem" x="250"/><text class="c" x="250" y="-14">C</text>
+<use href="#stem" x="285"/><text class="c" x="285" y="-14">F#m7</text>
+<use href="#stem" x="342"/><text class="c" x="342" y="-14">B7</text>
+<use href="#gripmark" x="105"/><text class="n" x="121" y="21" style="fill:#e9c069;font-weight:700">2. Runde</text>
+<use href="#grip" x="285"/>
+<path d="M193-32V24" stroke="#17130c" stroke-width="7"/><path d="M193-34V24" stroke="#fff8ea" stroke-width="3"/><path d="M185-40h16l-8 10z" fill="#fff8ea"/>
+</g>
+
+<g transform="translate(0 414)">
+<text class="t" x="40" y="5">0:30</text><use href="#row"/>
+<use href="#stem" x="61"/><text class="c" x="61" y="-14">Em</text>
+<use href="#stem" x="100"/><text class="c" x="100" y="-14">E7</text>
+<use href="#stem" x="149"/><text class="c" x="149" y="-14">Am7</text>
+<use href="#stem" x="206"/><text class="c" x="206" y="-14">D7</text>
+<use href="#stem" x="254"/><text class="c" x="254" y="-14">G</text>
+<use href="#stem" x="294"/><text class="c" x="294" y="-14">C</text>
+<use href="#stem" x="329"/><text class="c" x="329" y="-14">F#m7</text>
+<use href="#mark" x="61"/><text class="n" x="72" y="18">3. Runde</text>
+</g>
+
+<g transform="translate(0 480)">
+<text class="t" x="40" y="5">0:45</text><use href="#row"/>
+<text class="h" x="52" y="-14">… F#m7</text>
+<use href="#stem" x="122"/><text class="c" x="122" y="-14">B7</text>
+<use href="#stem" x="171"/><text class="c" x="171" y="-14">Em</text>
+<use href="#stem" x="224"/><text class="c" x="224" y="-14">C</text>
+<use href="#stem" x="263"/><text class="c" x="263" y="-14">D</text>
+<use href="#stem" x="303"/><text class="c" x="303" y="-14">G</text>
+<use href="#stem" x="342"/><text class="c" x="342" y="-14">B7</text>
+<!-- alte Stelle -->
+<path d="M166 3h10v15l-5-4-5 4z" fill="none" stroke="#b0a693" stroke-width="1.500" stroke-dasharray="3 2"/>
+<!-- gezogene Marke -->
+<circle cx="215" cy="10" r="24" fill="#e9c069" fill-opacity=".18"/>
+<path d="M215-36V4" stroke="#e9c069" stroke-width="2"/>
+<path d="M208 0h14v21l-7-5.500-7 5.500z" class="y"/>
+<rect x="150" y="-61" width="130" height="27" rx="13.500" class="y"/>
+<text x="215" y="-42" font-size="16" font-weight="700" text-anchor="middle" style="fill:#2a1f03">Bridge 0:52,4</text>
+</g>
+
+<g transform="translate(0 546)">
+<text class="t" x="40" y="5">1:00</text><use href="#row"/>
+<use href="#stem" x="52"/><text class="c" x="52" y="-14">Em</text>
+<use href="#stem" x="109"/><text class="c" x="109" y="-14">Am7</text>
+<use href="#stem" x="162"/><text class="c" x="162" y="-14">D7</text>
+<use href="#stem" x="215"/><text class="c" x="215" y="-14">G</text>
+<use href="#stem" x="254"/><text class="c" x="254" y="-14">E7</text>
+<use href="#stem" x="298"/><text class="c" x="298" y="-14">Am7</text>
+<use href="#stem" x="347"/><text class="c" x="347" y="-14">B7</text>
+<use href="#mark" x="162"/><text class="n" x="173" y="18">Solo</text>
+</g>
+
+<g transform="translate(0 612)">
+<text class="t" x="40" y="5">1:15</text><use href="#row"/>
+<text class="h" x="52" y="-14">… B7</text>
+<use href="#stem" x="100"/><text class="c" x="100" y="-14">Em</text>
+<use href="#stem" x="144"/><text class="c" x="144" y="-14">Am</text>
+<use href="#stem" x="188"/><text class="c" x="188" y="-14">G</text>
+<use href="#stem" x="232"/><text class="c" x="232" y="-14">F#m7</text>
+<use href="#stem" x="294"/><text class="c" x="294" y="-14">B7</text>
+<use href="#stem" x="342"/><text class="c" x="342" y="-14">Em</text>
+</g>
+
+<g transform="translate(0 678)">
+<text class="t" x="40" y="5">1:30</text><use href="#row"/>
+<use href="#stem" x="70"/><text class="c" x="70" y="-14">Am7</text>
+<use href="#stem" x="122"/><text class="c" x="122" y="-14">D7</text>
+<use href="#stem" x="171"/><text class="c" x="171" y="-14">G</text>
+<use href="#stem" x="210"/><text class="c" x="210" y="-14">C</text>
+<use href="#stem" x="250"/><text class="c" x="250" y="-14">F#m7</text>
+<use href="#stem" x="307"/><text class="c" x="307" y="-14">B7</text>
+<use href="#stem" x="351"/><text class="c" x="351" y="-14">Em</text>
+</g>
+
+<g transform="translate(0 744)">
+<text class="t" x="40" y="5">1:45</text><use href="#row"/>
+<text class="h" x="52" y="-14">… Em</text>
+<use href="#stem" x="100"/><text class="c" x="100" y="-14">Am7</text>
+<use href="#stem" x="158"/><text class="c" x="158" y="-14">B7</text>
+<use href="#stem" x="210"/><text class="c" x="210" y="-14">Em</text>
+<use href="#mark" x="158"/><text class="n" x="169" y="18">Schluss</text>
+<path class="line" d="M382-6V6"/>
+</g>
+
+<!-- Bedienleiste -->
+<path class="i" d="M44 803h-9v20l7-5 7 5v-9M50 800v8M46 804h8"/>
+<text x="42" y="845" font-size="14" text-anchor="middle">Marke</text>
+<g class="i"><circle cx="107" cy="819" r="4"/><path d="M111 819v-18h7v5h-7"/></g>
+<text x="110" y="845" font-size="14" text-anchor="middle">Akkord</text>
+<path class="i" d="M216 814a12 12 0 1 0 8-3M228 806l-5 5 5 5"/>
+<text x="224" y="827" font-size="11" font-weight="700" text-anchor="middle">5</text>
+<circle cx="296" cy="823" r="37" fill="#e9c069"/>
+<path d="M286 808v30l24-15z" fill="#3a2b05"/>
+<path class="i" d="M376 814a12 12 0 1 1-8-3M364 806l5 5-5 5"/>
+<text x="368" y="827" font-size="11" font-weight="700" text-anchor="middle">5</text>
+
+<!-- Navigationsleiste -->
+<rect y="867" width="412" height="48" fill="#0f0c07"/>
+<path d="M95 884v14l-13-7z" class="m"/><circle cx="206" cy="891" r="7.500" class="m"/><rect x="317" y="884" width="14" height="14" rx="2" class="m"/>
+</svg>
+</body>
+</html>

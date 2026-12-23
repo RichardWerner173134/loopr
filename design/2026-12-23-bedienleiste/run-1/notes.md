@@ -1,0 +1,6 @@
+- Idee: Ein L-förmiges Feld für Stellen liegt um den Transport herum. Links springt und wiederholt man, rechts darüber setzt man.
+- Marke ist ein einziger Knopfblock: „Zurück zu Refrain“, Pfeil für die Liste, „Marke“ setzen. Der Loop liegt direkt darunter.
+- Akkord setzen steht im selben Feld neben Marke setzen, aber als eigener Block, weil es dazu kein Springen gibt. Beide Setzen-Symbole sind gelb.
+- -5, Play, +5 sitzen in dieser Reihenfolge fest rechts unten, in allen Zuständen an derselben Stelle.
+- Zeit steht unter dem Titel, Zoom neben dem Tempo. Die Timeline ist ohne Video rund 30 px höher als im Referenzbild.
+- Die Markenliste klappt direkt über dem Feld auf. Ein Tipp auf eine Marke wählt sie und springt hin. Die Daumenzone bleibt bedienbar.

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=412">
+<title>Loopr – Wiedergabe, Loop aus</title>
+<style>
+html,body{margin:0;padding:0;background:#17130b}
+body{width:412px;height:915px;overflow:hidden}
+svg{display:block;font-family:Roboto,"Segoe UI",system-ui,sans-serif}
+.t{fill:#f1e8da}.s{fill:#d0c6b5}.y{fill:#ebc26c}
+.i{fill:none;stroke:#f1e8da;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.iy{stroke:#ebc26c}
+.m{text-anchor:middle}.b{font-weight:600}
+.strip{fill:#2b2721}.chord{fill:#54452a}.ct{fill:#ffe5b4;font-size:17px;font-weight:500}
+.track{fill:#231e17}.grid{stroke:#3d362a;stroke-width:1}.tick{fill:#d0c6b5;font-size:13px;text-anchor:middle}
+.flag{fill:#5d5344}.fl{stroke:#a89c86;stroke-width:1.5}.ft{fill:#fff3dd;font-size:14px;font-weight:500}
+.field{fill:#25211a}.btn{fill:#3a352c}.div{stroke:#59503f;stroke-width:1.5}
+</style>
+</head>
+<body>
+<svg width="412" height="915" viewBox="0 0 412 915" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<g id="row">
+  <rect class="strip" y="2" width="412" height="46"/>
+  <rect class="track" x="24" y="76" width="364" height="40" rx="4"/>
+  <path class="grid" d="M24 76V120M115 76V120M206 76V120M297 76V120"/>
+</g>
+</defs>
+<rect width="412" height="915" fill="#17130b"/>
+
+<!-- Statusleiste -->
+<text class="t" x="16" y="17" font-size="13">19:42</text>
+<path class="t" d="M340 16h3v-4h-3zM345 16h3v-7h-3zM350 16h3V6h-3z"/>
+<rect class="t" x="368" y="6" width="22" height="11" rx="3"/>
+
+<!-- Kopf -->
+<path class="i" d="M32 52H16M23 45l-7 7 7 7"/>
+<text class="t" x="60" y="48" font-size="19" font-weight="500">Stand by Me</text>
+<text class="s" x="60" y="70" font-size="16">0:53 / 2:58</text>
+<g role="button" aria-label="Zoom"><circle class="i" cx="321" cy="50" r="8"/><path class="i" d="M327 56l7 7M321 47v6M318 50h6"/></g>
+<g role="button" aria-label="Tempo"><path class="i" d="M367 54a10 10 0 1 1 18 0zM376 50l4-5"/><text class="s m" x="376" y="73" font-size="14">1×</text></g>
+
+<!-- Akkorde -->
+<text class="y" x="196" y="128" font-size="54" font-weight="700" text-anchor="end">F♯m</text>
+<text class="s" x="222" y="99" font-size="14">Danach</text>
+<text class="t" x="222" y="128" font-size="29">D</text>
+
+<!-- Timeline -->
+<g transform="translate(0 142)">
+  <use href="#row"/>
+  <rect class="chord" x="24" y="5" width="180" height="40" rx="5"/><text class="ct" x="34" y="31">A</text>
+  <rect class="chord" x="206" y="5" width="182" height="40" rx="5"/><text class="ct" x="216" y="31">F♯m</text>
+  <path class="fl" d="M206 58V116"/><rect class="flag" x="205" y="53" width="24" height="22" rx="5"/><text class="ft m" x="217" y="69">1</text>
+  <text class="tick" x="24" y="134">0:32</text><text class="tick" x="115" y="134">0:34</text><text class="tick" x="206" y="134">0:36</text><text class="tick" x="297" y="134">0:38</text>
+</g>
+<g transform="translate(0 285)">
+  <use href="#row"/>
+  <rect class="chord" x="24" y="5" width="89" height="40" rx="5"/><text class="ct" x="34" y="31">D</text>
+  <rect class="chord" x="115" y="5" width="89" height="40" rx="5"/><text class="ct" x="125" y="31">E</text>
+  <rect class="chord" x="206" y="5" width="182" height="40" rx="5"/><text class="ct" x="216" y="31">A</text>
+  <text class="tick" x="24" y="134">0:40</text><text class="tick" x="115" y="134">0:42</text><text class="tick" x="206" y="134">0:44</text><text class="tick" x="297" y="134">0:46</text>
+</g>
+<g transform="translate(0 428)">
+  <use href="#row"/>
+  <rect class="chord" x="24" y="5" width="180" height="40" rx="5"/><text class="ct" x="34" y="31">A</text>
+  <rect class="chord" x="206" y="5" width="182" height="40" rx="5"/><text class="ct" x="216" y="31">F♯m</text>
+  <path class="fl" d="M24 58V116"/><rect class="flag" x="23" y="53" width="62" height="22" rx="5"/><text class="ft m" x="54" y="69">Refrain</text>
+  <text class="tick" x="24" y="134">0:48</text><text class="tick" x="115" y="134">0:50</text><text class="tick" x="206" y="134">0:52</text><text class="tick" x="297" y="134">0:54</text>
+  <path d="M250 2h3V120h-3z" class="t" stroke="#17130b" stroke-width="1"/><path class="t" d="M244 0h15l-7.500 9z"/>
+</g>
+<g transform="translate(0 571)">
+  <use href="#row"/>
+  <rect class="chord" x="24" y="5" width="89" height="40" rx="5"/><text class="ct" x="34" y="31">D</text>
+  <rect class="chord" x="115" y="5" width="89" height="40" rx="5"/><text class="ct" x="125" y="31">E</text>
+  <rect class="chord" x="206" y="5" width="182" height="40" rx="5"/><text class="ct" x="216" y="31">A</text>
+  <text class="tick" x="24" y="134">0:56</text><text class="tick" x="115" y="134">0:58</text><text class="tick" x="206" y="134">1:00</text><text class="tick" x="297" y="134">1:02</text>
+</g>
+
+<!-- Feld fuer Stellen, L-Form -->
+<path class="field" d="M26 719H386a18 18 0 0 1 18 18V767a18 18 0 0 1-18 18H222a8 8 0 0 0-8 8V845a18 18 0 0 1-18 18H26a18 18 0 0 1-18-18V737a18 18 0 0 1 18-18z"/>
+
+<!-- Marke: anspringen, Liste, setzen -->
+<rect class="btn" x="12" y="723" width="294" height="58" rx="14"/>
+<path class="div" d="M164 735V769M212 723V781"/>
+<g role="button" aria-label="Zurück zu Refrain">
+  <path class="t" d="M23 741h15v23l-7.500-5.500L23 764z"/>
+  <text class="s" x="50" y="745" font-size="14">Zurück zu</text>
+  <text class="t b" x="50" y="768" font-size="20">Refrain</text>
+</g>
+<path class="i" role="button" aria-label="Markenliste öffnen" d="M182 749l6 6 6-6"/>
+<g role="button" aria-label="Marke setzen">
+  <path class="i iy" d="M259 731h-7v19l7-5 7 5v-8M266 728v9M261.500 732.500h9"/>
+  <text class="t m" x="259" y="771" font-size="15" font-weight="500">Marke</text>
+</g>
+
+<!-- Akkord setzen -->
+<g role="button" aria-label="Akkord setzen">
+  <rect class="btn" x="310" y="723" width="90" height="58" rx="14"/>
+  <circle class="y" cx="348" cy="746" r="4.500"/><path class="i iy" d="M351.500 746V730h5M364 731v9M359.500 735.500h9"/>
+  <text class="t m" x="355" y="771" font-size="15" font-weight="500">Akkord</text>
+</g>
+
+<!-- Loop -->
+<rect class="btn" x="12" y="785" width="198" height="74" rx="14"/>
+<path class="div" d="M162 803V841"/>
+<g role="button" aria-label="Loop einschalten">
+  <path class="i" d="M22 819v-6h17M35 809l4 4-4 4M40 825v6H23M27 827l-4 4 4 4"/>
+  <text class="s" x="50" y="814" font-size="14">Loop aus</text>
+  <text class="t b" x="50" y="838" font-size="19">0:48–0:56</text>
+</g>
+<path class="i" role="button" aria-label="Loop-Liste öffnen" d="M180 819l6 6 6-6"/>
+
+<!-- Transport -->
+<g role="button" aria-label="5 Sekunden zurück"><path class="i" d="M236 818a12 12 0 1 0 8-4M248 809l-5 5 5 5"/><text class="t m b" x="245" y="830" font-size="12">5</text></g>
+<g role="button" aria-label="Pause"><circle class="y" cx="311" cy="825" r="36"/><rect x="299" y="811" width="8" height="28" rx="3" fill="#3a2a00"/><rect x="315" y="811" width="8" height="28" rx="3" fill="#3a2a00"/></g>
+<g role="button" aria-label="5 Sekunden vor"><path class="i" d="M386 818a12 12 0 1 1-8-4M374 809l5 5-5 5"/><text class="t m b" x="377" y="830" font-size="12">5</text></g>
+
+<!-- Navigationsleiste -->
+<rect y="867" width="412" height="48" fill="#0e0b06"/>
+<path fill="#c9c1b3" d="M96 883v16l-14-8z"/><circle cx="206" cy="891" r="8" fill="#c9c1b3"/><rect x="316" y="883" width="16" height="16" rx="2" fill="#c9c1b3"/>
+</svg>
+</body>
+</html>

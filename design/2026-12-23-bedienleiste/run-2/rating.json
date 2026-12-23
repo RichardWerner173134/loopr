@@ -1,0 +1,40 @@
+{
+  "run": "run-2",
+  "scores": {
+    "clarity": 6,
+    "playability": 5,
+    "timeline": 6,
+    "space": 5,
+    "look": 5
+  },
+  "reasons": {
+    "clarity": "Erkannt: Akkord, darunter eine Leiste mit \"Marke\", \"Zurück zu\", \"Loop\" und \"Akkord\", unten schwebend der Transport. \"Loop an\" in hellem Gold ist sofort zu sehen, die Liste hat die klare Überschrift \"Springen zu\". Unklar: Bei \"Zurück zu\" und \"Loop\" trennt nichts den Text vom Pfeil. Ob ein Tipp springt, schaltet oder die Liste öffnet, ist nicht erkennbar.",
+    "playability": "Der Transport unten rechts ist groß und gut erreichbar. Marke, Zurück, Loop und Akkord liegen dagegen im normalen Zustand im oberen Viertel des Bildschirms, weit weg vom Daumen. Mit Video rutschen sie in die Mitte, ihre Position wechselt also je nach Stück. \"Marke\" und \"Akkord\" sind schmale Randfelder.",
+    "timeline": "Ohne Video sind viele Zeilen zu sehen (0:28 bis 1:52). Der schwebende Transport verdeckt aber rechts unten dauerhaft Akkorde: die Zeile 1:52 zur Hälfte, mit Video G und D der Zeile 1:48. Die offene Liste deckt die Abspielposition und die oberen Zeilen fast ganz zu.",
+    "space": "Die Zeitspur bekommt viel Höhe. Dafür kostet die Zeile mit 1:01 / 2:31 und Lupe einen eigenen Streifen mit viel Leerraum, und der Transport liegt über dem Inhalt, statt eigenen Platz zu haben. Das Wichtigste zum Bedienen sitzt oben.",
+    "look": "Farben und Formen passen grundsätzlich. Die kantige Leiste mit Trennlinien und die runde schwebende Kapsel sehen aber nach zwei verschiedenen Systemen aus. Die Kapsel mit dickem dunklem Hof drängt an den rechten Rand und schneidet Akkordblöcke und die Zeit 1:45 an."
+  },
+  "tasks": [
+    {
+      "task": "Stelle merken, ohne die Musik anzuhalten",
+      "success": true,
+      "hesitation": "1 Schritt: \"Marke\" ganz links. Gut abgesetzt und eindeutig beschriftet, aber ich muss weit nach oben greifen und die Hand vom Instrument länger wegnehmen."
+    },
+    {
+      "task": "Zum Refrain zurückspringen und danach anhalten",
+      "success": true,
+      "hesitation": "2 Schritte: \"Zurück zu Refrain\", dann Pause. Ich zögere, ob der Tipp springt oder die Liste öffnet. Öffnet sie, sind es 3 Schritte. Der Weg geht einmal quer über den Bildschirm von oben nach unten rechts."
+    },
+    {
+      "task": "Loop ausschalten und einen anderen wählen",
+      "success": true,
+      "hesitation": "Vermutlich 3 Schritte: Loop-Feld, Pfeil, neuer Loop. Ohne Trennung zwischen Feld und Pfeil weiß ich nicht, ob ich ausschalte oder nur die Auswahl öffne. Die Loop-Liste ist nicht abgebildet."
+    }
+  ],
+  "best": "Der eingeschaltete Loop ist durch das helle Gold auf den ersten Blick erkennbar, und der Transport bleibt auch bei offener Markenliste bedienbar.",
+  "problems": [
+    "Die wichtigsten Übeknöpfe liegen oben oder in der Mitte statt in Daumennähe und wechseln mit dem Video ihre Höhe.",
+    "Der schwebende Transport verdeckt Akkorde der Zeitspur.",
+    "Bei \"Zurück zu\" und \"Loop\" ist nicht sichtbar, ob Feld und Pfeil getrennte Ziele sind."
+  ]
+}

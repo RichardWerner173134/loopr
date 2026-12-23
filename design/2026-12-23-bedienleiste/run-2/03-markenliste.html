@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=412">
+<title>Loopr – Markenliste geöffnet</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:412px;height:915px;overflow:hidden;position:relative;background:#17130c;color:#eee4d6;font-family:Roboto,"Segoe UI",Arial,sans-serif}
+button{background:none;border:0;color:inherit;font:inherit;display:flex;align-items:center;justify-content:center}
+svg{display:block;fill:currentColor;flex:none}
+.status{height:24px;padding:0 14px;display:flex;justify-content:space-between;align-items:center;font-size:13px}
+.head{height:56px;display:flex;align-items:center;padding:0 4px}
+.head button{width:52px;height:52px;flex-direction:column;font-size:13px}
+.head h1{flex:1;font-size:18px;font-weight:500;padding-left:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chord{height:76px;display:flex;align-items:center;justify-content:center;gap:28px}
+.chord strong{font-size:62px;line-height:1;color:#ebc06d}
+.chord small{display:block;font-size:14px;color:#cfc4b4}
+.chord em{font-style:normal;font-size:30px;line-height:1.1}
+.panel{position:absolute;top:156px;bottom:48px;left:0;width:412px;background:#1f1a13;border-radius:18px 18px 0 0;overflow:hidden}
+.bar{height:64px;display:flex;background:#352f27;border-bottom:1px solid #51483b}
+.bar button{height:64px}
+.set{width:58px;flex-direction:column;gap:3px;font-size:13px;font-weight:500}
+.set svg{color:#ebc06d}
+.seg{display:flex;border-left:1px solid #51483b}
+.seg .go{justify-content:flex-start;padding-left:7px;gap:5px;text-align:left;white-space:nowrap}
+.seg .go small{display:block;font-size:12px;color:#d3c8b8}
+.seg .go b{display:block;font-size:16px;font-weight:600;line-height:20px}
+.seg .more{width:48px}
+.back{width:140px}.back .go{width:91px}
+.back.open{background:#4b4337;height:64px}
+.back.open .more{color:#ebc06d}
+.loop{width:156px;border-right:1px solid #51483b}.loop .go{width:106px}.loop .go b{font-size:15px}
+.list{position:absolute;top:64px;left:8px;width:340px;background:#4b4337;border-radius:0 0 18px 18px;padding-bottom:8px;z-index:4;box-shadow:0 10px 24px 4px #000b}
+.list h2{font-size:14px;font-weight:500;color:#e3d8c8;height:36px;line-height:40px;padding-left:16px}
+.item{display:flex;height:60px;border-top:1px solid #62584a}
+.item .jump{flex:1;justify-content:flex-start;gap:14px;padding-left:16px;font-size:19px;font-weight:500;text-align:left}
+.item .jump span{flex:1}
+.item .jump time{font-size:17px;font-weight:400}
+.item .dots{width:52px}
+.item.sel{background:#5f4a1c}
+.item.sel .jump{color:#ffdf9e}
+.time{height:48px;display:flex;align-items:center;justify-content:space-between;padding-left:16px;font-size:20px;font-weight:500}
+.time span{color:#cfc4b4;font-weight:400}
+.time button{width:52px;height:48px}
+.row{position:relative;height:86px;margin:0 16px}
+.flag{position:absolute;top:0;height:64px;border-left:2px solid #cfc4b4;z-index:2}
+.flag i{display:block;font-style:normal;font-size:14px;font-weight:500;line-height:20px;padding:0 8px;background:#665b4c;border-radius:0 6px 6px 0;white-space:nowrap}
+.band{position:absolute;top:24px;left:0;right:0;height:40px;display:flex;gap:2px}
+.band b{flex:1;background:#4d4028;color:#f8e3b6;border-radius:5px;font-size:17px;font-weight:500;line-height:40px;padding-left:9px}
+.band .w{flex:2.04}
+.band .now{background:#7a5e22;color:#fff3d6}
+.row>span{position:absolute;top:66px;font-size:13px;line-height:16px;color:#c4b9a8}
+.head-line{position:absolute;top:14px;height:54px;width:4px;margin-left:-2px;background:#fff6e6;z-index:3;box-shadow:0 0 0 2px #1f1a13}
+.play{position:absolute;right:8px;bottom:56px;width:204px;height:80px;border-radius:40px;background:#352f27;border:1px solid #51483b;display:flex;align-items:center;justify-content:space-between;padding:0 4px;box-shadow:0 0 0 6px #1f1a13,0 6px 20px 6px #0009;z-index:5}
+.play button{width:58px;height:64px}
+.play .pp{width:72px;height:72px;border-radius:50%;background:#ebc06d;color:#2c1f00}
+.nav{position:absolute;left:0;bottom:0;width:412px;height:48px;background:#0f0c07;color:#cfc4b4;display:flex;justify-content:space-around;align-items:center;padding:0 34px}
+</style>
+</head>
+<body>
+<div class="status"><span>19:44</span><svg width="22" height="12" viewBox="0 0 22 12"><rect width="19" height="12" rx="3"/><rect x="20" y="4" width="2" height="4"/></svg></div>
+<div class="head">
+  <button aria-label="Zurück"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg></button>
+  <h1>Knockin’ on Heaven’s Door</h1>
+  <button aria-label="Tempo"><svg width="26" height="24" viewBox="0 0 24 24"><path d="M4 18a9 9 0 1 1 16 0z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M10.6 14.8 17 8l-3.6 8.4a1.8 1.8 0 0 1-2.8-1.6z"/></svg>1×</button>
+</div>
+<div class="chord"><strong>Am</strong><div><small>Danach</small><em>G</em></div></div>
+
+<div class="panel">
+  <div class="bar">
+    <button class="set" aria-label="Marke setzen"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M13 3H7a2 2 0 0 0-2 2v16l7-3 7 3V11h-2v7l-5-2.200-5 2.200V5h6zM17 1h2v3h3v2h-3v3h-2V6h-3V4h3z"/></svg>Marke</button>
+    <div class="seg back open">
+      <button class="go"><svg width="18" height="20" viewBox="0 0 18 20"><path d="M3 1h12a1 1 0 0 1 1 1v17l-7-3-7 3V2a1 1 0 0 1 1-1z"/></svg><span><small>Zurück zu</small><b>Refrain</b></span></button>
+      <button class="more" aria-label="Markenliste schließen"><svg width="24" height="24" viewBox="0 0 24 24"><path transform="matrix(1 0 0 -1 0 25)" d="m7 9 5 5 5-5 1.400 1.400L12 16.800 5.600 10.400z"/></svg></button>
+    </div>
+    <div class="seg loop">
+      <button class="go"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2z"/></svg><span><small>Loop aus</small><b>0:56–1:10</b></span></button>
+      <button class="more" aria-label="Loop-Liste öffnen"><svg width="24" height="24" viewBox="0 0 24 24"><path d="m7 9 5 5 5-5 1.400 1.400L12 16.800 5.600 10.400z"/></svg></button>
+    </div>
+    <button class="set" aria-label="Akkord setzen"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M9 4h2v10.500A4 4 0 1 1 9 11.500zM11 4h3v4h-3zM18 9h2v3h3v2h-3v3h-2v-3h-3v-2h3z"/></svg>Akkord</button>
+  </div>
+
+  <div class="list">
+    <h2>Springen zu</h2>
+    <div class="item"><button class="jump"><svg width="18" height="20" viewBox="0 0 18 20"><path d="M3 1h12a1 1 0 0 1 1 1v17l-7-3-7 3V2a1 1 0 0 1 1-1z"/></svg><span>1</span><time>0:49</time></button><button class="dots" aria-label="Marke 1 bearbeiten"><svg width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button></div>
+    <div class="item sel"><button class="jump" aria-current="true"><svg width="18" height="20" viewBox="0 0 18 20"><path d="M3 1h12a1 1 0 0 1 1 1v17l-7-3-7 3V2a1 1 0 0 1 1-1z"/></svg><span>Refrain</span><time>0:56</time></button><button class="dots" aria-label="Refrain bearbeiten"><svg width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button></div>
+    <div class="item"><button class="jump"><svg width="18" height="20" viewBox="0 0 18 20"><path d="M3 1h12a1 1 0 0 1 1 1v17l-7-3-7 3V2a1 1 0 0 1 1-1z"/></svg><span>Strophe 2</span><time>1:24</time></button><button class="dots" aria-label="Strophe 2 bearbeiten"><svg width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button></div>
+    <div class="item"><button class="jump"><svg width="18" height="20" viewBox="0 0 18 20"><path d="M3 1h12a1 1 0 0 1 1 1v17l-7-3-7 3V2a1 1 0 0 1 1-1z"/></svg><span>2</span><time>1:38</time></button><button class="dots" aria-label="Marke 2 bearbeiten"><svg width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button></div>
+  </div>
+
+  <div class="time"><div>1:01 <span>/ 2:31</span></div><button aria-label="Timeline vergrößern"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M10 3a7 7 0 1 0 4.200 12.600L19.600 21 21 19.600l-5.400-5.400A7 7 0 0 0 10 3zm0 2a5 5 0 1 1 0 10 5 5 0 0 1 0-10zM9 7h2v2h2v2h-2v2H9v-2H7V9h2z"/></svg></button></div>
+
+  <div class="row"><div class="band"><b>G</b><b>D</b><b class="w">Am</b><b>G</b><b>D</b><b class="w">C</b></div><span style="left:0">0:28</span><span style="left:50%">0:35</span></div>
+  <div class="row"><div class="flag" style="left:50%"><i>1</i></div><div class="band"><b>G</b><b>D</b><b class="w">Am</b><b>G</b><b>D</b><b class="w">C</b></div><span style="left:0">0:42</span><span style="left:50%">0:49</span></div>
+  <div class="row"><div class="flag" style="left:0"><i>Refrain</i></div><div class="band"><b>G</b><b>D</b><b class="w now">Am</b><b>G</b><b>D</b><b class="w">C</b></div><div class="head-line" style="left:36%"></div><span style="left:0">0:56</span><span style="left:50%">1:03</span></div>
+  <div class="row"><div class="band"><b>G</b><b>D</b><b class="w">Am</b><b>G</b><b>D</b><b class="w">C</b></div><span style="left:0">1:10</span><span style="left:50%">1:17</span></div>
+  <div class="row"><div class="flag" style="left:0"><i>Strophe 2</i></div><div class="band"><b>G</b><b>D</b><b class="w">Am</b><b>G</b><b>D</b><b class="w">C</b></div><span style="left:0">1:24</span><span style="left:50%">1:31</span></div>
+  <div class="row"><div class="flag" style="left:0"><i>2</i></div><div class="band"><b>G</b><b>D</b><b class="w">Am</b><b>G</b><b>D</b><b class="w">C</b></div><span style="left:0">1:38</span><span style="left:50%">1:45</span></div>
+  <div class="row"><div class="band"><b>G</b><b>D</b><b class="w">Am</b><b>G</b><b>D</b><b class="w">C</b></div><span style="left:0">1:52</span></div>
+</div>
+
+<div class="play">
+  <button aria-label="5 Sekunden zurück"><svg width="42" height="42" viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z"/><text x="12" y="15.600" font-size="7.500" font-weight="700" text-anchor="middle">5</text></svg></button>
+  <button class="pp" aria-label="Pause"><svg width="34" height="34" viewBox="0 0 24 24"><rect x="5" y="3" width="5" height="18" rx="1.500"/><rect x="14" y="3" width="5" height="18" rx="1.500"/></svg></button>
+  <button aria-label="5 Sekunden vor"><svg width="42" height="42" viewBox="0 0 24 24"><path transform="matrix(-1 0 0 1 24 0)" d="M12 5V1L7 6l5 5V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z"/><text x="12" y="15.600" font-size="7.500" font-weight="700" text-anchor="middle">5</text></svg></button>
+</div>
+<div class="nav"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M16 3v14L4 10z"/></svg><svg width="20" height="20" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8"/></svg><svg width="20" height="20" viewBox="0 0 20 20"><rect x="3" y="3" width="14" height="14" rx="2"/></svg></div>
+</body>
+</html>

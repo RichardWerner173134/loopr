@@ -1,0 +1,40 @@
+{
+  "run": "run-3",
+  "scores": {
+    "clarity": 8,
+    "playability": 6,
+    "timeline": 8,
+    "space": 7,
+    "look": 7
+  },
+  "reasons": {
+    "clarity": "Die vergrößerte aktuelle Zeile im Kasten zeigt sofort, wo ich bin. Der leere Song erklärt sich mit „Hier erscheinen deine Akkorde“, „Loop setzen“ und „3:12 Ende“. Abzüge, weil zwei Darstellungen gemischt sind und die dünnen Zeilen 30 oder 20 Sekunden, der Kasten ebenso, aber in anderem Stil zeigen.",
+    "playability": "In der aktuellen Zeile sind Blöcke, Griffe und die „Refrain“-Fahne groß. Außerhalb sind Marken nur ein dünner Strich mit kleinem Text („Strophe“, „3“, „Solo“), und im dichten Song liegen die Zeilen sehr eng.",
+    "timeline": "Aktuelle Zeile mit Zeitskala, großen Akkorden und klarem Loop ist die beste Darstellung der drei. Beide Loop-Griffe sind sichtbar, „1:12“ steht direkt am Ende. In den dünnen Zeilen sind Marken unscheinbar, und der Loop-Anfang „Strophe“ im dichten Bild ist gedrängt.",
+    "space": "Das Wichtige ist groß, der Rest kompakt, der ganze Song bleibt sichtbar. Im dichten Bild sind die übrigen acht Zeilen gequetscht, im leeren Song sind es fast nur graue Striche.",
+    "look": "Die klarste Hierarchie und am hochwertigsten. Im dichten Zustand wirken gelbe Akkorde, Striche, Fahnen und der Kasten zusammen aber unruhig."
+  },
+  "tasks": [
+    {
+      "task": "Position und nächster Akkord",
+      "success": true,
+      "hesitation": "0 Tipps. 0:53, G, danach Am, beides groß in der aktuellen Zeile. Kein Zögern."
+    },
+    {
+      "task": "Loop von wo bis wo, etwas verlängern",
+      "success": true,
+      "hesitation": "0:48 bis 1:12. Ein Zug am unteren Griff neben „1:12“ nach rechts. Der Griff liegt in der schmalen Zeile und ist kleiner als der Anfangsgriff."
+    },
+    {
+      "task": "Marke „Refrain“ antippen",
+      "success": true,
+      "hesitation": "Ein Tipp auf die große gelbe Fahne. Sofort gefunden."
+    }
+  ],
+  "best": "Die vergrößerte aktuelle Zeile: Position, nächster Akkord, Loop und Marke ohne Suchen lesbar, der Rest des Songs bleibt als Überblick.",
+  "problems": [
+    "Marken in den dünnen Zeilen sind unscheinbar und kaum antippbar.",
+    "Der dichte Song ist außerhalb der aktuellen Zeile sehr eng, Marken rücken an die nächste Zeile heran.",
+    "Die Griffe in den dünnen Zeilen sind klein. Vermutlich springt außerdem das Layout, wenn die vergrößerte Zeile weiterwandert (im Standbild nicht prüfbar)."
+  ]
+}

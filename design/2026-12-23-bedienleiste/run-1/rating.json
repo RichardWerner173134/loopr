@@ -1,0 +1,40 @@
+{
+  "run": "run-1",
+  "scores": {
+    "clarity": 7,
+    "playability": 7,
+    "timeline": 7,
+    "space": 6,
+    "look": 6
+  },
+  "reasons": {
+    "clarity": "Erkannt: großer Akkord mit \"Danach\", darunter die Zeitspur, unten alle Bedienknöpfe mit Wort (\"Zurück zu Refrain\", \"Marke\", \"Akkord\", \"Loop aus\"). Die senkrechten Trennstriche zeigen, dass Feld und Pfeil zwei Ziele sind. Unklar: \"Loop aus\" kann Zustand oder Befehl sein. \"Marke\" ist mit dem Zurück-Feld zu einem Block verschmolzen und wirkt wie dessen dritter Teil.",
+    "playability": "Alle Übeknöpfe liegen unten im Daumenbereich und bleiben mit und ohne Video an derselben Stelle. Pause ist sehr groß, Zurück-zu und Loop sind breit. Schwächen: Die Pfeilfelder sind nur etwa halb so breit wie die übrigen Knöpfe. Pfeil und \"Marke\" trennt nur ein dünner Strich. Die 5-Sekunden-Knöpfe sind kleine Symbole ohne Fläche und stehen dicht am Rand.",
+    "timeline": "Im normalen Zustand verdeckt nichts die Spur: vier Zeilen von 0:32 bis 1:04 sind frei. Mit Video bleiben drei Zeilen, alle unverdeckt. Die offene Markenliste verdeckt die untere Hälfte, auch die Zeile mit der Abspielposition größtenteils. Die Leiste nimmt dauerhaft Höhe weg.",
+    "space": "Der aktuelle Akkord ist groß und Pause dominiert passend. Der zweizeilige Knopfblock ist aber hoch, und oben stehen Lupe und Tempo als eigene Ziele weit außer Daumenreichweite. Die Markenliste ist mit zwei Einträgen kompakt.",
+    "look": "Ruhige, einheitliche Farben, Gold ist sinnvoll für Aktives und Hauptknopf eingesetzt. Der L-förmige Rahmen mit der ausgesparten Ecke um die Transportknöpfe wirkt zusammengestückelt. \"Loop an\" in dunklem Oliv sieht eher matt als eingeschaltet aus."
+  },
+  "tasks": [
+    {
+      "task": "Stelle merken, ohne die Musik anzuhalten",
+      "success": true,
+      "hesitation": "1 Schritt: \"Marke\" unten in der Mitte. Kurzes Zielen, weil der Markenpfeil direkt links daneben liegt. Ein Fehlgriff öffnet die Liste."
+    },
+    {
+      "task": "Zum Refrain zurückspringen und danach anhalten",
+      "success": true,
+      "hesitation": "2 Schritte: \"Zurück zu Refrain\", dann Pause. Kaum Zögern, beide Ziele sind groß und unten. Stünde eine andere Marke im Knopf, wären es 3 Schritte (Pfeil, Eintrag, Pause)."
+    },
+    {
+      "task": "Loop ausschalten und einen anderen wählen",
+      "success": true,
+      "hesitation": "Vermutlich 3 Schritte: Feld \"Loop an\" tippen, Pfeil, neuen Loop wählen. Zögern, ob das Feld ausschaltet oder die Stelle neu startet. Die Loop-Liste selbst ist nicht abgebildet, ebenso wenig, ob die Auswahl den Loop gleich einschaltet."
+    }
+  ],
+  "best": "Alle Übefunktionen sitzen fest unten in Daumennähe, ohne die Zeitspur zu überlagern.",
+  "problems": [
+    "\"Marke\" klebt am Pfeil des Zurück-Felds, nur ein dünner Strich trennt sie. Mit dem Instrument in der Hand sind Fehlgriffe wahrscheinlich.",
+    "\"Loop aus\" und \"Loop an\" sagen nicht eindeutig, ob sie den Zustand oder die Aktion meinen. Der eingeschaltete Zustand hebt sich nur durch dunkles Oliv ab.",
+    "Die 5-Sekunden-Knöpfe und die Pfeilfelder sind deutlich kleiner als nötig, während der Knopfblock insgesamt viel Höhe belegt."
+  ]
+}
