@@ -225,7 +225,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
           _ => const Center(child: CircularProgressIndicator()),
         },
       ),
-      floatingActionButton: FloatingActionButton.large(
+      floatingActionButton: FloatingActionButton(
         tooltip: l10n.libraryAdd,
         onPressed: _chooseSource,
         child: const Icon(Icons.add),
@@ -234,7 +234,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
   }
 
   Widget _buildList(List<Song> songs) => ListView.builder(
-    padding: const EdgeInsets.only(top: 8, bottom: 128),
+    padding: const EdgeInsets.only(top: 8, bottom: 88),
     itemCount: songs.length,
     itemBuilder: (_, index) {
       final song = songs[index];
