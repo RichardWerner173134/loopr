@@ -31,6 +31,7 @@ class Harness {
     LoopRegion? loop,
     Duration? pending,
     Size size = const Size(320, 160),
+    bool isPlaying = false,
   }) => tester.pumpWidget(
     MaterialApp(
       theme: ThemeData.dark(),
@@ -44,6 +45,7 @@ class Harness {
             child: PracticeTimeline(
               duration: duration,
               position: position,
+              isPlaying: isPlaying,
               markers: markers,
               chords: chords,
               activeLoop: loop,
@@ -200,31 +202,6 @@ void main() {
     await t.tap(find.text('Ganzer Song'));
     await t.pumpAndSettle();
     expect(painter(t).scene.viewport.isWhole, isTrue);
-  });
-
-  testWidgets('follows the playhead unless just scrolled', (t) async {
-    final h = Harness();
-    bool shows(num seconds) => painter(t).scene.viewport.shows(sec(seconds));
-    h.position.value = sec(100);
-    await h.pump(t);
-    await t.tap(find.byIcon(Icons.zoom_in));
-    await t.pumpAndSettle();
-    expect(shows(100), isTrue);
-
-    h.position.value = sec(180);
-    await t.pumpAndSettle();
-    expect(shows(180), isTrue);
-
-    await (await dragBy(t, const Offset(30, barY), 270)).up();
-    await t.pump();
-    h.position.value = sec(181);
-    await t.pump(const Duration(seconds: 1));
-    expect(shows(181), isFalse);
-
-    await t.pump(const Duration(seconds: 5));
-    h.position.value = sec(182);
-    await t.pumpAndSettle();
-    expect(shows(182), isTrue);
   });
 
   testWidgets('position updates repaint only the playhead', (t) async {

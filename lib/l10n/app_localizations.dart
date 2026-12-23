@@ -547,6 +547,12 @@ abstract class AppLocalizations {
   /// **'Ganzer Song'**
   String get timelineWholeSong;
 
+  /// No description provided for @timelineReturnToPlayhead.
+  ///
+  /// In de, this message translates to:
+  /// **'Zum Cursor'**
+  String get timelineReturnToPlayhead;
+
   /// No description provided for @timelineZoomIn.
   ///
   /// In de, this message translates to:

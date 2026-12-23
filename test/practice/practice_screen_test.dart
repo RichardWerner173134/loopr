@@ -28,8 +28,11 @@ void main() {
     Size size = const Size(400, 800),
     double textScale = 1,
     bool ready = true,
+    double navigationBar = 0,
   }) async {
     tester.view
+      ..padding = FakeViewPadding(bottom: navigationBar)
+      ..viewPadding = FakeViewPadding(bottom: navigationBar)
       ..devicePixelRatio = 1
       ..physicalSize = size;
     tester.platformDispatcher.textScaleFactorTestValue = textScale;
@@ -93,6 +96,71 @@ void main() {
     await tester.tap(find.byTooltip(l10n.practicePlay));
     expect(player.plays, 0);
     expect(find.byKey(FakePlayer.viewKey), findsOneWidget);
+  });
+
+  group('sheets stay above a 48 dp navigation bar', () {
+    for (final size in const [Size(320, 568), Size(400, 860)]) {
+      final barTop = size.height - 48;
+
+      void expectAboveBar(WidgetTester tester) {
+        final targets = find.descendant(
+          of: find.byType(BottomSheet),
+          matching: find.byWidgetPredicate(
+            (widget) =>
+                widget is ButtonStyleButton ||
+                widget is IconButton ||
+                widget is ListTile ||
+                widget is TextField,
+          ),
+        );
+        expect(targets, findsWidgets);
+        for (final target in targets.evaluate()) {
+          final box = target.renderObject! as RenderBox;
+          final bottom = box.localToGlobal(Offset(0, box.size.height)).dy;
+          expect(bottom, lessThanOrEqualTo(barTop));
+        }
+      }
+
+      testWidgets('speed at $size', (tester) async {
+        await open(tester, size: size, navigationBar: 48);
+        await tester.tap(find.byIcon(Icons.speed));
+        await tester.pumpAndSettle();
+        expectAboveBar(tester);
+      });
+
+      testWidgets('loop at $size', (tester) async {
+        repository.addLoop(3000, 8000);
+        await open(tester, size: size, navigationBar: 48);
+        await tapText(tester, '0:03 – 0:08');
+        await tester.tap(find.byTooltip(l10n.practiceLoopEdit));
+        await tester.pumpAndSettle();
+        expectAboveBar(tester);
+      });
+
+      testWidgets('marker actions and name at $size', (tester) async {
+        await open(tester, size: size, navigationBar: 48);
+        await tapText(tester, l10n.practiceMarker);
+        timeline(tester).onMarkerLongPress(timeline(tester).markers.single);
+        await tester.pumpAndSettle();
+        expectAboveBar(tester);
+        await tapText(tester, l10n.commonRename);
+        expectAboveBar(tester);
+      });
+    }
+  });
+
+  testWidgets('timeline knows play, buffering and pause', (tester) async {
+    await open(tester);
+    expect(timeline(tester).isPlaying, isFalse);
+    await tester.tap(find.byTooltip(l10n.practicePlay));
+    await tester.pump();
+    expect(timeline(tester).isPlaying, isTrue);
+    player.emit(PlayerStatus.buffering);
+    await tester.pump();
+    expect(timeline(tester).isPlaying, isTrue);
+    await tester.tap(find.byTooltip(l10n.practicePause));
+    await tester.pump();
+    expect(timeline(tester).isPlaying, isFalse);
   });
 
   testWidgets('play toggles to pause', (tester) async {

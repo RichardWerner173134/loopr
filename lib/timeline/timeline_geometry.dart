@@ -33,18 +33,24 @@ class TimelineViewport {
   bool get isWhole => pixelsPerMicrosecond <= _minScale * 1.0001;
   bool get canZoomIn => pixelsPerMicrosecond < _maxScale * 0.999;
 
-  double _clampScale(double scale) =>
+  double get centerX => width / 2;
+
+  double clampScale(double scale) =>
       scale.clamp(_minScale, _maxScale).toDouble();
 
   TimelineViewport _clamped(double scale, double start) {
-    final clampedScale = _clampScale(scale);
-    final visible = (width - 2 * inset) / clampedScale;
-    final maxStart = math.max(0.0, duration.inMicroseconds - visible);
+    final clampedScale = clampScale(scale);
+    final fromStartToCenter = (centerX - inset) / clampedScale;
     return TimelineViewport._(
       duration,
       width,
       clampedScale,
-      start.clamp(0.0, maxStart).toDouble(),
+      start
+          .clamp(
+            -fromStartToCenter,
+            duration.inMicroseconds - fromStartToCenter,
+          )
+          .toDouble(),
     );
   }
 
@@ -64,37 +70,30 @@ class TimelineViewport {
     required double fromX,
     required double toX,
   }) {
-    final scale = _clampScale(pixelsPerMicrosecond * factor);
+    final scale = clampScale(pixelsPerMicrosecond * factor);
     return _clamped(scale, _microsecondsAt(fromX) - (toX - inset) / scale);
   }
 
-  TimelineViewport centeredOn(Duration time, {double factor = 1}) =>
-      transformed(factor: factor, fromX: timeToX(time), toX: width / 2);
+  TimelineViewport placing(Duration time, {required double x, double? scale}) {
+    final newScale = clampScale(scale ?? pixelsPerMicrosecond);
+    return _clamped(newScale, time.inMicroseconds - (x - inset) / newScale);
+  }
 
   TimelineViewport adaptedTo(Duration newDuration, double newWidth) {
     if (newDuration == duration && newWidth == width) return this;
     final whole = TimelineViewport.whole(newDuration, newWidth);
-    return isWhole
-        ? whole
-        : whole._clamped(pixelsPerMicrosecond, startMicroseconds);
+    if (isWhole) return whole;
+    return whole.placing(
+      Duration(microseconds: _microsecondsAt(centerX).round()),
+      x: whole.centerX,
+      scale: pixelsPerMicrosecond,
+    );
   }
 
   bool shows(Duration time) {
     final x = timeToX(time);
     return x >= inset / 2 && x <= width - inset / 2;
   }
-
-  TimelineViewport following(Duration time, [LoopRegion? loop]) {
-    if (loop != null && _fitsWhilePlaying(loop, time)) {
-      return centeredOn(loop.start + (loop.end - loop.start) ~/ 2);
-    }
-    return transformed(fromX: timeToX(time), toX: width * 0.15);
-  }
-
-  bool _fitsWhilePlaying(LoopRegion loop, Duration time) =>
-      time >= loop.start &&
-      time <= loop.end &&
-      timeToX(loop.end) - timeToX(loop.start) <= width - 2 * inset;
 
   static TimelineViewport lerp(
     TimelineViewport a,
@@ -196,6 +195,17 @@ class TimelineScene {
     this.loop,
   }) : markers = [...markers]..sort((a, b) => a.position.compareTo(b.position)),
        chords = [...chords]..sort((a, b) => a.position.compareTo(b.position));
+
+  TimelineScene._sorted(
+    this.viewport,
+    this.layout,
+    this.markers,
+    this.chords,
+    this.loop,
+  );
+
+  TimelineScene withViewport(TimelineViewport viewport) =>
+      TimelineScene._sorted(viewport, layout, markers, chords, loop);
 
   static const gripOffset = 11.0;
   static const minDraggableChordGap = 24.0;
@@ -302,8 +312,7 @@ class TimelineScene {
     }
   }
 
-  bool looksLike(TimelineScene other) =>
-      viewport == other.viewport &&
+  bool hasSameContentAs(TimelineScene other) =>
       layout.height == other.layout.height &&
       loop?.start == other.loop?.start &&
       loop?.end == other.loop?.end &&

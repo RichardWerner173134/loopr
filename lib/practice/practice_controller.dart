@@ -54,6 +54,7 @@ class PracticeController extends ChangeNotifier {
   PlayerStatus _lastStatus = PlayerStatus.loading;
   PendingSeek? _pendingSeek;
   bool _pauseRequested = false;
+  bool _wantsToPlay = false;
   bool _disposed = false;
   int? _activeLoopId;
   Duration? _pendingLoopStart;
@@ -68,9 +69,9 @@ class PracticeController extends ChangeNotifier {
   Duration? get pendingLoopStart => _pendingLoopStart;
 
   bool get isLoading => snapshot.status == PlayerStatus.loading;
-  bool get isPlaying =>
-      snapshot.status == PlayerStatus.playing ||
-      snapshot.status == PlayerStatus.buffering;
+  bool get isPlaying => _isActive(snapshot.status);
+
+  bool get wantsToPlay => _wantsToPlay;
 
   Duration get currentPosition {
     final seek = _pendingSeek;
@@ -99,6 +100,7 @@ class PracticeController extends ChangeNotifier {
 
   Future<void> play() async {
     _pauseRequested = false;
+    _setWantsToPlay(true);
     if (snapshot.status == PlayerStatus.ended) {
       return _seekTo(
         activeLoop?.start ?? Duration.zero,
@@ -110,6 +112,7 @@ class PracticeController extends ChangeNotifier {
 
   Future<void> pause() async {
     _pauseRequested = true;
+    _setWantsToPlay(false);
     _pendingSeek?.resumeAfterwards = false;
     await _player.pause();
   }
@@ -330,9 +333,29 @@ class PracticeController extends ChangeNotifier {
     );
   }
 
+  void _setWantsToPlay(bool value) {
+    if (value == _wantsToPlay) return;
+    _wantsToPlay = value;
+    notifyListeners();
+  }
+
+  bool _wantsToPlayAfter(PlayerStatus status) => switch (status) {
+    PlayerStatus.playing ||
+    PlayerStatus.buffering => _wantsToPlay || !_isActive(_lastStatus),
+    PlayerStatus.paused =>
+      _wantsToPlay && (_pendingSeek?.resumeAfterwards ?? false),
+    PlayerStatus.ended => activeLoop != null && !_pauseRequested,
+    PlayerStatus.error => false,
+    PlayerStatus.loading || PlayerStatus.ready => _wantsToPlay,
+  };
+
+  static bool _isActive(PlayerStatus status) =>
+      status == PlayerStatus.playing || status == PlayerStatus.buffering;
+
   void _onPlayerState() {
     final status = snapshot.status;
     final changed = status != _lastStatus;
+    if (changed) _wantsToPlay = _wantsToPlayAfter(status);
     _lastStatus = status;
     notifyListeners();
     if (!changed) return;

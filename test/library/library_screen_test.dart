@@ -89,6 +89,23 @@ void main() {
   Song openedSong(WidgetTester tester) =>
       tester.widget<PracticeScreen>(find.byType(PracticeScreen)).song;
 
+  testWidgets('add sheet stays above a 48 dp navigation bar', (tester) async {
+    tester.view
+      ..devicePixelRatio = 1
+      ..physicalSize = const Size(320, 568)
+      ..padding = const FakeViewPadding(bottom: 48)
+      ..viewPadding = const FakeViewPadding(bottom: 48);
+    addTearDown(tester.view.reset);
+    await pumpLibrary(tester);
+    await tap(tester, find.byTooltip(_l10n.libraryAdd));
+    final options = find.descendant(
+      of: find.byType(BottomSheet),
+      matching: find.byType(ListTile),
+    );
+    expect(options, findsNWidgets(2));
+    expect(tester.getRect(options.last).bottom, lessThanOrEqualTo(520));
+  });
+
   testWidgets('empty library explains how to start', (tester) async {
     await pumpLibrary(tester);
     expect(find.text(_l10n.libraryEmptyTitle), findsOneWidget);

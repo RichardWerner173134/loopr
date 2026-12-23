@@ -50,3 +50,14 @@ Exception: one short line where a workaround would otherwise look like a mistake
 - `save*` inserts when `id` is null, otherwise updates. `addSong` returns the id of an existing
   source. Deleting a song deletes its markers, loops and chords.
 - `PracticeTimeline` only reports gestures; drag callbacks fire once, at the end.
+
+## Screens and sheets
+
+- Every screen, sheet and dialog keeps its content clear of the system navigation bar, with
+  3-button navigation too. `useSafeArea` of `showModalBottomSheet` does not cover the bottom:
+  wrap the content in `SafeArea`. Each new sheet gets a widget test with a bottom inset of 48.
+
+## Timeline following
+
+- While playing and zoomed in, the playhead stays at a fixed place and the timeline moves.
+- Scrolling by hand stops following, without a timer. Pressing play always starts it again.

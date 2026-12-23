@@ -150,6 +150,7 @@ class PracticePanel extends StatelessWidget {
                 : PracticeTimeline(
                     duration: controller.duration,
                     position: controller.player.position,
+                    isPlaying: controller.wantsToPlay,
                     markers: controller.markers,
                     chords: controller.chords,
                     activeLoop: controller.activeLoop,

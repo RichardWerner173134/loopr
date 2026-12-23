@@ -293,6 +293,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get timelineWholeSong => 'Ganzer Song';
 
   @override
+  String get timelineReturnToPlayhead => 'Zum Cursor';
+
+  @override
   String get timelineZoomIn => 'Vergrößern';
 
   @override

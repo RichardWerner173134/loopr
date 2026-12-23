@@ -201,6 +201,7 @@
   "practiceErrorOffline": "Keine Internetverbindung. YouTube-Videos brauchen Internet.",
   "practiceErrorUnknown": "Die Wiedergabe ist fehlgeschlagen.",
   "timelineWholeSong": "Ganzer Song",
+  "timelineReturnToPlayhead": "Zum Cursor",
   "timelineZoomIn": "Vergrößern",
   "timelinePosition": "{position} / {duration}",
   "@timelinePosition": {

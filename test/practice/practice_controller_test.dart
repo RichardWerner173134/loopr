@@ -47,6 +47,43 @@ void main() {
     repository = FakeRepository();
   });
 
+  group('play intent', () {
+    test('survives buffering and a loop restart at the song end', () async {
+      await openWithActiveLoop(start: 50000, end: 60000);
+      final intents = <bool>{};
+      controller.addListener(() => intents.add(controller.wantsToPlay));
+      player.emit(PlayerStatus.buffering);
+      player.emit(PlayerStatus.playing);
+      player.at(59990);
+      player.emit(PlayerStatus.ended);
+      await pumpEventQueue();
+      expect(player.state.value.status, PlayerStatus.playing);
+      expect(intents, {true});
+      controller.dispose();
+    });
+
+    test('ends with pause, song end and errors', () async {
+      await open();
+      expect(controller.wantsToPlay, isTrue);
+      await controller.pause();
+      expect(controller.wantsToPlay, isFalse);
+      for (final status in [PlayerStatus.ended, PlayerStatus.error]) {
+        player.emit(PlayerStatus.playing);
+        expect(controller.wantsToPlay, isTrue);
+        player.emit(status);
+        expect(controller.wantsToPlay, isFalse);
+      }
+      controller.dispose();
+    });
+
+    test('follows a pause inside the player view', () async {
+      await open();
+      player.emit(PlayerStatus.paused);
+      expect(controller.wantsToPlay, isFalse);
+      controller.dispose();
+    });
+  });
+
   group('player', () {
     test('is loaded once and disposed', () async {
       await open();

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../domain/models.dart';
 import '../l10n/app_localizations.dart';
+import 'text_painter_cache.dart';
 import 'timeline_geometry.dart';
 
 String formatPreciseTime(AppLocalizations l10n, Duration time, int digits) {
@@ -17,7 +18,9 @@ String formatPreciseTime(AppLocalizations l10n, Duration time, int digits) {
 
 class TimelinePainter extends CustomPainter {
   TimelinePainter({
-    required this.scene,
+    required this._scene,
+    required this.viewport,
+    required this.texts,
     required this.pendingLoopStart,
     required this.dragged,
     required this.theme,
@@ -26,9 +29,11 @@ class TimelinePainter extends CustomPainter {
     required this.onSeek,
     required this.onLongPress,
     required this.onLoopChanged,
-  });
+  }) : super(repaint: viewport);
 
-  final TimelineScene scene;
+  TimelineScene _scene;
+  final ValueListenable<TimelineViewport> viewport;
+  final TextPainterCache texts;
   final Duration? pendingLoopStart;
   final TimelineTarget? dragged;
   final ThemeData theme;
@@ -42,9 +47,16 @@ class TimelinePainter extends CustomPainter {
   static const _minLabelledChipWidth = 20.0;
   static const _accessibleLoopStep = Duration(milliseconds: 100);
 
+  TimelineScene get scene {
+    if (_scene.viewport != viewport.value) {
+      _scene = _scene.withViewport(viewport.value);
+    }
+    return _scene;
+  }
+
   ColorScheme get _colors => theme.colorScheme;
   TimelineLayout get _layout => scene.layout;
-  TimelineViewport get _viewport => scene.viewport;
+  TimelineViewport get _viewport => viewport.value;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -268,28 +280,24 @@ class TimelinePainter extends CustomPainter {
     double maxWidth = double.infinity,
     bool isCentered = false,
   }) {
-    final painter = TextPainter(
-      text: TextSpan(
-        text: text,
-        style: (style ?? const TextStyle()).copyWith(color: color),
-      ),
-      textDirection: TextDirection.ltr,
-      textScaler: textScaler,
-      maxLines: 1,
-      ellipsis: '…',
-    )..layout(maxWidth: maxWidth);
+    final painter = texts.layout(
+      text,
+      (style ?? const TextStyle()).copyWith(color: color),
+      textScaler,
+      maxWidth: maxWidth,
+    );
     final shift = Offset(
       isCentered ? painter.width / 2 : 0,
       painter.height / 2,
     );
-    painter
-      ..paint(canvas, middleLeft - shift)
-      ..dispose();
+    painter.paint(canvas, middleLeft - shift);
   }
 
   @override
   bool shouldRepaint(TimelinePainter old) =>
-      !scene.looksLike(old.scene) ||
+      !_scene.hasSameContentAs(old._scene) ||
+      viewport != old.viewport ||
+      texts != old.texts ||
       pendingLoopStart != old.pendingLoopStart ||
       dragged != old.dragged ||
       theme != old.theme ||
@@ -441,10 +449,10 @@ class PlayheadPainter extends CustomPainter {
     required this.viewport,
     required this.color,
     required this.outline,
-  }) : super(repaint: position);
+  }) : super(repaint: Listenable.merge([position, viewport]));
 
   final ValueListenable<Duration> position;
-  final TimelineViewport viewport;
+  final ValueListenable<TimelineViewport> viewport;
   final Color color;
   final Color outline;
 
@@ -453,7 +461,8 @@ class PlayheadPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final x = viewport.timeToX(clampTime(position.value, viewport.duration));
+    final view = viewport.value;
+    final x = view.timeToX(clampTime(position.value, view.duration));
     if (x < -_knobRadius || x > size.width + _knobRadius) return;
     final line = Rect.fromLTRB(
       x - 1.25,

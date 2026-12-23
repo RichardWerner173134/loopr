@@ -3,20 +3,25 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
+import 'package:flutter/scheduler.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/models.dart';
 import '../l10n/app_localizations.dart';
+import 'text_painter_cache.dart';
+import 'timeline_controls.dart';
 import 'timeline_geometry.dart';
 import 'timeline_painters.dart';
-import 'value_selector.dart';
+import 'timeline_scroller.dart';
 
 class PracticeTimeline extends StatelessWidget {
   const PracticeTimeline({
     super.key,
     required this.duration,
     required this.position,
+    required this.isPlaying,
     required this.markers,
     required this.chords,
     required this.activeLoop,
@@ -31,6 +36,7 @@ class PracticeTimeline extends StatelessWidget {
 
   final Duration duration;
   final ValueListenable<Duration> position;
+  final bool isPlaying;
   final List<Marker> markers;
   final List<ChordEvent> chords;
   final LoopRegion? activeLoop;
@@ -62,21 +68,16 @@ class _DragDraft {
 }
 
 class _TimelineViewState extends State<_TimelineView>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   static const _controlsHeight = minTouchTarget;
   static const _defaultHeight = 196.0;
-  static const _followPauseAfterScroll = Duration(seconds: 4);
   static const _maxWaitForOwner = Duration(seconds: 1);
-  static const _minFlingSpeed = 200.0;
-  static const _zoomButtonFactor = 3.0;
+  static const _staleSemanticsDistance = 24.0;
 
-  late final AnimationController _animation;
-  Animation<double>? _animationCurve;
-  TimelineViewport? _animationFrom;
-  TimelineViewport? _animationTo;
-  TimelineViewport? _viewport;
-
-  Timer? _followPauseTimer;
+  late final TimelineScroller _scroller;
+  final _texts = TextPainterCache();
+  late TimelineScene _builtScene = _buildScene(_scroller.viewport.value, 0);
+  bool _isSemanticsRefreshScheduled = false;
 
   _DragDraft? _draft;
   bool _isDragging = false;
@@ -86,38 +87,71 @@ class _TimelineViewState extends State<_TimelineView>
   int _pointerCount = 0;
   bool _isMultiTouchSequence = false;
   Offset? _firstPointerDown;
-  TimelineViewport? _gestureViewport;
   double _gestureStartX = 0;
 
   PracticeTimeline get _data => widget.data;
-  Duration get _playhead => clampTime(_data.position.value, _data.duration);
+  TimelineScene get _scene =>
+      _builtScene.withViewport(_scroller.viewport.value);
 
   @override
   void initState() {
     super.initState();
-    _animation = AnimationController(vsync: this)
-      ..addListener(_showAnimatedViewport);
-    _data.position.addListener(_followPlayhead);
+    _scroller = TimelineScroller(this);
+    _scroller.viewport.addListener(_refreshStaleSemantics);
+    _data.position.addListener(_reportPosition);
+    _reportPosition();
+    _scroller.setPlaying(_data.isPlaying);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _scroller.animationsEnabled = !MediaQuery.disableAnimationsOf(context);
   }
 
   @override
   void didUpdateWidget(_TimelineView old) {
     super.didUpdateWidget(old);
     if (old.data.position != _data.position) {
-      old.data.position.removeListener(_followPlayhead);
-      _data.position.addListener(_followPlayhead);
+      old.data.position.removeListener(_reportPosition);
+      _data.position.addListener(_reportPosition);
+      _reportPosition();
     }
-    if (old.data.duration != _data.duration) _animation.stop();
+    _scroller.setPlaying(_data.isPlaying);
     if (!_isDragging && _ownerAnsweredDraft) _discardDraft();
   }
 
   @override
   void dispose() {
-    _data.position.removeListener(_followPlayhead);
-    _followPauseTimer?.cancel();
+    _data.position.removeListener(_reportPosition);
     _draftExpiry?.cancel();
-    _animation.dispose();
+    _scroller.dispose();
+    _texts.clear();
     super.dispose();
+  }
+
+  void _reportPosition() => _scroller.reportPosition(_data.position.value);
+
+  void _refreshStaleSemantics() {
+    if (_isSemanticsRefreshScheduled ||
+        !SemanticsBinding.instance.semanticsEnabled ||
+        !_hasMovedSinceBuild) {
+      return;
+    }
+    _isSemanticsRefreshScheduled = true;
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      _isSemanticsRefreshScheduled = false;
+      if (mounted) setState(() {});
+    });
+  }
+
+  bool get _hasMovedSinceBuild {
+    final built = _builtScene.viewport;
+    final now = _scroller.viewport.value;
+    final middle = built.xToTime(built.centerX);
+    return built.pixelsPerMicrosecond != now.pixelsPerMicrosecond ||
+        (built.timeToX(middle) - now.timeToX(middle)).abs() >
+            _staleSemanticsDistance;
   }
 
   TimelineTarget? _currentVersionOf(TimelineTarget target) {
@@ -189,77 +223,28 @@ class _TimelineViewState extends State<_TimelineView>
         loop: _withLoopDraft(_data.activeLoop),
       );
 
-  void _showAnimatedViewport() => setState(() {
-    _viewport = TimelineViewport.lerp(
-      _animationFrom!,
-      _animationTo!,
-      _animationCurve!.value,
-    );
-  });
-
-  void _animateTo(
-    TimelineViewport target, {
-    Duration duration = const Duration(milliseconds: 250),
-    Curve curve = Curves.easeInOut,
-  }) {
-    _animation.stop();
-    if (MediaQuery.disableAnimationsOf(context)) {
-      setState(() => _viewport = target);
-      return;
-    }
-    _animationFrom = _viewport;
-    _animationTo = target;
-    _animationCurve = _animation.drive(CurveTween(curve: curve));
-    _animation
-      ..duration = duration
-      ..forward(from: 0);
-  }
-
-  bool get _mayFollow =>
-      _pointerCount == 0 &&
-      !_animation.isAnimating &&
-      !(_followPauseTimer?.isActive ?? false);
-
-  void _followPlayhead() {
-    final viewport = _viewport;
-    if (viewport == null || viewport.isWhole || !_mayFollow) return;
-    if (viewport.shows(_playhead)) return;
-    final target = viewport.following(_playhead, _data.activeLoop);
-    if (target != viewport) _animateTo(target);
-  }
-
-  void _pauseFollowing() {
-    _followPauseTimer?.cancel();
-    _followPauseTimer = Timer(_followPauseAfterScroll, () {});
-  }
-
-  void _showWholeSong() {
-    _followPauseTimer?.cancel();
-    _animateTo(TimelineViewport.whole(_data.duration, _viewport!.width));
-  }
-
-  void _zoomInOnPlayhead() {
-    _followPauseTimer?.cancel();
-    _animateTo(_viewport!.centeredOn(_playhead, factor: _zoomButtonFactor));
-  }
-
   void _onPointerDown(PointerDownEvent event) {
     _pointerCount++;
     _isMultiTouchSequence = _pointerCount > 1;
-    if (_isMultiTouchSequence) return;
+    if (_isMultiTouchSequence) {
+      if (!_isDragging) _scroller.prepareZoom();
+      return;
+    }
     _firstPointerDown = event.localPosition;
-    _animation.stop();
+    _scroller.hold();
   }
 
-  void _onPointerGone(PointerEvent event) =>
-      _pointerCount = math.max(0, _pointerCount - 1);
+  void _onPointerGone(PointerEvent event) {
+    _pointerCount = math.max(0, _pointerCount - 1);
+    if (_pointerCount == 0) _scroller.release();
+  }
 
-  void _onScaleStart(ScaleStartDetails details, TimelineScene scene) {
-    _gestureViewport = _viewport;
+  void _onScaleStart(ScaleStartDetails details) {
+    _scroller.startGesture();
     _gestureStartX = details.localFocalPoint.dx;
     final down = _firstPointerDown;
     if (_isMultiTouchSequence || down == null) return;
-    final target = scene.hitForDrag(down.dx, down.dy);
+    final target = _scene.hitForDrag(down.dx, down.dy);
     if (target != null) _startDrag(target);
   }
 
@@ -267,21 +252,24 @@ class _TimelineViewState extends State<_TimelineView>
     HapticFeedback.selectionClick();
     _draftExpiry?.cancel();
     _isDragging = true;
-    _dragOriginX = _viewport!.timeToX(target.position);
+    _dragOriginX = _scene.viewport.timeToX(target.position);
     setState(() => _draft = _DragDraft(target, target.position));
   }
 
   void _onScaleUpdate(ScaleUpdateDetails details) {
+    final x = details.localFocalPoint.dx;
     if (_isDragging) {
-      _dragTo(details.localFocalPoint.dx);
+      _dragTo(x);
+    } else if (details.pointerCount > 1) {
+      _scroller.zoom(details.scale, fromX: _gestureStartX, toX: x);
     } else {
-      _panAndZoom(details);
+      _scroller.pan(fromX: _gestureStartX, toX: x);
     }
   }
 
   void _dragTo(double x) {
     final target = _draft!.target;
-    final wanted = _viewport!.xToTime(_dragOriginX + x - _gestureStartX);
+    final wanted = _scene.viewport.xToTime(_dragOriginX + x - _gestureStartX);
     final allowed = switch (target) {
       LoopHandleTarget(:final loop, :final isStart) => LoopHandleTarget(
         moveLoopEdge(loop, wanted, _data.duration, isStart: isStart),
@@ -293,33 +281,12 @@ class _TimelineViewState extends State<_TimelineView>
     setState(() => _draft = _DragDraft(target, allowed));
   }
 
-  void _panAndZoom(ScaleUpdateDetails details) {
-    final next = _gestureViewport!.transformed(
-      factor: details.pointerCount > 1 ? details.scale : 1,
-      fromX: _gestureStartX,
-      toX: details.localFocalPoint.dx,
-    );
-    if (next == _viewport) return;
-    _pauseFollowing();
-    setState(() => _viewport = next);
-  }
-
   void _onScaleEnd(ScaleEndDetails details) {
     if (_isDragging) {
       _finishDrag();
     } else if (details.pointerCount == 0) {
-      _fling(details.velocity.pixelsPerSecond.dx);
+      _scroller.fling(details.velocity.pixelsPerSecond.dx);
     }
-  }
-
-  void _fling(double speed) {
-    final viewport = _viewport!;
-    if (viewport.isWhole || speed.abs() < _minFlingSpeed) return;
-    _animateTo(
-      viewport.transformed(fromX: 0, toX: speed * 0.25),
-      duration: const Duration(milliseconds: 500),
-      curve: Curves.decelerate,
-    );
   }
 
   void _finishDrag() {
@@ -346,9 +313,12 @@ class _TimelineViewState extends State<_TimelineView>
     }
   }
 
-  void _onTap(Offset at, TimelineScene scene) => _data.onSeek(
-    scene.hit(at.dx, at.dy)?.position ?? scene.viewport.xToTime(at.dx),
-  );
+  void _onTap(Offset at) {
+    final scene = _scene;
+    _data.onSeek(
+      scene.hit(at.dx, at.dy)?.position ?? scene.viewport.xToTime(at.dx),
+    );
+  }
 
   void _reportLongPress(TimelineTarget target) {
     switch (_currentVersionOf(target)) {
@@ -361,45 +331,41 @@ class _TimelineViewState extends State<_TimelineView>
     }
   }
 
-  static TimelineTarget? _longPressTarget(TimelineScene scene, Offset at) {
-    final target = scene.hit(at.dx, at.dy);
+  TimelineTarget? _longPressTarget(Offset at) {
+    final target = _scene.hit(at.dx, at.dy);
     return target is LoopHandleTarget ? null : target;
   }
 
-  void _onLongPress(Offset at, TimelineScene scene) {
-    final target = _longPressTarget(scene, at);
+  void _onLongPress(Offset at) {
+    final target = _longPressTarget(at);
     if (target == null) return;
     Feedback.forLongPress(context);
     _reportLongPress(target);
   }
 
-  Map<Type, GestureRecognizerFactory> _gestures(TimelineScene scene) => {
+  Map<Type, GestureRecognizerFactory> _gestures() => {
     TapGestureRecognizer:
         GestureRecognizerFactoryWithHandlers<TapGestureRecognizer>(
           TapGestureRecognizer.new,
-          (tap) => tap.onTapUp = (d) => _onTap(d.localPosition, scene),
+          (tap) => tap.onTapUp = (d) => _onTap(d.localPosition),
         ),
     _SelectiveLongPressRecognizer:
         GestureRecognizerFactoryWithHandlers<_SelectiveLongPressRecognizer>(
           _SelectiveLongPressRecognizer.new,
           (press) => press
-            ..canPressAt = ((at) => _longPressTarget(scene, at) != null)
-            ..onLongPressStart = (d) => _onLongPress(d.localPosition, scene),
+            ..canPressAt = ((at) => _longPressTarget(at) != null)
+            ..onLongPressStart = (d) => _onLongPress(d.localPosition),
         ),
     ScaleGestureRecognizer:
         GestureRecognizerFactoryWithHandlers<ScaleGestureRecognizer>(
           ScaleGestureRecognizer.new,
           (scale) => scale
             ..gestureSettings = const DeviceGestureSettings(touchSlop: 8)
-            ..onStart = ((d) => _onScaleStart(d, scene))
+            ..onStart = _onScaleStart
             ..onUpdate = _onScaleUpdate
             ..onEnd = _onScaleEnd,
         ),
   };
-
-  TimelineViewport _viewportFor(double width) =>
-      _viewport?.adaptedTo(_data.duration, width) ??
-      TimelineViewport.whole(_data.duration, width);
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
@@ -422,93 +388,51 @@ class _TimelineViewState extends State<_TimelineView>
         );
       }
       final canvasHeight = math.max(0.0, height - _controlsHeight);
-      final viewport = _viewportFor(constraints.maxWidth);
-      _viewport = viewport;
+      _scroller.resize(_data.duration, constraints.maxWidth);
+      _builtScene = _buildScene(_scroller.viewport.value, canvasHeight);
       return SizedBox(
         height: height,
         child: Column(
           children: [
             SizedBox(
               height: math.min(height, _controlsHeight),
-              child: _buildControls(context, viewport),
+              child: _buildControls(),
             ),
-            SizedBox(
-              height: canvasHeight,
-              child: _buildCanvas(context, _buildScene(viewport, canvasHeight)),
-            ),
+            SizedBox(height: canvasHeight, child: _buildCanvas(context)),
           ],
         ),
       );
     },
   );
 
-  Widget _buildControls(BuildContext context, TimelineViewport viewport) {
-    final l10n = AppLocalizations.of(context);
-    return Row(
-      children: [
-        const SizedBox(width: 12),
-        Expanded(
-          flex: 3,
-          child: Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: _isDragging
-                  ? _DraggedTimeLabel(_draft!.position)
-                  : _PositionLabel(_data),
-            ),
-          ),
-        ),
-        if (!viewport.isWhole)
-          Expanded(
-            flex: 4,
-            child: Align(
-              alignment: AlignmentDirectional.centerEnd,
-              child: TextButton.icon(
-                style: TextButton.styleFrom(
-                  minimumSize: const Size.square(minTouchTarget),
-                ),
-                onPressed: _showWholeSong,
-                icon: const Icon(Icons.zoom_out_map),
-                label: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(l10n.timelineWholeSong),
-                ),
-              ),
-            ),
-          ),
-        IconButton(
-          constraints: const BoxConstraints.tightFor(
-            width: minTouchTarget,
-            height: minTouchTarget,
-          ),
-          tooltip: l10n.timelineZoomIn,
-          onPressed: viewport.canZoomIn ? _zoomInOnPlayhead : null,
-          icon: const Icon(Icons.zoom_in),
-        ),
-      ],
-    );
-  }
+  Widget _buildControls() => TimelineControls(
+    scroller: _scroller,
+    duration: _data.duration,
+    position: _data.position,
+    isPlaying: _data.isPlaying,
+    draggedTime: _isDragging ? _draft?.position : null,
+    onSeek: _data.onSeek,
+  );
 
-  Widget _buildCanvas(BuildContext context, TimelineScene scene) => Listener(
+  Widget _buildCanvas(BuildContext context) => Listener(
     onPointerDown: _onPointerDown,
     onPointerUp: _onPointerGone,
     onPointerCancel: _onPointerGone,
     child: RawGestureDetector(
       behavior: HitTestBehavior.opaque,
       excludeFromSemantics: true,
-      gestures: _gestures(scene),
+      gestures: _gestures(),
       child: Stack(
         fit: StackFit.expand,
         children: [
           RepaintBoundary(
-            child: CustomPaint(painter: _timelinePainter(context, scene)),
+            child: CustomPaint(painter: _timelinePainter(context)),
           ),
           RepaintBoundary(
             child: CustomPaint(
               painter: PlayheadPainter(
-                position: _data.position,
-                viewport: scene.viewport,
+                position: _scroller.playhead,
+                viewport: _scroller.viewport,
                 color: Theme.of(context).colorScheme.onSurface,
                 outline: Theme.of(context).colorScheme.surface,
               ),
@@ -519,18 +443,19 @@ class _TimelineViewState extends State<_TimelineView>
     ),
   );
 
-  TimelinePainter _timelinePainter(BuildContext context, TimelineScene scene) =>
-      TimelinePainter(
-        scene: scene,
-        pendingLoopStart: _data.pendingLoopStart,
-        dragged: _isDragging ? _draft?.target : null,
-        theme: Theme.of(context),
-        textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.2),
-        l10n: AppLocalizations.of(context),
-        onSeek: _data.onSeek,
-        onLongPress: _reportLongPress,
-        onLoopChanged: _data.onLoopChanged,
-      );
+  TimelinePainter _timelinePainter(BuildContext context) => TimelinePainter(
+    scene: _builtScene,
+    viewport: _scroller.viewport,
+    texts: _texts,
+    pendingLoopStart: _data.pendingLoopStart,
+    dragged: _isDragging ? _draft?.target : null,
+    theme: Theme.of(context),
+    textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.2),
+    l10n: AppLocalizations.of(context),
+    onSeek: _data.onSeek,
+    onLongPress: _reportLongPress,
+    onLoopChanged: _data.onLoopChanged,
+  );
 }
 
 class _SelectiveLongPressRecognizer extends LongPressGestureRecognizer {
@@ -540,56 +465,6 @@ class _SelectiveLongPressRecognizer extends LongPressGestureRecognizer {
   bool isPointerAllowed(PointerDownEvent event) =>
       (canPressAt?.call(event.localPosition) ?? false) &&
       super.isPointerAllowed(event);
-}
-
-class _DraggedTimeLabel extends StatelessWidget {
-  const _DraggedTimeLabel(this.time);
-
-  final Duration time;
-
-  @override
-  Widget build(BuildContext context) => Text(
-    formatPreciseTime(AppLocalizations.of(context), time, 2),
-    style: Theme.of(context).textTheme.titleMedium
-        ?.copyWith(color: Theme.of(context).colorScheme.primary),
-  );
-}
-
-class _PositionLabel extends StatelessWidget {
-  const _PositionLabel(this.data);
-
-  final PracticeTimeline data;
-
-  static const _accessibleSeekStep = Duration(seconds: 5);
-
-  Duration _clamped(Duration time) => clampTime(time, data.duration);
-  void _seekBy(Duration delta) =>
-      data.onSeek(_clamped(data.position.value + delta));
-
-  @override
-  Widget build(BuildContext context) => ValueSelector<Duration, int>(
-    listenable: data.position,
-    selector: (position) => _clamped(position).inSeconds,
-    builder: (context, seconds) {
-      final l10n = AppLocalizations.of(context);
-      final now = Duration(seconds: seconds);
-      final total = formatTime(data.duration);
-      return Semantics(
-        slider: true,
-        label: l10n.timelinePositionLabel,
-        value: l10n.timelinePositionValue(formatTime(now), total),
-        increasedValue: formatTime(_clamped(now + _accessibleSeekStep)),
-        decreasedValue: formatTime(_clamped(now - _accessibleSeekStep)),
-        onIncrease: () => _seekBy(_accessibleSeekStep),
-        onDecrease: () => _seekBy(-_accessibleSeekStep),
-        excludeSemantics: true,
-        child: Text(
-          l10n.timelinePosition(formatTime(now), total),
-          style: Theme.of(context).textTheme.titleMedium,
-        ),
-      );
-    },
-  );
 }
 
 class _NotReady extends StatelessWidget {
