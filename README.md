@@ -35,6 +35,17 @@ In PowerShell 7, im Projektordner:
 5. Zwei Akkorde eintragen: Die Anzeige wechselt an der richtigen Stelle.
 6. App ganz schließen und neu öffnen: Alles ist noch da, die Datei spielt.
 
+## Design ausprobieren, ohne App-Code
+
+In Claude Code:
+
+```
+/design refine auto Die Akkordauswahl soll schneller gehen
+/design explore 5 Die Bibliothek soll schöner aussehen
+```
+
+`refine` verbessert einen Entwurf Runde für Runde, `explore` macht mehrere verschiedene Entwürfe gleichzeitig. Die Zahl sind die Läufe, bei `auto` entscheidet Claude. Ergebnisse mit Bildern und Punkten: `design/<Datum-Thema>/overview.html`.
+
 ## Aufbau
 
 Bereiche und Schnittstellen: [docs/architecture.md](docs/architecture.md). Installierte Werkzeuge: [docs/tooling.md](docs/tooling.md). Texte: `lib/l10n/app_de.arb`.
