@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../app/popup_host.dart';
 import '../app/providers.dart';
 import '../domain/models.dart';
 import '../l10n/app_localizations.dart';
@@ -21,6 +22,7 @@ class PracticeScreen extends ConsumerStatefulWidget {
 class _PracticeScreenState extends ConsumerState<PracticeScreen> {
   final _notices = PracticeNoticeController();
   final _sheetNavigator = GlobalKey<NavigatorState>();
+  late final PopupHost _popups;
   late final PracticeController _controller;
   late final PracticeActions _actions;
   late final AppLifecycleListener _lifecycle;
@@ -28,6 +30,7 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
   @override
   void initState() {
     super.initState();
+    _popups = ref.read(popupHostProvider);
     _controller = PracticeController(
       song: widget.song,
       playerFactory: ref.read(playerFactoryProvider),
@@ -39,6 +42,7 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
       controller: _controller,
       notices: _notices,
       sheetNavigator: _sheetNavigator,
+      popups: _popups,
     );
     _lifecycle = AppLifecycleListener(onHide: _controller.pause);
   }
@@ -69,7 +73,8 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
     );
   }
 
-  void _leave() => Navigator.of(context).pop();
+  void _goBack() =>
+      _popups.isOpen ? _popups.close() : closePopup<void>(context);
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -81,7 +86,7 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
           song: widget.song,
           error: error,
           onRetry: _controller.retry,
-          onBack: _leave,
+          onBack: _goBack,
         );
       }
       return Scaffold(
@@ -94,7 +99,7 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
               actions: _actions,
               video: _buildVideo(context),
               videoMinSide: widget.song.source is YouTubeSource ? 200 : 160,
-              onBack: _leave,
+              onBack: _goBack,
             ),
           ),
         ),

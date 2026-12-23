@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../app/popup_host.dart';
 import '../app/providers.dart';
 import '../data/song_repository.dart';
 import '../domain/models.dart';
@@ -27,6 +28,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
   late final StreamSubscription<String> _sharedText;
   bool _opening = false;
 
+  PopupHost get _popups => ref.read(popupHostProvider);
   SongRepository get _repository => ref.read(songRepositoryProvider);
 
   @override
@@ -52,6 +54,11 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
       _showMessage(AppLocalizations.of(context).librarySharedInvalid);
       return;
     }
+    await _popups.waitForTypedInput(
+      hint: AppLocalizations.of(context).librarySharedWaiting,
+    );
+    if (!mounted) return;
+    _popups.close();
     _returnToLibrary();
     await _addYouTube(sharedVideoId: videoId);
   }
@@ -62,7 +69,11 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
   }
 
   Future<void> _chooseSource() async {
-    final source = await showAddSourceSheet(context);
+    final source = await _popups.show(
+      context,
+      button: LibraryScreen,
+      open: showAddSourceSheet,
+    );
     if (!mounted) return;
     switch (source) {
       case AddSource.file:
@@ -75,7 +86,9 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
   }
 
   Future<void> _addFile() => _reportingFailure(() async {
-    final media = await ref.read(mediaImportProvider).pickFile();
+    final media = await _popups.showSystemDialog(
+      ref.read(mediaImportProvider).pickFile,
+    );
     if (media == null || !mounted) return;
     final title = titleFromFileName(media.displayName);
     await _addAndOpen(
@@ -87,9 +100,10 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
   });
 
   Future<void> _addYouTube({String? sharedVideoId}) async {
-    final entry = await showYouTubeLinkDialog(
+    final entry = await _popups.show(
       context,
-      sharedVideoId: sharedVideoId,
+      open: (context) =>
+          showYouTubeLinkDialog(context, sharedVideoId: sharedVideoId),
     );
     if (entry == null || !mounted) return;
     await _reportingFailure(
@@ -109,16 +123,21 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     await _markOpenedAndPush(songs.firstWhere((song) => song.id == id));
   }
 
-  Future<void> _open(Song song) async {
-    if (_opening) return;
-    _opening = true;
-    await _reportingFailure(() => _markOpenedAndPush(song));
-    _opening = false;
-  }
+  Future<void> _open(Song song) =>
+      _reportingFailure(() => _markOpenedAndPush(song));
+
+  bool get _canOpenSong =>
+      !_popups.isOpen && (ModalRoute.of(context)?.isCurrent ?? false);
 
   Future<void> _markOpenedAndPush(Song song) async {
-    await _repository.markOpened(song.id!);
-    if (!mounted) return;
+    if (!mounted || _opening || !_canOpenSong) return;
+    _opening = true;
+    try {
+      await _repository.markOpened(song.id!);
+    } finally {
+      _opening = false;
+    }
+    if (!mounted || !_canOpenSong) return;
     unawaited(
       Navigator.of(context).push(
         MaterialPageRoute<void>(builder: (_) => PracticeScreen(song: song)),
@@ -126,15 +145,39 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     );
   }
 
+  Future<void> _chooseSongAction(Song song, BuildContext button) async {
+    final action = await _popups.show(
+      button,
+      button: song.id,
+      open: showSongMenu,
+    );
+    if (!mounted) return;
+    switch (action) {
+      case SongAction.rename:
+        await _rename(song);
+      case SongAction.delete:
+        await _delete(song);
+      case null:
+        return;
+    }
+  }
+
   Future<void> _rename(Song song) async {
-    final title = await showRenameSongDialog(context, currentTitle: song.title);
+    final title = await _popups.show(
+      context,
+      open: (context) =>
+          showRenameSongDialog(context, currentTitle: song.title),
+    );
     if (title == null || title == song.title || !mounted) return;
     await _reportingFailure(() => _repository.renameSong(song.id!, title));
   }
 
   Future<void> _delete(Song song) async {
-    final confirmed = await confirmDeleteSong(context, title: song.title);
-    if (!confirmed || !mounted) return;
+    final confirmed = await _popups.show(
+      context,
+      open: (context) => confirmDeleteSong(context, title: song.title),
+    );
+    if (confirmed != true || !mounted) return;
     await _reportingFailure(() => _repository.deleteSong(song.id!));
   }
 
@@ -199,8 +242,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
         key: ValueKey(song.id),
         song: song,
         onOpen: () => _open(song),
-        onRename: () => _rename(song),
-        onDelete: () => _delete(song),
+        onMenu: (button) => _chooseSongAction(song, button),
       );
     },
   );

@@ -48,6 +48,8 @@ abstract class PlayerCore implements PlayerPort {
   bool _disposed = false;
   bool _wantsToPlay = false;
   double _requestedSpeed = 1.0;
+  double _sentSpeed = 1.0;
+  Future<void>? _speedDelivery;
   Duration? _queuedSeek;
   Duration? _seekTarget;
   Duration _seekStartedAt = Duration.zero;
@@ -239,9 +241,18 @@ abstract class PlayerCore implements PlayerPort {
 
   Future<void> _applyRequestedSpeed() async {
     final speed = snapSpeed(_requestedSpeed, _state.value.availableSpeeds);
-    if (speed == _state.value.speed) return;
     _update(speed: speed);
-    await _guard(() => performSetSpeed(speed));
+    if (speed == _sentSpeed) return;
+    await (_speedDelivery ??= _deliverLatestSpeed());
+  }
+
+  Future<void> _deliverLatestSpeed() async {
+    while (_acceptsCommands && _sentSpeed != _state.value.speed) {
+      final speed = _state.value.speed;
+      _sentSpeed = speed;
+      await _guard(() => performSetSpeed(speed));
+    }
+    _speedDelivery = null;
   }
 
   void _updateScreenWake() {

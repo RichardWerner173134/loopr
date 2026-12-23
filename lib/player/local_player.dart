@@ -11,22 +11,9 @@ import 'player_core.dart';
 import 'player_port.dart';
 import 'position_extrapolator.dart';
 
-const localPlayerSpeeds = [
-  0.25,
-  0.4,
-  0.5,
-  0.6,
-  0.7,
-  0.75,
-  0.8,
-  0.85,
-  0.9,
-  0.95,
-  1.0,
-  1.1,
-  1.25,
-  1.5,
-];
+final localPlayerSpeeds = List<double>.unmodifiable([
+  for (var hundredths = 25; hundredths <= 150; hundredths++) hundredths / 100,
+]);
 
 class LocalPlayer extends PlayerCore {
   LocalPlayer(this.source) : super(initialSpeeds: localPlayerSpeeds);

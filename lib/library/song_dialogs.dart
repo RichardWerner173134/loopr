@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../app/popup_host.dart';
 import '../l10n/app_localizations.dart';
 
 Future<String?> showRenameSongDialog(
@@ -10,16 +11,13 @@ Future<String?> showRenameSongDialog(
   builder: (_) => _RenameSongDialog(currentTitle: currentTitle),
 );
 
-Future<bool> confirmDeleteSong(
+Future<bool?> confirmDeleteSong(
   BuildContext context, {
   required String title,
-}) async {
-  final confirmed = await showDialog<bool>(
-    context: context,
-    builder: (_) => _DeleteSongDialog(title: title),
-  );
-  return confirmed ?? false;
-}
+}) => showDialog<bool>(
+  context: context,
+  builder: (_) => _DeleteSongDialog(title: title),
+);
 
 class _RenameSongDialog extends StatefulWidget {
   const _RenameSongDialog({required this.currentTitle});
@@ -45,7 +43,7 @@ class _RenameSongDialogState extends State<_RenameSongDialog> {
 
   void _submit() {
     final title = _title.text.trim();
-    if (title.isNotEmpty) Navigator.pop(context, title);
+    if (title.isNotEmpty) closePopup(context, title);
   }
 
   @override
@@ -54,20 +52,23 @@ class _RenameSongDialogState extends State<_RenameSongDialog> {
     return AlertDialog(
       scrollable: true,
       title: Text(l10n.libraryRenameTitle),
-      content: TextField(
-        controller: _title,
-        autofocus: true,
-        textCapitalization: TextCapitalization.sentences,
-        textInputAction: TextInputAction.done,
-        onEditingComplete: _submit,
-        decoration: InputDecoration(
-          border: const OutlineInputBorder(),
-          labelText: l10n.libraryTitleLabel,
+      content: TypedInputGuard(
+        controllers: [_title],
+        child: TextField(
+          controller: _title,
+          autofocus: true,
+          textCapitalization: TextCapitalization.sentences,
+          textInputAction: TextInputAction.done,
+          onEditingComplete: _submit,
+          decoration: InputDecoration(
+            border: const OutlineInputBorder(),
+            labelText: l10n.libraryTitleLabel,
+          ),
         ),
       ),
       actions: [
         TextButton(
-          onPressed: () => Navigator.pop(context),
+          onPressed: () => closePopup(context),
           child: Text(l10n.commonCancel),
         ),
         ValueListenableBuilder(
@@ -97,7 +98,7 @@ class _DeleteSongDialog extends StatelessWidget {
       content: Text(l10n.libraryDeleteBody(title)),
       actions: [
         TextButton(
-          onPressed: () => Navigator.pop(context, false),
+          onPressed: () => closePopup(context, false),
           child: Text(l10n.commonCancel),
         ),
         FilledButton(
@@ -105,7 +106,7 @@ class _DeleteSongDialog extends StatelessWidget {
             backgroundColor: colors.error,
             foregroundColor: colors.onError,
           ),
-          onPressed: () => Navigator.pop(context, true),
+          onPressed: () => closePopup(context, true),
           child: Text(l10n.commonDelete),
         ),
       ],

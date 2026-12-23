@@ -70,6 +70,7 @@ Exception: one short line where a workaround would otherwise look like a mistake
 - Every screen, sheet and dialog keeps its content clear of the system navigation bar, with
   3-button navigation too. `useSafeArea` of `showModalBottomSheet` does not cover the bottom:
   wrap the content in `SafeArea`. Each new sheet gets a widget test with a bottom inset of 48.
+- At most one popup is open at any time: open every sheet, dialog, menu and system dialog through `PopupHost`.
 
 ## Timeline following
 

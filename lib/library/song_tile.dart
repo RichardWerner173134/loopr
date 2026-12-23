@@ -3,21 +3,43 @@ import 'package:material_ui/material_ui.dart';
 import '../domain/models.dart';
 import '../l10n/app_localizations.dart';
 
-enum _SongAction { rename, delete }
+enum SongAction { rename, delete }
+
+Future<SongAction?> showSongMenu(BuildContext button) {
+  final l10n = AppLocalizations.of(button);
+  final box = button.findRenderObject()! as RenderBox;
+  final overlay =
+      Navigator.of(button).overlay!.context.findRenderObject()! as RenderBox;
+  final area = box.localToGlobal(Offset.zero, ancestor: overlay) & box.size;
+  return showMenu(
+    context: button,
+    position: RelativeRect.fromRect(area, Offset.zero & overlay.size),
+    items: [
+      PopupMenuItem(
+        value: SongAction.rename,
+        height: 56,
+        child: Text(l10n.commonRename),
+      ),
+      PopupMenuItem(
+        value: SongAction.delete,
+        height: 56,
+        child: Text(l10n.commonDelete),
+      ),
+    ],
+  );
+}
 
 class SongTile extends StatelessWidget {
   const SongTile({
     super.key,
     required this.song,
     required this.onOpen,
-    required this.onRename,
-    required this.onDelete,
+    required this.onMenu,
   });
 
   final Song song;
   final VoidCallback onOpen;
-  final VoidCallback onRename;
-  final VoidCallback onDelete;
+  final ValueChanged<BuildContext> onMenu;
 
   @override
   Widget build(BuildContext context) {
@@ -47,25 +69,12 @@ class SongTile extends StatelessWidget {
       subtitle: Text(sourceLabel),
       trailing: SizedBox.square(
         dimension: 56,
-        child: PopupMenuButton<_SongAction>(
-          tooltip: l10n.librarySongMenu(song.title),
-          icon: const Icon(Icons.more_vert),
-          onSelected: (action) => switch (action) {
-            _SongAction.rename => onRename(),
-            _SongAction.delete => onDelete(),
-          },
-          itemBuilder: (_) => [
-            PopupMenuItem(
-              value: _SongAction.rename,
-              height: 56,
-              child: Text(l10n.commonRename),
-            ),
-            PopupMenuItem(
-              value: _SongAction.delete,
-              height: 56,
-              child: Text(l10n.commonDelete),
-            ),
-          ],
+        child: Builder(
+          builder: (context) => IconButton(
+            tooltip: l10n.librarySongMenu(song.title),
+            onPressed: () => onMenu(context),
+            icon: const Icon(Icons.more_vert),
+          ),
         ),
       ),
       onTap: onOpen,

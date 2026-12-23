@@ -50,6 +50,7 @@
     }
   },
   "librarySharedInvalid": "Der geteilte Text enthält keinen YouTube-Link.",
+  "librarySharedWaiting": "Der geteilte Link öffnet sich, sobald du hier fertig bist",
   "libraryLoadFailed": "Deine Songs konnten nicht geladen werden.",
   "libraryActionFailed": "Das hat nicht geklappt. Bitte versuche es noch einmal.",
   "practiceBack": "Zurück zur Bibliothek",
@@ -77,11 +78,14 @@
   "@practiceSpeedValue": {
     "placeholders": {
       "speed": {
-        "type": "double",
-        "format": "decimalPattern"
+        "type": "String"
       }
     }
   },
+  "practiceSpeedSlower": "Etwas langsamer",
+  "practiceSpeedFaster": "Etwas schneller",
+  "practiceSpeedReset": "Zurück auf 1×",
+  "practiceInputOpen": "Erst den Namen speichern oder das Fenster schließen",
   "practiceLoopRange": "{start} – {end}",
   "@practiceLoopRange": {
     "placeholders": {

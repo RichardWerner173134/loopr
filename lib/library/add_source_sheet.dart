@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../app/popup_host.dart';
 import '../l10n/app_localizations.dart';
 
 enum AddSource { file, youTube }
@@ -63,6 +64,6 @@ class _SourceOption extends StatelessWidget {
     leading: Icon(icon, size: 32),
     title: Text(title),
     subtitle: Text(hint),
-    onTap: () => Navigator.pop(context, source),
+    onTap: () => closePopup(context, source),
   );
 }

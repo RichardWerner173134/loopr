@@ -103,10 +103,14 @@ class FakeSongRepository implements SongRepository {
 class FakeMediaImport implements MediaImport {
   PickedMedia? pickedMedia;
   Object? pickError;
+  Completer<PickedMedia?>? openPicker;
+  int picks = 0;
   final shared = StreamController<String>();
 
   @override
   Future<PickedMedia?> pickFile() async {
+    picks++;
+    if (openPicker case final picker?) return picker.future;
     if (pickError case final error?) throw error;
     return pickedMedia;
   }

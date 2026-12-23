@@ -105,6 +105,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Der geteilte Text enthält keinen YouTube-Link.';
 
   @override
+  String get librarySharedWaiting =>
+      'Der geteilte Link öffnet sich, sobald du hier fertig bist';
+
+  @override
   String get libraryLoadFailed => 'Deine Songs konnten nicht geladen werden.';
 
   @override
@@ -137,13 +141,22 @@ class AppLocalizationsDe extends AppLocalizations {
   String get practiceSpeed => 'Tempo';
 
   @override
-  String practiceSpeedValue(double speed) {
-    final intl.NumberFormat speedNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String speedString = speedNumberFormat.format(speed);
-
-    return '$speedString×';
+  String practiceSpeedValue(String speed) {
+    return '$speed×';
   }
+
+  @override
+  String get practiceSpeedSlower => 'Etwas langsamer';
+
+  @override
+  String get practiceSpeedFaster => 'Etwas schneller';
+
+  @override
+  String get practiceSpeedReset => 'Zurück auf 1×';
+
+  @override
+  String get practiceInputOpen =>
+      'Erst den Namen speichern oder das Fenster schließen';
 
   @override
   String practiceLoopRange(String start, String end) {

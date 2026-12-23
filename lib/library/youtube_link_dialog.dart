@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../app/popup_host.dart';
 import '../l10n/app_localizations.dart';
 import '../player/youtube_url.dart';
 
@@ -46,7 +47,7 @@ class _YouTubeLinkDialogState extends State<_YouTubeLinkDialog> {
       return;
     }
     final title = _title.text.trim();
-    Navigator.pop(context, (
+    closePopup(context, (
       videoId: videoId,
       title: title.isEmpty ? defaultTitle : title,
     ));
@@ -64,41 +65,44 @@ class _YouTubeLinkDialogState extends State<_YouTubeLinkDialog> {
     return AlertDialog(
       scrollable: true,
       title: Text(l10n.libraryAddYouTube),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          TextField(
-            controller: _link,
-            autofocus: !linkPrefilled,
-            keyboardType: TextInputType.url,
-            textInputAction: TextInputAction.next,
-            autocorrect: false,
-            onChanged: (_) => _clearLinkError(),
-            decoration: InputDecoration(
-              border: const OutlineInputBorder(),
-              labelText: l10n.libraryLinkLabel,
-              errorText: _linkInvalid ? l10n.libraryLinkInvalid : null,
-              errorMaxLines: 2,
+      content: TypedInputGuard(
+        controllers: [_link, _title],
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: _link,
+              autofocus: !linkPrefilled,
+              keyboardType: TextInputType.url,
+              textInputAction: TextInputAction.next,
+              autocorrect: false,
+              onChanged: (_) => _clearLinkError(),
+              decoration: InputDecoration(
+                border: const OutlineInputBorder(),
+                labelText: l10n.libraryLinkLabel,
+                errorText: _linkInvalid ? l10n.libraryLinkInvalid : null,
+                errorMaxLines: 2,
+              ),
             ),
-          ),
-          const SizedBox(height: 16),
-          TextField(
-            controller: _title,
-            autofocus: linkPrefilled,
-            textCapitalization: TextCapitalization.sentences,
-            textInputAction: TextInputAction.done,
-            onSubmitted: (_) => _submit(defaultTitle),
-            decoration: InputDecoration(
-              border: const OutlineInputBorder(),
-              labelText: l10n.libraryTitleOptionalLabel,
-              hintText: defaultTitle,
+            const SizedBox(height: 16),
+            TextField(
+              controller: _title,
+              autofocus: linkPrefilled,
+              textCapitalization: TextCapitalization.sentences,
+              textInputAction: TextInputAction.done,
+              onSubmitted: (_) => _submit(defaultTitle),
+              decoration: InputDecoration(
+                border: const OutlineInputBorder(),
+                labelText: l10n.libraryTitleOptionalLabel,
+                hintText: defaultTitle,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
       actions: [
         TextButton(
-          onPressed: () => Navigator.pop(context),
+          onPressed: () => closePopup(context),
           child: Text(l10n.commonCancel),
         ),
         FilledButton(

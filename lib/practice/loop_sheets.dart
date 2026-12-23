@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../app/popup_host.dart';
 import '../domain/models.dart';
 import '../l10n/app_localizations.dart';
 import 'loop_edges.dart';
@@ -64,7 +65,7 @@ class _LoopList extends StatelessWidget {
               selected: loop.id == selectedId,
               onSelected: () {
                 controller.activateLoop(loop.id!);
-                Navigator.pop(context);
+                closePopup(context);
               },
               buttons: [
                 SheetIconButton(
@@ -85,7 +86,7 @@ class _LoopList extends StatelessWidget {
             title: Text(l10n.practiceLoopNewHere),
             onTap: () {
               controller.tapLoopPoint();
-              Navigator.pop(context);
+              closePopup(context);
             },
           ),
           ListTile(
@@ -93,7 +94,6 @@ class _LoopList extends StatelessWidget {
             title: Text(l10n.practiceLoopNewFromMarkers),
             enabled: controller.markers.length >= 2,
             onTap: () {
-              Navigator.pop(context);
               actions.createLoopFromMarkers();
             },
           ),
@@ -137,7 +137,7 @@ class _LoopEditor extends StatelessWidget {
               TextButton.icon(
                 style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
                 onPressed: () {
-                  Navigator.pop(context);
+                  closePopup(context);
                   actions.deleteLoop(loop);
                 },
                 icon: const Icon(Icons.delete_outline),
@@ -262,7 +262,7 @@ class _EdgeReferenceChoice extends StatelessWidget {
         SelectableEntry(
           label: l10n.practiceLoopEdgeFree,
           selected: current == null,
-          onSelected: () => Navigator.pop(context, const EdgeReference(null)),
+          onSelected: () => closePopup(context, const EdgeReference(null)),
         ),
         for (final marker in markers.where((marker) => marker.id != takenId))
           SelectableEntry(
@@ -271,7 +271,7 @@ class _EdgeReferenceChoice extends StatelessWidget {
                 ? null
                 : formatTime(l10n, marker.position),
             selected: marker.id == current,
-            onSelected: () => Navigator.pop(context, EdgeReference(marker)),
+            onSelected: () => closePopup(context, EdgeReference(marker)),
           ),
       ],
     );

@@ -29,6 +29,7 @@ class FakePlayer implements PlayerPort {
 
   final bool hasView;
   bool delaySeeks;
+  List<double> speeds = const [0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 2.0];
   final List<Duration> seeks = [];
   final List<Completer<void>> openSeeks = [];
   int loads = 0;
@@ -49,7 +50,7 @@ class FakePlayer implements PlayerPort {
       status: status,
       duration: ms(60000),
       speed: speed ?? state.value.speed,
-      availableSpeeds: const [0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 2.0],
+      availableSpeeds: speeds,
       error: error,
     );
   }

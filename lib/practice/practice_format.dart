@@ -52,3 +52,6 @@ String loopRange(AppLocalizations l10n, LoopRegion loop) {
 
 String loopLabel(AppLocalizations l10n, LoopRegion loop) =>
     loop.name ?? loopRange(l10n, loop);
+
+String formatSpeed(AppLocalizations l10n, double speed) => l10n
+    .practiceSpeedValue(NumberFormat('0.##', l10n.localeName).format(speed));

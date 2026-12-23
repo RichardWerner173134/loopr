@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../app/popup_host.dart';
 import '../domain/models.dart';
 import '../l10n/app_localizations.dart';
 import 'practice_actions.dart';
@@ -44,7 +45,7 @@ class _MarkerList extends StatelessWidget {
               selected: marker.id == selectedId,
               onSelected: () {
                 controller.selectMarker(marker.id!);
-                Navigator.pop(context);
+                closePopup(context);
               },
               buttons: [
                 SheetIconButton(
@@ -52,7 +53,7 @@ class _MarkerList extends StatelessWidget {
                   tooltip: l10n.practiceRenameItem(
                     markerLabel(l10n, marker, controller.markers),
                   ),
-                  onPressed: () => actions.renameMarker(marker),
+                  onPressed: () => actions.renameMarkerInList(marker),
                 ),
                 SheetIconButton(
                   icon: Icons.delete_outline,
@@ -88,7 +89,7 @@ class _MarkerPairChoiceState extends State<_MarkerPairChoice> {
     } else if (first.id == marker.id) {
       setState(() => _first = null);
     } else {
-      Navigator.pop(context, (first, marker));
+      closePopup(context, (first, marker));
     }
   }
 

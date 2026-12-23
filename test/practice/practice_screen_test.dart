@@ -5,6 +5,7 @@ import 'package:loopr/domain/models.dart';
 import 'package:loopr/l10n/app_localizations.dart';
 import 'package:loopr/player/player_port.dart';
 import 'package:loopr/practice/loop_edges.dart';
+import 'package:loopr/practice/practice_format.dart';
 import 'package:loopr/practice/practice_screen.dart';
 import 'package:loopr/practice/split_pill.dart';
 import 'package:loopr/timeline/sheet_timeline.dart';
@@ -489,14 +490,141 @@ void main() {
     expect(find.text(l10n.practiceMarkerName), findsNothing);
   });
 
-  testWidgets('speed is chosen in a sheet', (tester) async {
-    await open(tester);
-    await tester.tap(find.byIcon(Icons.speed));
-    await tester.pumpAndSettle();
-    expectVideoUncovered(tester);
-    await tapText(tester, '0,75×');
-    expect(player.state.value.speed, 0.75);
-    expect(find.text('0,75×'), findsOneWidget);
+  group('speed slider', () {
+    const youTubeSpeeds = [0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0];
+    final localSpeeds = [for (var i = 25; i <= 150; i++) i / 100];
+
+    Future<void> openSpeed(
+      WidgetTester tester,
+      List<double> speeds, {
+      Size size = const Size(400, 800),
+      double textScale = 1,
+    }) async {
+      player.speeds = speeds;
+      await open(tester, size: size, textScale: textScale, navigationBar: 48);
+      await tester.tap(find.byIcon(Icons.speed));
+      await tester.pumpAndSettle();
+    }
+
+    double current() => player.state.value.speed;
+
+    Rect track(WidgetTester tester) =>
+        tester.getRect(find.byType(Slider)).deflate(20).deflate(2);
+
+    Offset positionOf(WidgetTester tester, List<double> speeds, double speed) {
+      final area = track(tester);
+      final fraction = (speed - speeds.first) / (speeds.last - speeds.first);
+      return Offset(area.left + area.width * fraction, area.center.dy);
+    }
+
+    for (final (name, speeds, steps) in [
+      ('YouTube', youTubeSpeeds, [0.75, 1.0, 1.25]),
+      ('local', localSpeeds, [0.99, 1.0, 1.01]),
+    ]) {
+      testWidgets('$name speeds sit in proportion to their value', (
+        tester,
+      ) async {
+        await openSpeed(tester, speeds);
+        for (final speed in [speeds.first, 0.5, 1.0, speeds.last]) {
+          await tester.tapAt(positionOf(tester, speeds, speed));
+          await tester.pumpAndSettle();
+          expect(current(), closeTo(speed, 0.011));
+          expect(speeds, contains(current()));
+        }
+      });
+
+      testWidgets('$name speed follows the finger', (tester) async {
+        await openSpeed(tester, speeds);
+        final gesture = await tester.startGesture(
+          positionOf(tester, speeds, 1),
+        );
+        for (var i = 0; i < 12; i++) {
+          await gesture.moveBy(const Offset(-6, 0));
+          await tester.pump();
+          expect(speeds, contains(current()));
+        }
+        expect(current(), lessThan(0.8));
+        await gesture.up();
+        expect(find.byType(BottomSheet), findsOneWidget);
+      });
+
+      testWidgets('$name buttons move by one offered value', (tester) async {
+        await openSpeed(tester, speeds);
+        await tester.tap(find.byTooltip(l10n.practiceSpeedSlower));
+        await tester.pumpAndSettle();
+        expect(current(), steps[0]);
+        await tester.tap(find.byTooltip(l10n.practiceSpeedFaster));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byTooltip(l10n.practiceSpeedFaster));
+        await tester.pumpAndSettle();
+        expect(current(), steps[2]);
+        await tester.tap(find.byTooltip(l10n.practiceSpeedReset));
+        await tester.pumpAndSettle();
+        expect(current(), 1);
+      });
+
+      testWidgets('$name slider speaks and steps', (tester) async {
+        final semantics = tester.ensureSemantics();
+        await openSpeed(tester, speeds);
+        final slider = find.semantics.byPredicate(
+          (node) => node.flagsCollection.isSlider,
+        );
+        final node = slider.evaluate().single;
+        expect(node.label, l10n.practiceSpeed);
+        expect(node.value, '1×');
+        tester.semantics.increase(slider);
+        await tester.pumpAndSettle();
+        expect(current(), steps[2]);
+        tester.semantics.decrease(slider);
+        await tester.pumpAndSettle();
+        expect(current(), 1);
+        semantics.dispose();
+      });
+
+      for (final size in const [Size(320, 568), Size(568, 320)]) {
+        for (final textScale in [1.0, 3.0]) {
+          testWidgets('$name fits $size x$textScale', (tester) async {
+            await openSpeed(tester, speeds, size: size, textScale: textScale);
+            for (final target in [
+              find.byType(Slider),
+              find.byTooltip(l10n.practiceSpeedSlower),
+              find.byTooltip(l10n.practiceSpeedFaster),
+            ]) {
+              await tester.ensureVisible(target);
+              await tester.pump();
+              final area = tester.getRect(target);
+              expect(area.height, greaterThanOrEqualTo(48));
+              expect(area.bottom, lessThanOrEqualTo(size.height - 48));
+              expect(target.hitTestable(), findsOneWidget);
+            }
+          });
+        }
+      }
+    }
+
+    testWidgets('ends disable their button', (tester) async {
+      await openSpeed(tester, youTubeSpeeds);
+      await tester.tapAt(positionOf(tester, youTubeSpeeds, 2));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip(l10n.practiceSpeedFaster));
+      expect(current(), 2);
+    });
+
+    testWidgets('values have at most two decimals', (tester) async {
+      for (final (speed, label) in [
+        (1.0, '1×'),
+        (0.5, '0,5×'),
+        (0.85, '0,85×'),
+        (0.8500000000000001, '0,85×'),
+        (1.25, '1,25×'),
+      ]) {
+        expect(formatSpeed(l10n, speed), label);
+      }
+      await openSpeed(tester, localSpeeds);
+      await tester.tap(find.byTooltip(l10n.practiceSpeedSlower));
+      await tester.pumpAndSettle();
+      expect(find.text('0,99×'), findsNWidgets(2));
+    });
   });
 
   testWidgets('back closes the sheet before the screen', (tester) async {
@@ -506,11 +634,156 @@ void main() {
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(find.byType(PracticeScreen), findsOneWidget);
-    expect(find.text('0,75×'), findsNothing);
+    expect(find.byType(BottomSheet), findsNothing);
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(find.byType(PracticeScreen), findsNothing);
     expect(player.disposed, isTrue);
+  });
+
+  group('at most one popup', () {
+    int popups() =>
+        find.byType(BottomSheet, skipOffstage: false).evaluate().length;
+
+    Future<void> tapAtOnce(WidgetTester tester, List<Finder> targets) async {
+      for (final target in targets) {
+        await tester.tap(target, warnIfMissed: false);
+      }
+      await tester.pumpAndSettle();
+    }
+
+    final speed = find.byIcon(Icons.speed);
+    Finder loopMenu() => find.byTooltip(l10n.practiceLoopMenu);
+    Finder markerMenu() => find.byTooltip(l10n.practiceMarkerMenu);
+
+    Future<void> openWithMarker(WidgetTester tester) async {
+      await repository.saveMarker(Marker(songId: 1, position: ms(5000)));
+      repository.addLoop(3000, 8000);
+      await open(tester);
+    }
+
+    testWidgets('tapping one button repeatedly', (tester) async {
+      await openWithMarker(tester);
+      for (final button in [
+        speed,
+        loopMenu(),
+        markerMenu(),
+        find.text(l10n.practiceChord),
+      ]) {
+        await tapAtOnce(tester, [button, button, button]);
+        expect(popups(), 1);
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+        expect(popups(), 0);
+        expect(find.byType(PracticeScreen), findsOneWidget);
+      }
+    });
+
+    testWidgets('tapping several buttons at once', (tester) async {
+      await openWithMarker(tester);
+      await tapAtOnce(tester, [
+        speed,
+        loopMenu(),
+        find.text(l10n.practiceChord),
+        markerMenu(),
+      ]);
+      expect(popups(), 1);
+      expect(find.text(l10n.practiceMarkers), findsOneWidget);
+    });
+
+    testWidgets('the button of the open popup closes it', (tester) async {
+      await openWithMarker(tester);
+      for (final button in [speed, loopMenu(), markerMenu()]) {
+        await tapAtOnce(tester, [button]);
+        expect(popups(), 1);
+        await tapAtOnce(tester, [button]);
+        expect(popups(), 0);
+      }
+    });
+
+    testWidgets('another button replaces the open popup', (tester) async {
+      await openWithMarker(tester);
+      for (final button in [speed, loopMenu(), markerMenu(), speed]) {
+        await tapAtOnce(tester, [button]);
+        expect(popups(), 1);
+      }
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(popups(), 0);
+      expect(find.byType(PracticeScreen), findsOneWidget);
+    });
+
+    testWidgets('long press replaces the open popup', (tester) async {
+      await openWithMarker(tester);
+      await tapAtOnce(tester, [speed]);
+      timeline(tester).onMarkerLongPress(timeline(tester).markers.single);
+      timeline(tester).onMarkerLongPress(timeline(tester).markers.single);
+      await tester.pumpAndSettle();
+      expect(popups(), 1);
+      expect(find.text(l10n.commonRename), findsOneWidget);
+    });
+
+    testWidgets('steps of a flow replace each other', (tester) async {
+      await openWithMarker(tester);
+      await tapAtOnce(tester, [markerMenu()]);
+      final rename = find.byTooltip(l10n.practiceRenameItem('1 · 0:05'));
+      await tapAtOnce(tester, [rename, rename]);
+      expect(popups(), 1);
+      expect(find.byType(TextField), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(popups(), 0);
+
+      await openLoopEditor(tester, '0:03 – 0:08');
+      expect(popups(), 1);
+      await tapAtOnce(tester, [find.byKey(const ValueKey(LoopEdge.start))]);
+      expect(popups(), 1);
+      await tapAtOnce(tester, [find.widgetWithText(ListTile, '1 · 0:05')]);
+      expect(popups(), 1);
+      expect(find.byKey(const ValueKey(LoopEdge.start)), findsOneWidget);
+      await tapAtOnce(tester, [find.text(l10n.commonRename)]);
+      expect(popups(), 1);
+      await tapAtOnce(tester, [loopMenu()]);
+      expect(popups(), 1);
+      await tapAtOnce(tester, [find.text(l10n.practiceLoopNewHere)]);
+      expect(popups(), 0);
+    });
+
+    testWidgets('choosing an entry twice only closes the popup', (
+      tester,
+    ) async {
+      await openWithMarker(tester);
+      await tapAtOnce(tester, [markerMenu()]);
+      final entry = find.widgetWithText(ListTile, '1 · 0:05');
+      await tapAtOnce(tester, [entry, entry]);
+      expect(popups(), 0);
+      expect(timelineFinder(), findsOneWidget);
+    });
+
+    testWidgets('typed input is not replaced', (tester) async {
+      await openWithMarker(tester);
+      await tapAtOnce(tester, [markerMenu()]);
+      await tapAtOnce(tester, [
+        find.byTooltip(l10n.practiceRenameItem('1 · 0:05')),
+      ]);
+      await tester.enterText(find.byType(TextField), 'Solo');
+      await tapAtOnce(tester, [loopMenu()]);
+      expect(popups(), 1);
+      expect(find.text('Solo'), findsOneWidget);
+      expect(find.text(l10n.practiceInputOpen), findsOneWidget);
+      await tapAtOnce(tester, [find.byTooltip(l10n.commonSave)]);
+      expect(repository.markers.rows.values.single.name, 'Solo');
+    });
+
+    testWidgets('the back arrow closes the popup first', (tester) async {
+      await openWithMarker(tester);
+      await tapAtOnce(tester, [speed]);
+      await tapAtOnce(tester, [find.byTooltip(l10n.practiceBack)]);
+      expect(popups(), 0);
+      expect(find.byType(PracticeScreen), findsOneWidget);
+      await tapAtOnce(tester, [find.byTooltip(l10n.practiceBack)]);
+      expect(find.byType(PracticeScreen), findsNothing);
+    });
   });
 
   testWidgets('pauses in the background', (tester) async {

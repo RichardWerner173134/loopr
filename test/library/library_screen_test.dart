@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:loopr/app/providers.dart';
@@ -283,6 +285,165 @@ void main() {
     expect(tester.takeException(), isStateError);
     expect(find.text(_l10n.libraryActionFailed), findsOneWidget);
     expect(find.text('Blues'), findsOneWidget);
+  });
+
+  group('at most one popup', () {
+    int popups(WidgetTester tester) =>
+        find.byType(BottomSheet, skipOffstage: false).evaluate().length +
+        find.byType(AlertDialog, skipOffstage: false).evaluate().length +
+        find
+            .text(_l10n.commonRename, skipOffstage: false)
+            .evaluate()
+            .where((element) => element.widget is Text)
+            .length;
+
+    Future<void> tapAtOnce(WidgetTester tester, List<Finder> targets) async {
+      for (final target in targets) {
+        await tester.tap(target, warnIfMissed: false);
+      }
+      await settle(tester);
+    }
+
+    Future<void> openRename(WidgetTester tester) async {
+      await tap(tester, find.byTooltip(_l10n.librarySongMenu('Blues')));
+      await tap(tester, find.text(_l10n.commonRename));
+    }
+
+    testWidgets('tapping plus repeatedly', (tester) async {
+      await pumpLibrary(tester);
+      final add = find.byTooltip(_l10n.libraryAdd);
+      await tapAtOnce(tester, [add, add, add]);
+      expect(popups(tester), 1);
+    });
+
+    testWidgets('tapping plus and song options at once', (tester) async {
+      await pumpLibrary(tester, songs: [_blues]);
+      final add = find.byTooltip(_l10n.libraryAdd);
+      final options = find.byTooltip(_l10n.librarySongMenu('Blues'));
+      await tapAtOnce(tester, [add, options]);
+      expect(popups(tester), 1);
+      await tester.binding.handlePopRoute();
+      await settle(tester);
+      expect(popups(tester), 0);
+      await tapAtOnce(tester, [options, options]);
+      expect(popups(tester), 1);
+    });
+
+    testWidgets('choosing a source twice opens one dialog', (tester) async {
+      await pumpLibrary(tester);
+      await tap(tester, find.byTooltip(_l10n.libraryAdd));
+      final option = find.text(_l10n.libraryAddYouTube);
+      await tapAtOnce(tester, [option, option]);
+      expect(find.byType(LibraryScreen), findsOneWidget);
+      expect(find.byType(AlertDialog), findsOneWidget);
+    });
+
+    testWidgets('a song does not open over a popup', (tester) async {
+      await pumpLibrary(tester, songs: [_blues]);
+      await tapAtOnce(tester, [
+        find.byTooltip(_l10n.libraryAdd),
+        find.text('Blues'),
+      ]);
+      expect(popups(tester), 1);
+      expect(find.byType(PracticeScreen), findsNothing);
+    });
+
+    testWidgets('a popup does not open while a song opens', (tester) async {
+      await pumpLibrary(tester, songs: [_blues, _lesson]);
+      await tapAtOnce(tester, [
+        find.text('Blues'),
+        find.byTooltip(_l10n.libraryAdd),
+        find.text('Lektion'),
+      ]);
+      final screens = find.byType(PracticeScreen, skipOffstage: false);
+      expect(popups(tester) + screens.evaluate().length, 1);
+    });
+
+    testWidgets('the file picker opens once', (tester) async {
+      final picker = mediaImport.openPicker = Completer();
+      await pumpLibrary(tester);
+      await tap(tester, find.byTooltip(_l10n.libraryAdd));
+      await tap(tester, find.text(_l10n.libraryAddFile));
+      await tap(tester, find.byTooltip(_l10n.libraryAdd));
+      expect(popups(tester), 0);
+      expect(mediaImport.picks, 1);
+      picker.complete(null);
+      await settle(tester);
+      await tap(tester, find.byTooltip(_l10n.libraryAdd));
+      expect(popups(tester), 1);
+    });
+
+    testWidgets('a shared link wins over an open file picker', (tester) async {
+      final picker = mediaImport.openPicker = Completer();
+      await pumpLibrary(tester);
+      await tap(tester, find.byTooltip(_l10n.libraryAdd));
+      await tap(tester, find.text(_l10n.libraryAddFile));
+      mediaImport.shared.add(_link);
+      await settle(tester);
+      picker.complete(
+        PickedMedia(
+          source: _blues.source as LocalSource,
+          displayName: 'Blues.mp3',
+        ),
+      );
+      await settle(tester);
+      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(repository.songs, isEmpty);
+    });
+
+    testWidgets('a shared link replaces a popup without input', (tester) async {
+      await pumpLibrary(tester, songs: [_blues]);
+      await openRename(tester);
+      mediaImport.shared.add(_link);
+      await settle(tester);
+      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(find.text('https://youtu.be/$_videoId'), findsOneWidget);
+    });
+
+    testWidgets('a shared link waits for typed input', (tester) async {
+      await pumpLibrary(tester, songs: [_blues]);
+      await openRename(tester);
+      await tester.enterText(field(_l10n.libraryTitleLabel), 'Rock');
+      mediaImport.shared.add(_link);
+      await settle(tester);
+      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(find.text('Rock'), findsOneWidget);
+      expect(find.text(_l10n.librarySharedWaiting), findsOneWidget);
+      await tap(tester, find.text(_l10n.commonSave));
+      expect(repository.songs.single.title, 'Rock');
+      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(find.text('https://youtu.be/$_videoId'), findsOneWidget);
+    });
+
+    testWidgets('a shared link waits for a half typed link', (tester) async {
+      await pumpLibrary(tester);
+      await openLinkDialog(tester);
+      await tester.enterText(field(_l10n.libraryTitleOptionalLabel), 'Solo');
+      mediaImport.shared.add(_link);
+      await settle(tester);
+      expect(find.text('Solo'), findsOneWidget);
+      await tap(tester, find.text(_l10n.commonCancel));
+      expect(find.text('Solo'), findsNothing);
+      expect(find.text('https://youtu.be/$_videoId'), findsOneWidget);
+    });
+
+    testWidgets('a shared link waits for a name typed while practising', (
+      tester,
+    ) async {
+      await pumpLibrary(tester, songs: [_blues]);
+      await tap(tester, find.text('Blues'));
+      await tap(tester, find.text(_l10n.practiceMarker));
+      await tap(tester, find.text(_l10n.practiceMarkerName));
+      await tester.enterText(find.byType(TextField), 'Refrain');
+      mediaImport.shared.add(_link);
+      await settle(tester);
+      expect(find.text('Refrain'), findsOneWidget);
+      expect(find.byType(AlertDialog), findsNothing);
+      await tap(tester, find.byTooltip(_l10n.commonSave));
+      await settle(tester);
+      expect(find.byType(PracticeScreen), findsNothing);
+      expect(find.byType(AlertDialog), findsOneWidget);
+    });
   });
 
   testWidgets('fits a small phone with large text', (tester) async {

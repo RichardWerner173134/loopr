@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../l10n/app_localizations.dart';
 import 'practice_actions.dart';
 import 'practice_buttons.dart';
+import 'practice_format.dart';
 import 'practice_notice.dart';
 
 class PracticeHeader extends StatelessWidget {
@@ -62,7 +63,7 @@ class PracticeHeader extends StatelessWidget {
         ),
         QuietButton(
           icon: Icons.speed,
-          label: l10n.practiceSpeedValue(snapshot.speed),
+          label: formatSpeed(l10n, snapshot.speed),
           tooltip: l10n.practiceSpeed,
           highlighted: snapshot.speed != 1,
           onPressed: canChangeSpeed ? actions.chooseSpeed : null,

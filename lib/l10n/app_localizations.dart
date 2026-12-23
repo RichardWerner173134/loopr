@@ -259,6 +259,12 @@ abstract class AppLocalizations {
   /// **'Der geteilte Text enthält keinen YouTube-Link.'**
   String get librarySharedInvalid;
 
+  /// No description provided for @librarySharedWaiting.
+  ///
+  /// In de, this message translates to:
+  /// **'Der geteilte Link öffnet sich, sobald du hier fertig bist'**
+  String get librarySharedWaiting;
+
   /// No description provided for @libraryLoadFailed.
   ///
   /// In de, this message translates to:
@@ -317,7 +323,31 @@ abstract class AppLocalizations {
   ///
   /// In de, this message translates to:
   /// **'{speed}×'**
-  String practiceSpeedValue(double speed);
+  String practiceSpeedValue(String speed);
+
+  /// No description provided for @practiceSpeedSlower.
+  ///
+  /// In de, this message translates to:
+  /// **'Etwas langsamer'**
+  String get practiceSpeedSlower;
+
+  /// No description provided for @practiceSpeedFaster.
+  ///
+  /// In de, this message translates to:
+  /// **'Etwas schneller'**
+  String get practiceSpeedFaster;
+
+  /// No description provided for @practiceSpeedReset.
+  ///
+  /// In de, this message translates to:
+  /// **'Zurück auf 1×'**
+  String get practiceSpeedReset;
+
+  /// No description provided for @practiceInputOpen.
+  ///
+  /// In de, this message translates to:
+  /// **'Erst den Namen speichern oder das Fenster schließen'**
+  String get practiceInputOpen;
 
   /// No description provided for @practiceLoopRange.
   ///
