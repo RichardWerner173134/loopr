@@ -1,0 +1,40 @@
+{
+  "run": "run-3",
+  "scores": {
+    "clarity": 7,
+    "playability": 6,
+    "timeline": 7,
+    "space": 7,
+    "look": 6
+  },
+  "reasons": {
+    "clarity": "Das Feld um G mit Abspielstrich und „0:53“ darüber zeigt Position und Akkord in einem Blick. „3“ und „4“ als Markennamen bleiben unklar.",
+    "playability": "Das G-Feld, „Refrain“ und der <>-Griff mit fetter Zeit sind gut zu treffen, beim Ziehen liegt ein runder Griff unter der Fahne. Solo und die anderen Fähnchen sind aber weiterhin klein.",
+    "timeline": "Abspielzeit am Strich, Loop-Ende mit „0:47“, neuer Ort „0:52“ und alter Ort „0:55“ sind alle direkt beschriftet. In der aktiven Zeile fehlen Zwischenzeiten, und der Strich schneidet im dichten Song durch „Am7“.",
+    "space": "Der dichte Song ist mit 20 Sekunden je Zeile von 0:00 bis zum Ende vollständig sichtbar, ohne Scrollen. Oberhalb und unterhalb der aktiven Zeile bleibt etwas Luft ungenutzt, und die unteren Zeilen sind dicht.",
+    "look": "Schlank und luftig, das gefüllte Akkordfeld ist ein klarer Blickfang. Das olivbraune Feld wirkt aber matt, und im dritten Bild drängen sich Fahne, zwei Griffe und Umriss."
+  },
+  "tasks": [
+    {
+      "task": "Position und nächsten Akkord ablesen",
+      "success": true,
+      "hesitation": "0 Tipps, kein Zögern: G im Feld, 0:53 darüber, rechts Am."
+    },
+    {
+      "task": "Loop ablesen und etwas verlängern",
+      "success": true,
+      "hesitation": "1 Ziehgeste am <> neben „1:12“. Der Loop-Anfang ist weiterhin zugleich das Marken-Symbol."
+    },
+    {
+      "task": "Marke „Solo“ finden und antippen",
+      "success": true,
+      "hesitation": "1 Tipp, mit Video vorher scrollen. Das Ziel ist klein, im dichten Song liegt es direkt unter den Akkorden C und Am7."
+    }
+  ],
+  "best": "Das Akkordfeld mit Fortschritt und Zeit am Abspielstrich, dazu beschriftete Orte beim Ziehen.",
+  "problems": [
+    "Der Abspielstrich läuft durch den Akkordnamen (Am7) und macht ihn schlechter lesbar.",
+    "Fähnchen wie „Solo“ sind mit Instrument in der Hand schwer zu treffen.",
+    "Die aktive Zeile hat außer 0:40 oder 0:30 links keine Zwischenzeiten, und Marken namens „3“ oder „4“ sind nichtssagend."
+  ]
+}

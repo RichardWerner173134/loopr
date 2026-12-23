@@ -1,0 +1,40 @@
+{
+  "run": "run-1",
+  "scores": {
+    "clarity": 6,
+    "playability": 5,
+    "timeline": 6,
+    "space": 6,
+    "look": 7
+  },
+  "reasons": {
+    "clarity": "Oben stehen groß G und „Danach Am“, die vergrößerte Zeile 0:30 zeigt, wo ich bin. Das Marken-Symbol am Loop-Anfang („Refrain“) sieht aber fast aus wie der Loop-Griff, und die Lücke in der gelben Linie am Abspielkopf wirkt wie eine Unterbrechung.",
+    "playability": "Die aktive Zeile hat große Akkorde. Der Griff <> bei 1:12 und die Fähnchen „Solo“ oder „Bridge“ sind dagegen klein, und die übrigen Zeilen liegen eng untereinander.",
+    "timeline": "Die Zeitmarken 0:40 und 0:50 und die gelbe Loop-Linie sind gut lesbar, der Abspielkopf hat jedoch keine Zeit. Beim Ziehen läuft der lange Stiel von „Refrain 0:41“ durch die Akkordzeile direkt neben C, und der Loop-Griff hat keine Zeitangabe.",
+    "space": "Der ganze Song 0:00 bis 4:00 passt in Bild 1. Die leeren Zeilen 2:00 und 3:30 bekommen aber gleich viel Höhe. Im dichten Song ist die unterste Zeile 2:00 mitten durchgeschnitten.",
+    "look": "Ruhig und einheitlich: dünne Linien, ein Akzentgelb, weich abgesetzte aktive Zeile. Die Tropfenformen und die weiße Blase beim Ziehen wirken etwas zusammengesetzt."
+  },
+  "tasks": [
+    {
+      "task": "Position und nächsten Akkord ablesen",
+      "success": true,
+      "hesitation": "0 Tipps. Am ist sofort klar. Die genaue Zeit 0:53 hole ich aus der Kopfzeile, weil am Abspielkopf keine steht."
+    },
+    {
+      "task": "Loop ablesen und etwas verlängern",
+      "success": true,
+      "hesitation": "0:48 bis 1:12 steht im Loop-Knopf. 1 Ziehgeste am <> bei 1:12. Anfang und Ende liegen in verschiedenen Zeilen. Ob ich am Anfang den Loop oder die Marke Refrain ziehe, weiß ich nicht."
+    },
+    {
+      "task": "Marke „Solo“ finden und antippen",
+      "success": true,
+      "hesitation": "1 Tipp bei 2:30, das Ziel ist klein. Mit Video ist Solo nicht zu sehen, dann erst scrollen und dann tippen."
+    }
+  ],
+  "best": "Feine, ruhige Zeitraster mit 0:40 und 0:50 in der aktiven Zeile. Beim Ziehen zeigen Blase und gestrichelter Umriss deutlich neuen und alten Ort.",
+  "problems": [
+    "Am Abspielkopf steht keine Zeit, und das weiße Dreieck mit Lücke in der Loop-Linie konkurriert mit den Akkordstrichen.",
+    "Loop-Anfang und Marke sind in einem Symbol vermischt, der Griff <> ist klein und hat beim Ziehen im dichten Song keine Zeit.",
+    "Im dichten Song stehen Am7, D7 und G sehr eng, die Zeile 2:00 ist unten abgeschnitten."
+  ]
+}

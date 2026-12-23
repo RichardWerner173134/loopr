@@ -1,6 +1,6 @@
 # Entscheidung Timeline
 
-Status: vom User am 23.12.2026 freigegeben, mit den Änderungen unten.
+Status: noch in der Design-Phase, nicht umgesetzt. Der User möchte die Mischform (run-3 mit der Ruhe von run-1) behalten, auch mit YouTube-Video.
 
 **Empfehlung: run-3, „Fokuszeile“ (7,2).** run-2 „Ein Band“ liegt mit 7,0 praktisch gleichauf, run-1 „Eine feine Linie“ mit 4,6 klar dahinter.
 Die spielende Zeile ist groß und zeigt alles, der Rest des Songs bleibt als ruhiger Überblick sichtbar. Jede Zeile hat nur noch eine Spur, die leere zweite ist weg. Der neue, leere Song wirkt aufgeräumt.

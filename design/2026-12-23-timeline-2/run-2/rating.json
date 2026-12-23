@@ -1,0 +1,40 @@
+{
+  "run": "run-2",
+  "scores": {
+    "clarity": 5,
+    "playability": 5,
+    "timeline": 4,
+    "space": 5,
+    "look": 4
+  },
+  "reasons": {
+    "clarity": "Der große Akkordkopf ist klar. In der aktiven Zeile sehe ich aber einen braunen Kasten mit Trennstrichen, Fahne oben, Symbol unten und Loop-Linie darunter, und muss das erst sortieren. Die Marke „3“ sagt mir nichts.",
+    "playability": "Die Akkordfelder im Balken und die Fahne „Refrain“ sind große Ziele. Der Loop-Griff und die Marken der anderen Zeilen bleiben klein. Beim Ziehen hat die Fahne unten keinen sichtbaren Griff.",
+    "timeline": "Im dichten Song stehen Akkordtrenner, gelbes Loop-Ende, gestrichelter alter Ort, Fahnenstiel und Abspielkopf als fast gleichartige senkrechte Striche nebeneinander. Die Fahne hängt links vom Stiel, sodass der gemeinte Zeitpunkt nicht sofort klar ist.",
+    "space": "Die Fahne „Refrain“ braucht ein eigenes Stockwerk über dem Balken und drückt an „Strophe“ darüber. Der Balken ist groß, die Akkorde darin sind jedoch nicht größer als nötig und im dichten Song kaum größer als der Rest.",
+    "look": "Der schwere braungraue Kasten, die eckige Fahne, die halbrunden Tropfen und die dünnen Linien der übrigen Zeilen passen nicht zusammen. „Am“ stößt an den rechten Rand des Kastens."
+  },
+  "tasks": [
+    {
+      "task": "Position und nächsten Akkord ablesen",
+      "success": true,
+      "hesitation": "0 Tipps. Am steht oben. Die Schattierung im Balken lässt F, C und G ähnlich aktiv wirken, nur die gelbe Schrift hebt G hervor."
+    },
+    {
+      "task": "Loop ablesen und etwas verlängern",
+      "success": true,
+      "hesitation": "1 Ziehgeste am <> bei 1:12. Die Loop-Linie läuft unter dem Balken und ist leicht als Balkenrand zu lesen. Im dichten Song hat das Loop-Ende keine Zeit."
+    },
+    {
+      "task": "Marke „Solo“ finden und antippen",
+      "success": true,
+      "hesitation": "1 Tipp, mit Video vorher scrollen. Das Fähnchen ist klein und klebt an der Linie."
+    }
+  ],
+  "best": "Die Akkorde der aktiven Zeile sitzen in klar getrennten Feldern, deren Dauer man an der Breite sieht.",
+  "problems": [
+    "Zu viele senkrechte Striche in der aktiven Zeile, besonders beim Ziehen der Marke.",
+    "Die Fahnenform von „Refrain“ belegt viel Höhe, rückt an die Zeile darüber und zeigt den Ankerpunkt nur undeutlich.",
+    "Marken heißen teils nur „3“ oder „4“, was wie ein Zähler oder Takt wirkt."
+  ]
+}
