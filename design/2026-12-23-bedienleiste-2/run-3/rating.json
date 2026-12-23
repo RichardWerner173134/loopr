@@ -1,0 +1,40 @@
+{
+  "run": "run-3",
+  "scores": {
+    "clarity": 5,
+    "playability": 6,
+    "timeline": 5,
+    "space": 6,
+    "look": 4
+  },
+  "reasons": {
+    "clarity": "Sieben Blöcke in zwei Höhen ohne klare Leserichtung. Die umrandeten Pfeile stehen ganz außen, getrennt wirkend von „Zurück zu Refrain“ und „Loop“. Die Liste heißt „Springen zu“, die Taste „Zurück zu“, und ihre Spitze zeigt an den unteren Rand unter „Marke“.",
+    "playability": "Pause ist breit und sehr gut zu treffen, „Marke“ und „Akkord“ ebenfalls. „−5 s“, „+5 s“, Refrain- und Loop-Taste sind dagegen schmal und dicht gedrängt, fünf Ziele nebeneinander in der unteren Reihe.",
+    "timeline": "Bei Wiedergabe alles bis 3:30, beim Video bis 2:00. Die Liste ist die höchste im Vergleich und lässt nur die Zeilen 0:00, aktiv und 1:00 frei.",
+    "space": "Die Leiste ist gut gefüllt und Pause bekommt Gewicht. Die reinen Pfeiltasten sind aber so groß wie die eigentlichen Sprung- und Loop-Tasten, deren Zeitangabe klein und grau bleibt.",
+    "look": "Gemisch aus gefüllten Kacheln, Umrissknöpfen und einer hohen Mittelsäule. „Marke“ und „Akkord“ sind gespiegelt gesetzt, das Ganze wirkt wie ein Tastenfeld aus Einzelteilen."
+  },
+  "tasks": [
+    {
+      "task": "Stelle merken ohne anzuhalten",
+      "success": true,
+      "hesitation": "1 Tipp auf „Marke“. Kaum Zögern."
+    },
+    {
+      "task": "Zum Refrain springen, dann anhalten",
+      "success": true,
+      "hesitation": "2 Tipps: „Zurück zu Refrain“, dann die große Pause. Kurzes Suchen, weil die Sprungtaste klein zwischen Pfeil und Mittelsäule liegt."
+    },
+    {
+      "task": "Loop aus und anderen wählen",
+      "success": true,
+      "hesitation": "2 bis 3 Tipps: „Loop an“, äußerer Pfeil, Eintrag. Zuordnung des Pfeils nicht sofort sicher."
+    }
+  ],
+  "best": "Die sehr große, breite Pausetaste in der Mitte ist blind zu treffen.",
+  "problems": [
+    "Die Pfeiltasten wirken von ihren Funktionen losgelöst und stehlen ihnen Platz.",
+    "Die Markenliste verdeckt am meisten, ihre Überschrift „Springen zu“ und ihre Spitze passen nicht zum Auslöser.",
+    "Enge, uneinheitliche Anordnung mit schmalen Sprungtasten und kleiner grauer Loop-Zeit."
+  ]
+}

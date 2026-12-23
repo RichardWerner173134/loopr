@@ -1,0 +1,40 @@
+{
+  "run": "run-2",
+  "scores": {
+    "clarity": 7,
+    "playability": 7,
+    "timeline": 6,
+    "space": 6,
+    "look": 5
+  },
+  "reasons": {
+    "clarity": "Die Umrandung und der durchgezogene Trennstrich zeigen deutlich zwei Schaltflächen mit je zwei Zonen. Die Texte \"Zurück zu / Refrain\" und \"Loop aus / 0:48–1:12\" sind verständlich. Beim Sprungziel fehlt aber die Zeit.",
+    "playability": "Helle Ränder und ein Trennstrich über die volle Höhe (x 291 und x 695) machen die Trefferzonen klar abgrenzbar, die Ziele sind mindestens so groß wie in run-1. Die Pfeilzonen bleiben relativ schmal.",
+    "timeline": "\"Loop an\" mit gelber Füllung ist gegenüber dem umrandeten \"Loop aus\" eindeutig, der Bereich steht groß da. Die Marke zeigt nur \"Refrain\" ohne 0:48. Die Sprungzeit muss man in der Timeline suchen, und das Fähnchen dort trägt selbst keine Zeit.",
+    "space": "Ohne die Zeit bleibt in der linken Schaltfläche rechts neben \"Refrain\" Fläche leer (etwa x 220 bis 290), eine nützliche Angabe fehlt trotz Platz.",
+    "look": "Die hellen Konturen und dicken Trennlinien wirken wie ein Drahtgerüst und passen nicht zu den randlos gefüllten Flächen von \"Marke\", \"Akkord\" und DJ-Panel. Sie sind lauter als die Hauptsteuerung darunter. Im Zustand \"Loop an\" steht eine gefüllte Pille neben einer umrandeten, das wirkt unausgewogen."
+  },
+  "tasks": [
+    {
+      "task": "Zum Refrain zurückspringen und anhalten",
+      "success": true,
+      "hesitation": "2 Tipps: \"Zurück zu Refrain\", dann Pause. Ziel per Name klar, die Zeit ist nicht sichtbar."
+    },
+    {
+      "task": "Loop-Zustand erkennen und umschalten",
+      "success": true,
+      "hesitation": "1 Tipp auf die linke Zone der Loop-Schaltfläche. Der Rand lässt sie klar als Knopf erkennen, der Zustand steht als Wort da."
+    },
+    {
+      "task": "Andere Marke und danach anderen Loop wählen",
+      "success": true,
+      "hesitation": "4 Tipps: Pfeil links, Marke, Pfeil rechts, Loop. Die Pfeilzonen sind durch die Trennlinie sofort als eigene Ziele zu erkennen. Die Loopliste ist nicht abgebildet."
+    }
+  ],
+  "best": "Deutlich abgegrenzte Trefferzonen durch Rand und durchgehenden Trennstrich, man sieht sofort, was gedrückt werden kann.",
+  "problems": [
+    "Die Zeit der Marke fehlt in \"Zurück zu\", das Sprungziel ist nicht mit dem Loop-Beginn vergleichbar.",
+    "Die Konturen sind zu hell und hart, konkurrieren mit dem Pause-Knopf und brechen den Stil der übrigen Bedienleiste.",
+    "Umrandete und gefüllte Schaltfläche nebeneinander sehen aus wie zwei verschiedene Bauteilarten statt wie ein Schalter in zwei Zuständen."
+  ]
+}

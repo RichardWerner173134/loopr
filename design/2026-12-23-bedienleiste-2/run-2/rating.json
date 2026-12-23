@@ -1,0 +1,40 @@
+{
+  "run": "run-2",
+  "scores": {
+    "clarity": 6,
+    "playability": 5,
+    "timeline": 7,
+    "space": 5,
+    "look": 6
+  },
+  "reasons": {
+    "clarity": "Der Schalter neben „Loop aus/an“ zeigt den Zustand eindeutig. „Zurück zu Refrain 0:48“ steht dagegen ohne jede Fläche da und sieht wie eine Infozeile aus, nur der runde Pfeil daneben wirkt tippbar.",
+    "playability": "Pause, „Marke“ und „Akkord“ sind groß. Die Listenpfeile sind kleine Kreise, die 5er-Symbole winzig, und der Loop-Schalter ist bei ausgeschaltetem Loop ein kleines Ziel ohne Rahmen. Die am häufigsten gebrauchte Transportreihe liegt ganz unten an der Navigation.",
+    "timeline": "Bei Wiedergabe alle Zeilen bis 3:30, beim Video bis 2:00. Die Markenliste ist schmaler als der Bildschirm, rechts bleiben Zeilenreste und die 1:30-Zeile sichtbar, die linken Teile ab 2:00 sind verdeckt.",
+    "space": "Die Leiste ist fast so hoch wie die anderen zweireihigen, ihre obere Reihe besteht aber vor allem aus Text und kleinen Kreisen. Der Akkord „G“ oben ist kleiner als bei Run 1.",
+    "look": "Die Trennlinie ordnet, aber die obere Reihe mischt freien Text, runde Knöpfe und Schalter; erst bei „Loop an“ erscheint plötzlich eine helle Kachel. Das „−5 s“ doppelt die 5 im Symbol."
+  },
+  "tasks": [
+    {
+      "task": "Stelle merken ohne anzuhalten",
+      "success": true,
+      "hesitation": "1 Tipp auf „Marke“. Kaum Zögern."
+    },
+    {
+      "task": "Zum Refrain springen, dann anhalten",
+      "success": true,
+      "hesitation": "2 Tipps. Deutliches Zögern, ob der Text „Zurück zu Refrain“ überhaupt eine Taste ist oder nur der Pfeil."
+    },
+    {
+      "task": "Loop aus und anderen wählen",
+      "success": true,
+      "hesitation": "2 bis 3 Tipps: Schalter, runder Pfeil, Eintrag. Beim Pfeil muss genau gezielt werden."
+    }
+  ],
+  "best": "Der Schalter macht den Loop-Zustand sofort verständlich, die schmale Liste sitzt direkt über ihrem Auslöser.",
+  "problems": [
+    "„Zurück zu Refrain“ ist nicht als Schaltfläche erkennbar.",
+    "Kleine runde Pfeile und winzige 5-Sekunden-Symbole sind mit Plektrum in der Hand schwer zu treffen.",
+    "Pause und Sprungtasten liegen unmittelbar über der Android-Navigation."
+  ]
+}

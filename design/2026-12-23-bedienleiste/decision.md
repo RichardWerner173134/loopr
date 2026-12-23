@@ -1,6 +1,6 @@
 # Entscheidung Bedienleiste
 
-Status: vom User am 23.12.2026 freigegeben, mit den Änderungen unten.
+Status: nicht umgesetzt. Der User möchte eine zweite Runde, siehe `design/2026-12-23-bedienleiste-2`.
 
 **Empfehlung: run-1, „Setzen und Springen als Paar“ (6,6 gegen 5,4).**
 Alles liegt unten in Daumennähe und bleibt mit und ohne Video an derselben Stelle. Marke setzen, Zurück zur Marke, Akkord und Loop bilden ein Feld, -5, Play und +5 sitzen in der Ecke. Die Timeline wird nicht verdeckt.

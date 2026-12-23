@@ -1,0 +1,40 @@
+{
+  "run": "run-1",
+  "scores": {
+    "clarity": 8,
+    "playability": 8,
+    "timeline": 6,
+    "space": 6,
+    "look": 7
+  },
+  "reasons": {
+    "clarity": "Jede Funktion ist beschriftet: „Marke“, „Akkord“, „Zurück zu Refrain“, „Loop aus 0:48–1:12“. Sprung und Liste sind durch eine sichtbare Fuge in zwei Flächen getrennt, der eingeschaltete Loop ist komplett hell gefüllt und heißt „Loop an“. Unklar: „Loop aus“ kann Zustand oder Befehl sein, und die 5er-Pfeile haben keine Einheit.",
+    "playability": "Die größten und eindeutigsten Flächen im Vergleich: Pause als großer gelber Kreis, „Marke“ und „Akkord“ als eigene Kacheln, unten zwei breite Tasten mit eigenen Pfeilfeldern. Die untere Reihe liegt aber direkt über der Android-Navigation, die 5er-Tasten sitzen eng an Pause.",
+    "timeline": "Bei Wiedergabe sind alle Zeilen bis 3:30 frei, beim Video bis 2:00. Die offene Markenliste verdeckt alles unterhalb der 1:00-Zeile über die volle Breite.",
+    "space": "Die zweireihige Leiste ist hoch, die Ziele nutzen die Höhe aber gut. Bei Wiedergabe bleibt unter 3:30 ein leerer Streifen. Die Liste ist mit Überschrift und hohen Zeilen größer als nötig.",
+    "look": "Ruhiges, einheitliches Raster aus Kacheln, Pille und klarer Akzentfarbe. Zwei Reihen mit sechs grauen Blöcken wirken etwas schwer, die abgetrennten Pfeilfelder wie angestückelt."
+  },
+  "tasks": [
+    {
+      "task": "Stelle merken ohne anzuhalten",
+      "success": true,
+      "hesitation": "1 Tipp auf „Marke“ links. Kaum Zögern."
+    },
+    {
+      "task": "Zum Refrain springen, dann anhalten",
+      "success": true,
+      "hesitation": "2 Tipps: „Zurück zu Refrain“, dann Pause. Bei anderer zuletzt gewählter Marke 3 Tipps über den Pfeil."
+    },
+    {
+      "task": "Loop aus und anderen wählen",
+      "success": true,
+      "hesitation": "2 bis 3 Tipps: „Loop an“ antippen, Pfeil daneben, Eintrag. Die Loop-Liste selbst ist nicht gezeigt."
+    }
+  ],
+  "best": "Direktsprung und Listenaufruf sind zwei große, klar getrennte und beschriftete Flächen, der Loop-Zustand ist unübersehbar.",
+  "problems": [
+    "Die Markenliste verdeckt fast die gesamte untere Timeline und hat kein sichtbares Schließen außer dem gedrehten Pfeil.",
+    "Die untere Tastenreihe liegt dicht an der Android-Navigation, Fehltipps auf Zurück oder Home sind möglich.",
+    "„Loop aus“ ist als Zustand oder Aktion doppeldeutig."
+  ]
+}

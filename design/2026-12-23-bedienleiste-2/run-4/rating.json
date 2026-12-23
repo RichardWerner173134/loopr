@@ -1,0 +1,40 @@
+{
+  "run": "run-4",
+  "scores": {
+    "clarity": 5,
+    "playability": 4,
+    "timeline": 9,
+    "space": 8,
+    "look": 8
+  },
+  "reasons": {
+    "clarity": "Aufgeräumt, aber bei „Zurück Refrain“ und „Loop aus“ sitzt der Pfeil in derselben Kachel: Ob ein Tipp springt, schaltet oder eine Liste öffnet, ist nicht zu erkennen. Der Loop-Bereich 0:48–1:12 fehlt in der Leiste ganz.",
+    "playability": "Sieben Ziele in einer Reihe. „Marke“ und „Akkord“ sind nur Symbol und Wort ohne Fläche, die Randkacheln schmal, die Pfeile winzig. Falls der Pfeil ein eigenes Ziel ist, ist er mit dem Instrument kaum zu treffen.",
+    "timeline": "Klar am meisten sichtbar: bei Wiedergabe alles bis 3:30 mit Luft, beim Video bis 2:30 samt „Solo“. Die waagerechte Markenleiste verdeckt keine einzige Zeitzeile.",
+    "space": "Die einreihige Leiste gibt der Timeline den Platz zurück, die Markenwahl ist sehr flach. Bei Wiedergabe bleibt darüber allerdings ein leerer Streifen.",
+    "look": "Am geschlossensten: eine Linie, ruhige Flächen, Pause als deutliches Zentrum, die Liste mit Spitze genau über ihrem Auslöser. Der einzelne Trennstrich vor „Solo“ wirkt wie ein Fehler."
+  },
+  "tasks": [
+    {
+      "task": "Stelle merken ohne anzuhalten",
+      "success": true,
+      "hesitation": "1 Tipp auf „Marke“, kurzes Zögern wegen des schmalen Ziels ohne Fläche neben „−5 s“."
+    },
+    {
+      "task": "Zum Refrain springen, dann anhalten",
+      "success": true,
+      "hesitation": "2 Tipps, wenn die Kachel direkt springt. Starkes Zögern: Der Pfeil darin lässt erwarten, dass sich erst die Liste öffnet."
+    },
+    {
+      "task": "Loop aus und anderen wählen",
+      "success": false,
+      "hesitation": "Ausschalten mit 1 Tipp vermutlich möglich, aber der Weg zur Loop-Liste ist unklar (kleiner Pfeil oder langes Drücken). Es droht, nur an und aus zu schalten."
+    }
+  ],
+  "best": "Flache Leiste und waagerechte Markenwahl lassen die ganze Timeline frei.",
+  "problems": [
+    "Aktion und Listenaufruf teilen sich eine Kachel und sind nicht unterscheidbar.",
+    "Schmale, dicht gereihte Ziele, „Marke“ und „Akkord“ ohne Schaltfläche.",
+    "Loop-Zeiten fehlen in der Leiste; die waagerechte Liste dürfte bei vielen oder langen Markennamen nicht reichen."
+  ]
+}

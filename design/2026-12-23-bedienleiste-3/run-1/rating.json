@@ -1,0 +1,40 @@
+{
+  "run": "run-1",
+  "scores": {
+    "clarity": 7,
+    "playability": 6,
+    "timeline": 7,
+    "space": 7,
+    "look": 7
+  },
+  "reasons": {
+    "clarity": "\"Zurück zu / Refrain 0:48\" und \"Loop aus / 0:48–1:12\" sagen Aktion, Ziel und Zustand in Worten. Die Teilung in zwei Zonen ist nur durch einen kurzen, sehr blassen Strich angedeutet. Dass die ganze linke Hälfte von \"Loop aus\" den Loop schaltet und nicht nur beschriftet, muss man erraten.",
+    "playability": "Beide Schaltflächen sind breit und liegen unten in Daumennähe. Die Pfeilzonen sind schmaler, ihre Grenze (Strich bei x 297 und x 701) ist kaum sichtbar, mit Instrument in der Hand trifft man leicht die falsche Hälfte. Die Flächen heben sich nur schwach vom Hintergrund ab, die Außenkanten sind unscharf wahrnehmbar.",
+    "timeline": "\"Loop an\" ist als voll gelbe Fläche sofort von der dunklen \"Loop aus\"-Fläche zu unterscheiden und passt zum gelben Loop-Rahmen in der Timeline. Der Bereich 0:48–1:12 steht groß und fett. Die Marke zeigt Name und Zeit (\"Refrain 0:48\"), die Zeit ist allerdings klein und grau.",
+    "space": "Die Zeile nutzt die Breite vollständig. Die Markenzeit 0:48 füllt sinnvoll den Platz hinter \"Refrain\" und erlaubt den Vergleich mit dem Loop-Beginn.",
+    "look": "Die gefüllten Pillen haben dieselbe Formensprache wie \"Marke\", \"Akkord\" und das DJ-Panel darunter. Ruhig und stimmig, im Aus-Zustand aber etwas flau."
+  },
+  "tasks": [
+    {
+      "task": "Zum Refrain zurückspringen und anhalten",
+      "success": true,
+      "hesitation": "2 Tipps: linke Hälfte \"Zurück zu Refrain\", dann Pause. Kaum Zögern, da Name und 0:48 dastehen."
+    },
+    {
+      "task": "Loop-Zustand erkennen und umschalten",
+      "success": true,
+      "hesitation": "1 Tipp auf \"Loop aus\" bzw. \"Loop an\". Zustand klar durch Wort und Füllung. Kurzes Zögern, ob der Tipp schaltet oder eine Auswahl öffnet."
+    },
+    {
+      "task": "Andere Marke und danach anderen Loop wählen",
+      "success": true,
+      "hesitation": "4 Tipps: Pfeil links, Marke, Pfeil rechts, Loop. Die Markenliste ist klar. Die Loopliste ist nicht abgebildet, ihr Inhalt bleibt Vermutung. Der blasse Trenner lässt offen, wo die Pfeilzone beginnt."
+    }
+  ],
+  "best": "Der Loop-Zustand: volle gelbe Fläche plus \"Loop an\" plus Bereich, dazu die Markenzeit direkt in der Schaltfläche.",
+  "problems": [
+    "Der Trenner zwischen Aktion und Pfeil ist kurz und sehr blass, die zwei Trefferzonen sind kaum als getrennt erkennbar.",
+    "Im Aus-Zustand heben sich die Schaltflächen nur schwach vom dunklen Hintergrund ab und wirken eher wie Infofelder.",
+    "\"0:48\" hinter \"Refrain\" und die Zeilen \"Zurück zu\" und \"Loop aus\" sind klein und grau, auf Notenständer-Abstand schwer lesbar."
+  ]
+}

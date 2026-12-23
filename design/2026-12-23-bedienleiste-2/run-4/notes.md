@@ -1,0 +1,7 @@
+- Idee: eine Reihe, 80 px hoch: Zurück, Marke, DJ-Panel (genau mittig), Akkord, Loop. Tippflächen 56 bis 64 px breit und 80 px hoch.
+- Listenzugang: kein eigener Pfeilknopf. Ein Tipp auf Zurück oder Loop wirkt sofort und klappt zugleich die Auswahl darüber auf; der Winkel oben im Knopf kündigt das an.
+- Die Auswahl ist ein flacher Streifen, 70 px, ein Tipp je Eintrag, bei mehr als 4 seitlich wischbar. Er schließt nach 8 s oder beim Tipp auf die Timeline. Nur einer ist offen, die Leiste bleibt bedienbar.
+- Loop wechseln: Tipp auf Loop (aus), Tipp auf den neuen (an). Gedrückt halten öffnet die Auswahl, ohne zu springen oder zu schalten.
+- Zurück und Loop haben eine Fläche, Marke und Akkord nicht: So liegen Springen und Setzen sichtbar getrennt.
+- Zustand 3: Sprung auf 0:48, 5 s später läuft 0:53. Der Streifen liegt im freien Platz; mit Video verdeckt er kurz die untersten Zeilen.
+- Preis: Die Reihe füllt 412 px ganz aus. Lange Markennamen werden gekürzt, die Loop-Zeiten stehen nur in der Timeline, schmalere Handys brauchen eine andere Lösung.
