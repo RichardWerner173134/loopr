@@ -68,6 +68,8 @@ class LoopRegion {
     required this.songId,
     required this.start,
     required this.end,
+    this.startMarkerId,
+    this.endMarkerId,
     this.name,
   });
 
@@ -75,17 +77,23 @@ class LoopRegion {
   final int songId;
   final Duration start;
   final Duration end;
+  final int? startMarkerId;
+  final int? endMarkerId;
   final String? name;
 
   LoopRegion copyWith({
     Duration? start,
     Duration? end,
+    int? Function()? startMarkerId,
+    int? Function()? endMarkerId,
     String? Function()? name,
   }) => LoopRegion(
     id: id,
     songId: songId,
     start: start ?? this.start,
     end: end ?? this.end,
+    startMarkerId: startMarkerId == null ? this.startMarkerId : startMarkerId(),
+    endMarkerId: endMarkerId == null ? this.endMarkerId : endMarkerId(),
     name: name == null ? this.name : name(),
   );
 }

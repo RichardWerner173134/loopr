@@ -12,6 +12,12 @@ class OptimisticList<T extends Object> {
 
   T? byId(int? id) => _values.where((item) => idOf(item) == id).firstOrNull;
 
+  T? get latest => _values.fold(
+    null,
+    (latest, item) =>
+        latest == null || idOf(item)! > idOf(latest)! ? item : latest,
+  );
+
   void replaceStored(List<T> items) {
     _stored
       ..clear()

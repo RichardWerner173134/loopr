@@ -40,40 +40,38 @@ void main() {
     });
 
     test('zoom is limited at both ends', () {
-      expect(whole.transformed(factor: 0.1, fromX: 9, toX: 200), whole);
+      final min = whole.transformed(factor: 0.1, fromX: 160, toX: 160);
+      expect(min.isWhole, isTrue);
       final max = whole.transformed(factor: 1e9, fromX: 160, toX: 160);
       expect(max.canZoomIn, isFalse);
       expect(max.timeToX(ms(1000)) - max.timeToX(ms(0)), closeTo(500, 1e-6));
     });
 
-    test('scrolling stops at the ends of the song', () {
+    test('scrolling stops with an end of the song in the centre', () {
       final left = zoomed.transformed(fromX: 0, toX: 1e6);
       final right = zoomed.transformed(fromX: 0, toX: -1e6);
-      expect(left.timeToX(Duration.zero), 24);
-      expect(right.timeToX(song), closeTo(296, 1e-6));
+      expect(left.timeToX(Duration.zero), closeTo(160, 1e-6));
+      expect(right.timeToX(song), closeTo(160, 1e-6));
     });
 
-    test('resizing keeps the zoom, or the whole song', () {
+    test('any time can be placed in the centre', () {
+      for (final time in [Duration.zero, ms(100000), song]) {
+        final placed = zoomed.placing(time, x: 160);
+        expect(placed.timeToX(time), closeTo(160, 1e-6));
+      }
+    });
+
+    test('resizing keeps zoom and centre, or the whole song', () {
       expect(whole.adaptedTo(song, 640), TimelineViewport.whole(song, 640));
-      expect(
-        zoomed.adaptedTo(song, 400).pixelsPerMicrosecond,
-        zoomed.pixelsPerMicrosecond,
-      );
-    });
-
-    test('following reveals the playhead or a whole loop', () {
-      final atStart = whole.transformed(factor: 10, fromX: 0, toX: 0);
-      expect(atStart.shows(ms(120000)), isFalse);
-      expect(atStart.following(ms(120000)).shows(ms(120000)), isTrue);
-      final loop = LoopRegion(songId: 1, start: ms(110000), end: ms(125000));
-      final view = atStart.following(ms(120000), loop);
-      expect(view.shows(loop.start) && view.shows(loop.end), isTrue);
+      final resized = zoomed.adaptedTo(song, 400);
+      expect(resized.pixelsPerMicrosecond, zoomed.pixelsPerMicrosecond);
+      expect(resized.xToTime(200), zoomed.xToTime(160));
     });
 
     test('very short songs cannot be zoomed', () {
       final tiny = TimelineViewport.whole(ms(100), 320);
       expect(tiny.canZoomIn, isFalse);
-      expect(tiny.transformed(factor: 5, fromX: 9, toX: 9), tiny);
+      expect(tiny.transformed(factor: 5, fromX: 9, toX: 9).isWhole, isTrue);
     });
   });
 
@@ -139,9 +137,9 @@ void main() {
       final s = scene(markers: [marker(2, 120000), marker(1, 100000, 'Solo')]);
       int? idAt(double x) =>
           (s.hit(x, layout.markerFlagY)! as MarkerTarget).marker.id;
-      expect((idAt(130), idAt(139)), (1, 2));
+      expect((idAt(130), idAt(146)), (1, 2));
       final named = scene(markers: [marker(1, 100000, 'Solo')]);
-      expect(named.hit(180, layout.markerFlagY), isA<MarkerTarget>());
+      expect(named.hit(168, layout.markerFlagY), isA<MarkerTarget>());
     });
 
     test('crowded chords can be tapped but not dragged', () {

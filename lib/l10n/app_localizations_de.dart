@@ -146,29 +146,9 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get practiceLoopSetStart => 'Loop A';
-
-  @override
-  String get practiceLoopSetEnd => 'Loop B';
-
-  @override
-  String get practiceLoopOff => 'Loop aus';
-
-  @override
-  String get practiceLoopHint => 'Loop: am Anfang A tippen, am Ende B.';
-
-  @override
-  String practiceLoopStartSet(String time) {
-    return 'A bei $time. Tippe am Ende auf B.';
-  }
-
-  @override
   String practiceLoopRange(String start, String end) {
     return '$start – $end';
   }
-
-  @override
-  String get practiceLoopEdit => 'Loop bearbeiten';
 
   @override
   String get practiceLoopNameTitle => 'Loop benennen';
@@ -293,6 +273,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get timelineWholeSong => 'Ganzer Song';
 
   @override
+  String get timelineReturnToPlayhead => 'Zum Cursor';
+
+  @override
   String get timelineZoomIn => 'Vergrößern';
 
   @override
@@ -328,6 +311,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get timelineLoopEndLabel => 'Loop-Ende';
+
+  @override
+  String timelineBoundLoopEdgeLabel(String edge) {
+    return '$edge, mit Marke verbunden';
+  }
 
   @override
   String timelinePendingLoopLabel(String time) {
@@ -409,4 +397,111 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get timelineChordApply => 'Übernehmen';
+
+  @override
+  String get practiceReturnTo => 'Zurück zu';
+
+  @override
+  String practiceReturnToMarker(String marker) {
+    return 'Zurück zu $marker';
+  }
+
+  @override
+  String get practiceNoMarker => 'Keine Marke';
+
+  @override
+  String get practiceMarkers => 'Marken';
+
+  @override
+  String get practiceMarkerMenu => 'Marke auswählen';
+
+  @override
+  String get practiceMarkersEmpty =>
+      'Tippe beim Hören auf „Marke“, um eine Stelle zu merken.';
+
+  @override
+  String practiceRenameItem(String item) {
+    return '$item umbenennen';
+  }
+
+  @override
+  String practiceDeleteItem(String item) {
+    return '$item löschen';
+  }
+
+  @override
+  String practiceEditItem(String item) {
+    return '$item bearbeiten';
+  }
+
+  @override
+  String get practiceLoops => 'Loops';
+
+  @override
+  String get practiceLoopMenu => 'Loop auswählen';
+
+  @override
+  String get practiceLoop => 'Loop';
+
+  @override
+  String get practiceLoopOn => 'Loop an';
+
+  @override
+  String get practiceLoopIsOff => 'Loop aus';
+
+  @override
+  String get practiceLoopTooShort => 'Loop zu kurz';
+
+  @override
+  String get practiceLoopTooShortNotice =>
+      'Der Loop ist zu kurz und wurde ausgeschaltet.';
+
+  @override
+  String get practiceLoopSetA => 'A setzen';
+
+  @override
+  String get practiceLoopSetB => 'B setzen';
+
+  @override
+  String practiceLoopStartAt(String time) {
+    return 'A bei $time';
+  }
+
+  @override
+  String get practiceLoopCancel => 'Loop abbrechen';
+
+  @override
+  String get practiceLoopNewHere => 'Neuer Loop ab hier';
+
+  @override
+  String get practiceLoopNewFromMarkers => 'Neuer Loop aus zwei Marken';
+
+  @override
+  String get practiceLoopFirstMarker => 'Anfang: Marke wählen';
+
+  @override
+  String get practiceLoopSecondMarker => 'Ende: Marke wählen';
+
+  @override
+  String get practiceLoopEdgeFree => 'Freier Punkt';
+
+  @override
+  String get practiceLoopStartReference => 'Anfang A festlegen';
+
+  @override
+  String get practiceLoopEndReference => 'Ende B festlegen';
+
+  @override
+  String get practiceLayoutBar => 'Leiste';
+
+  @override
+  String get practiceLayoutSheet => 'Notenblatt';
+
+  @override
+  String get practiceLayoutDesk => 'Pult';
+
+  @override
+  String practiceLayoutSwitch(String layout) {
+    return 'Layout wechseln, jetzt $layout';
+  }
 }

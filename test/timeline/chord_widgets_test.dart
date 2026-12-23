@@ -64,9 +64,16 @@ void main() {
   group('picker', () {
     late Future<ChordSymbol?> result;
 
-    Future<void> open(WidgetTester t, {ChordSymbol? initial}) async {
+    Future<void> open(
+      WidgetTester t, {
+      ChordSymbol? initial,
+      Size size = const Size(320, 640),
+      double navigationBar = 0,
+    }) async {
       t.view
-        ..physicalSize = const Size(320, 640)
+        ..physicalSize = size
+        ..padding = FakeViewPadding(bottom: navigationBar)
+        ..viewPadding = FakeViewPadding(bottom: navigationBar)
         ..devicePixelRatio = 1;
       addTearDown(t.view.reset);
       await t.pumpWidget(
@@ -115,6 +122,27 @@ void main() {
       expect(await result, isNull);
       semantics.dispose();
     });
+
+    for (final size in const [Size(320, 568), Size(400, 860), Size(740, 336)]) {
+      testWidgets('stays above the navigation bar at $size', (t) async {
+        await open(t, size: size, navigationBar: 48);
+        expect(t.takeException(), isNull);
+        final barTop = size.height - 48;
+        for (final label in ['Abbrechen', 'Übernehmen']) {
+          final button = find.text(label);
+          expect(button.hitTestable(), findsOneWidget);
+          expect(t.getRect(button).bottom, lessThanOrEqualTo(barTop));
+        }
+        final apply = t.getRect(find.byType(FilledButton));
+        expect(apply.bottom, lessThanOrEqualTo(barTop));
+        await t.ensureVisible(find.text('aug'));
+        await t.pumpAndSettle();
+        expect(t.getRect(find.text('aug')).bottom, lessThan(apply.top));
+        await t.tap(find.text('aug'));
+        await t.pump();
+        expect(preview(t), 'Caug');
+      });
+    }
 
     testWidgets('targets are large on a narrow phone', (t) async {
       await open(t);

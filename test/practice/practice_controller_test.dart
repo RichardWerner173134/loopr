@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:loopr/domain/models.dart';
 import 'package:loopr/player/player_port.dart';
+import 'package:loopr/practice/loop_edges.dart';
 import 'package:loopr/practice/practice_controller.dart';
 
 import 'fakes.dart';
@@ -13,15 +14,18 @@ void main() {
   late FakeRepository repository;
   late PracticeController controller;
   late List<StorageFailure> failures;
+  late int tooShortNotices;
   late List<FakePlayer> createdPlayers;
 
   Future<void> open({bool playing = true}) async {
     createdPlayers = [];
     failures = [];
+    tooShortNotices = 0;
     controller = PracticeController(
       song: localSong(),
       repository: repository,
       onStorageFailure: failures.add,
+      onLoopTooShort: () => tooShortNotices++,
       playerFactory: (_) {
         if (createdPlayers.isNotEmpty) player = FakePlayer();
         createdPlayers.add(player);
@@ -45,6 +49,43 @@ void main() {
   setUp(() {
     player = FakePlayer();
     repository = FakeRepository();
+  });
+
+  group('play intent', () {
+    test('survives buffering and a loop restart at the song end', () async {
+      await openWithActiveLoop(start: 50000, end: 60000);
+      final intents = <bool>{};
+      controller.addListener(() => intents.add(controller.wantsToPlay));
+      player.emit(PlayerStatus.buffering);
+      player.emit(PlayerStatus.playing);
+      player.at(59990);
+      player.emit(PlayerStatus.ended);
+      await pumpEventQueue();
+      expect(player.state.value.status, PlayerStatus.playing);
+      expect(intents, {true});
+      controller.dispose();
+    });
+
+    test('ends with pause, song end and errors', () async {
+      await open();
+      expect(controller.wantsToPlay, isTrue);
+      await controller.pause();
+      expect(controller.wantsToPlay, isFalse);
+      for (final status in [PlayerStatus.ended, PlayerStatus.error]) {
+        player.emit(PlayerStatus.playing);
+        expect(controller.wantsToPlay, isTrue);
+        player.emit(status);
+        expect(controller.wantsToPlay, isFalse);
+      }
+      controller.dispose();
+    });
+
+    test('follows a pause inside the player view', () async {
+      await open();
+      player.emit(PlayerStatus.paused);
+      expect(controller.wantsToPlay, isFalse);
+      controller.dispose();
+    });
   });
 
   group('player', () {
@@ -363,12 +404,15 @@ void main() {
       final first = repository.addLoop(1000, 2000);
       final second = repository.addLoop(5000, 6000);
       await open();
-      await controller.toggleLoop(first);
-      await controller.toggleLoop(second);
+      await controller.activateLoop(first);
+      await controller.activateLoop(second);
       expect(controller.activeLoop?.id, second);
       expect(player.seeks, [ms(1000), ms(5000)]);
-      await controller.toggleLoop(second);
+      await controller.toggleSelectedLoop();
       expect(controller.activeLoop, isNull);
+      expect(controller.selectedLoop?.id, second);
+      await controller.toggleSelectedLoop();
+      expect(controller.activeLoop?.id, second);
       controller.dispose();
     });
 
@@ -432,6 +476,221 @@ void main() {
     });
   });
 
+  group('selected marker', () {
+    Future<Marker> markAt(int position) async {
+      player.at(position);
+      return (await controller.addMarker())!;
+    }
+
+    test('is the last one set and can be jumped back to', () async {
+      await open();
+      await markAt(5000);
+      await markAt(9000);
+      player.at(20000);
+      await controller.returnToSelectedMarker();
+      expect(player.seeks, [ms(9000)]);
+      controller.dispose();
+    });
+
+    test('defaults to the newest marker of an opened song', () async {
+      await repository.saveMarker(Marker(songId: 1, position: ms(8000)));
+      await repository.saveMarker(Marker(songId: 1, position: ms(3000)));
+      await open();
+      expect(controller.selectedMarker?.position, ms(3000));
+      controller.dispose();
+    });
+
+    test('follows a pick and a tap on a marker in the timeline', () async {
+      await open();
+      final first = await markAt(5000);
+      final second = await markAt(9000);
+      controller.selectMarker(first.id!);
+      expect(controller.selectedMarker?.id, first.id);
+      await controller.seekByUser(ms(9000));
+      expect(controller.selectedMarker?.id, second.id);
+      controller.dispose();
+    });
+
+    test('falls back after deletion and returns with undo', () async {
+      await open();
+      final first = await markAt(5000);
+      final second = await markAt(9000);
+      final undo = controller.markerForUndo(second.id!)!;
+      await controller.deleteMarker(second.id!);
+      expect(controller.selectedMarker?.id, first.id);
+      await controller.restoreMarker(undo);
+      expect(controller.selectedMarker?.position, ms(9000));
+      controller.dispose();
+    });
+
+    test('does nothing without markers', () async {
+      await open();
+      await controller.returnToSelectedMarker();
+      expect(player.seeks, isEmpty);
+      controller.dispose();
+    });
+
+    test('outside the active loop switches the loop off', () async {
+      await openWithActiveLoop();
+      await repository.saveMarker(Marker(songId: 1, position: ms(1000)));
+      await pumpEventQueue();
+      await controller.returnToSelectedMarker();
+      expect(controller.activeLoop, isNull);
+      expect(controller.selectedLoop, isNotNull);
+      controller.dispose();
+    });
+  });
+
+  group('loops bound to markers', () {
+    late Marker first;
+    late Marker second;
+
+    Future<void> openWithBoundLoop() async {
+      await open();
+      player.at(10000);
+      first = (await controller.addMarker())!;
+      player.at(12000);
+      second = (await controller.addMarker())!;
+      await controller.createLoopFromMarkers(second, first);
+      await pumpEventQueue();
+      player.seeks.clear();
+    }
+
+    test('two markers make an active loop in either order', () async {
+      await openWithBoundLoop();
+      final loop = controller.activeLoop!;
+      expect((loop.start, loop.end), (ms(10000), ms(12000)));
+      expect((loop.startMarkerId, loop.endMarkerId), (first.id, second.id));
+      controller.dispose();
+    });
+
+    test('moving a marker changes the loop at once while playing', () async {
+      await openWithBoundLoop();
+      player.at(11500);
+      controller.moveMarker(second.copyWith(position: ms(11000)));
+      expect(controller.activeLoop?.end, ms(11000));
+      player.at(11510);
+      expect(player.seeks, [ms(10000)]);
+      await pumpEventQueue();
+      expect(repository.resolvedLoops.single.end, ms(11000));
+      controller.dispose();
+    });
+
+    test('dragging and nudging a bound edge moves the marker', () async {
+      await openWithBoundLoop();
+      final loop = controller.activeLoop!;
+      await controller.moveLoopEdges(loop.copyWith(end: ms(13000)));
+      expect(repository.markers.rows[second.id]?.position, ms(13000));
+      controller.nudgeLoop(loop.id!, LoopEdge.start, later: true);
+      controller.nudgeLoop(loop.id!, LoopEdge.start, later: true);
+      await pumpEventQueue();
+      expect(repository.markers.rows[first.id]?.position, ms(10100));
+      expect(controller.activeLoop?.start, ms(10100));
+      expect(controller.activeLoop?.startMarkerId, first.id);
+      controller.dispose();
+    });
+
+    test('a detached edge no longer follows its marker', () async {
+      await openWithBoundLoop();
+      final id = controller.activeLoop!.id!;
+      await controller.detachLoopEdge(id, LoopEdge.end);
+      await controller.moveMarker(second.copyWith(position: ms(20000)));
+      expect(controller.activeLoop?.end, ms(12000));
+      await controller.bindLoopEdge(
+        id,
+        LoopEdge.end,
+        controller.markerById(second.id)!,
+      );
+      expect(controller.activeLoop?.end, ms(20000));
+      controller.dispose();
+    });
+
+    test('markers that cross swap the edges', () async {
+      await openWithBoundLoop();
+      await controller.moveMarker(first.copyWith(position: ms(15000)));
+      await pumpEventQueue();
+      final loop = controller.activeLoop!;
+      expect((loop.start, loop.end), (ms(12000), ms(15000)));
+      expect((loop.startMarkerId, loop.endMarkerId), (second.id, first.id));
+      controller.dispose();
+    });
+
+    test('markers that meet switch the loop off with a notice', () async {
+      await openWithBoundLoop();
+      await controller.moveMarker(second.copyWith(position: ms(10000)));
+      await pumpEventQueue();
+      expect(controller.activeLoop, isNull);
+      expect(tooShortNotices, 1);
+      await controller.toggleSelectedLoop();
+      expect(controller.activeLoop, isNull);
+      expect(tooShortNotices, 2);
+      await controller.renameLoop(controller.selectedLoop!.id!, 'Kurz');
+      await controller.moveMarker(second.copyWith(position: ms(12000)));
+      await controller.toggleSelectedLoop();
+      expect(controller.activeLoop?.name, 'Kurz');
+      expect(failures, isEmpty);
+      controller.dispose();
+    });
+
+    test('a pair or an edge that would be too short is refused', () async {
+      await openWithBoundLoop();
+      await controller.pause();
+      player.at(12100);
+      final close = (await controller.addMarker())!;
+      expect(await controller.createLoopFromMarkers(second, close), isFalse);
+      expect(
+        await controller.bindLoopEdge(
+          controller.activeLoop!.id!,
+          LoopEdge.start,
+          close,
+        ),
+        isFalse,
+      );
+      expect(controller.loops, hasLength(1));
+      expect(controller.activeLoop, isNotNull);
+      expect(tooShortNotices, 2);
+      controller.dispose();
+    });
+
+    test('deleting a marker keeps the loop and undo binds it again', () async {
+      await openWithBoundLoop();
+      await controller.moveMarker(second.copyWith(position: ms(14000)));
+      final undo = controller.markerForUndo(second.id!)!;
+      controller.deleteMarker(second.id!);
+      expect(controller.activeLoop?.end, ms(14000));
+      expect(controller.activeLoop?.endMarkerId, isNull);
+      await pumpEventQueue();
+      expect(repository.resolvedLoops.single.end, ms(14000));
+      await controller.restoreMarker(undo);
+      await pumpEventQueue();
+      final restored = controller.markers.last;
+      expect(controller.activeLoop?.endMarkerId, restored.id);
+      expect(repository.loops.rows.values.single.endMarkerId, restored.id);
+      controller.dispose();
+    });
+
+    test('a failed marker deletion keeps the binding', () async {
+      await openWithBoundLoop();
+      repository.failWrites = true;
+      await controller.deleteMarker(second.id!);
+      expect(controller.activeLoop?.endMarkerId, second.id);
+      expect(controller.markers, hasLength(2));
+      controller.dispose();
+    });
+
+    test('a loop restored after its marker is gone becomes free', () async {
+      await openWithBoundLoop();
+      final loop = controller.activeLoop!;
+      await controller.deleteLoop(loop.id!);
+      await controller.deleteMarker(second.id!);
+      await controller.restoreLoop(loop, activate: true);
+      expect(controller.activeLoop?.startMarkerId, first.id);
+      expect(controller.activeLoop?.endMarkerId, isNull);
+      expect(failures, isEmpty);
+      controller.dispose();
+    });
+  });
+
   group('markers and chords', () {
     test('marker is set, named, moved, deleted and restored', () async {
       await open();
@@ -443,11 +702,12 @@ void main() {
         controller.markers.single.copyWith(position: ms(90000)),
       );
       final moved = controller.markers.single;
+      final undo = controller.markerForUndo(marker.id!)!;
       expect(moved.position, ms(60000));
       expect(moved.name, 'Strophe');
       await controller.deleteMarker(marker.id!);
       expect(controller.markers, isEmpty);
-      await controller.restoreMarker(moved);
+      await controller.restoreMarker(undo);
       expect(controller.markers.single.name, 'Strophe');
       controller.dispose();
     });
@@ -484,9 +744,10 @@ void main() {
     test('undo still works after leaving the screen', () async {
       await open();
       final marker = (await controller.addMarker())!;
+      final undo = controller.markerForUndo(marker.id!)!;
       await controller.deleteMarker(marker.id!);
       controller.dispose();
-      await controller.restoreMarker(marker);
+      await controller.restoreMarker(undo);
       expect(repository.markers.rows, hasLength(1));
     });
   });

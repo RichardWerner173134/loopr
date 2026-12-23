@@ -1,16 +1,17 @@
-import 'dart:math';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../app/providers.dart';
 import '../domain/models.dart';
 import '../l10n/app_localizations.dart';
+import 'layouts/practice_layout.dart';
+import 'layouts/practice_layouts.dart';
+import 'practice_actions.dart';
 import 'practice_controller.dart';
-import 'practice_controls.dart';
 import 'practice_error_view.dart';
+import 'practice_header.dart';
 import 'practice_notice.dart';
-import 'practice_panel.dart';
+import 'practice_parts.dart';
 
 class PracticeScreen extends ConsumerStatefulWidget {
   const PracticeScreen({super.key, required this.song});
@@ -22,8 +23,9 @@ class PracticeScreen extends ConsumerStatefulWidget {
 
 class _PracticeScreenState extends ConsumerState<PracticeScreen> {
   final _notices = PracticeNoticeController();
-  final _panelNavigator = GlobalKey<NavigatorState>();
+  final _sheetNavigator = GlobalKey<NavigatorState>();
   late final PracticeController _controller;
+  late final PracticeActions _actions;
   late final AppLifecycleListener _lifecycle;
 
   @override
@@ -34,6 +36,12 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
       playerFactory: ref.read(playerFactoryProvider),
       repository: ref.read(songRepositoryProvider),
       onStorageFailure: _showStorageFailure,
+      onLoopTooShort: _showLoopTooShort,
+    );
+    _actions = PracticeActions(
+      controller: _controller,
+      notices: _notices,
+      sheetNavigator: _sheetNavigator,
     );
     _lifecycle = AppLifecycleListener(onHide: _controller.pause);
   }
@@ -57,86 +65,72 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
     );
   }
 
-  void _leave() => Navigator.of(context).pop();
-
-  @override
-  Widget build(BuildContext context) => ListenableBuilder(
-    listenable: _controller,
-    builder: (context, _) {
-      final error = _controller.snapshot.error;
-      if (error != null) {
-        return PracticeErrorView(
-          song: widget.song,
-          error: error,
-          onRetry: _controller.retry,
-          onBack: _leave,
-        );
-      }
-      return Scaffold(
-        resizeToAvoidBottomInset: false,
-        body: SafeArea(
-          bottom: false,
-          child: LayoutBuilder(builder: _buildPlayerAndPanel),
-        ),
-      );
-    },
-  );
-
-  Widget _buildPlayerAndPanel(
-    BuildContext context,
-    BoxConstraints constraints,
-  ) {
-    final available = constraints.biggest;
-    final sideBySide = available.width > available.height;
-    final view = _controller.player.buildView(context);
-    return Flex(
-      direction: sideBySide ? Axis.horizontal : Axis.vertical,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SizedBox.fromSize(
-          key: ObjectKey(_controller.player),
-          size: view == null
-              ? Size.zero
-              : _playerViewSize(available, sideBySide: sideBySide),
-          child: view,
-        ),
-        Expanded(child: _buildPanel()),
-      ],
+  void _showLoopTooShort() {
+    if (!mounted) return;
+    _notices.show(
+      PracticeNotice(AppLocalizations.of(context).practiceLoopTooShortNotice),
     );
   }
 
-  Widget _buildPanel() => NavigatorPopHandler<Object?>(
-    onPopWithResult: (_) => _panelNavigator.currentState?.maybePop(),
-    child: Navigator(
-      key: _panelNavigator,
-      onGenerateRoute: (_) => MaterialPageRoute<void>(
-        builder: (_) => PracticePanel(
-          controller: _controller,
-          notices: _notices,
-          onBack: _leave,
-        ),
-      ),
-    ),
-  );
+  void _leave() => Navigator.of(context).pop();
 
-  Size _playerViewSize(Size available, {required bool sideBySide}) {
-    const minSide = 200.0;
-    if (sideBySide) {
-      return Size(
-        max(
-          minSide,
-          min(
-            available.width * 0.42,
-            available.width - PracticeControls.singleRowMinWidth,
+  @override
+  Widget build(BuildContext context) {
+    final layout = ref.watch(practiceLayoutProvider);
+    return ListenableBuilder(
+      listenable: _controller,
+      builder: (context, _) {
+        final error = _controller.snapshot.error;
+        if (error != null) {
+          return PracticeErrorView(
+            song: widget.song,
+            error: error,
+            onRetry: _controller.retry,
+            onBack: _leave,
+          );
+        }
+        return Scaffold(
+          resizeToAvoidBottomInset: false,
+          body: SafeArea(
+            bottom: false,
+            child: NavigatorPopHandler<Object?>(
+              onPopWithResult: (_) => _sheetNavigator.currentState?.maybePop(),
+              child: LayoutBuilder(
+                builder: (context, constraints) =>
+                    _buildLayout(context, constraints.biggest, layout),
+              ),
+            ),
           ),
-        ),
-        available.height,
-      );
-    }
-    final naturalHeight = available.width * 9 / 16;
-    return Size(
-      available.width,
-      max(minSide, min(naturalHeight, available.height * 0.4)),
+        );
+      },
     );
+  }
+
+  Widget _buildLayout(
+    BuildContext context,
+    Size screen,
+    PracticeLayout layout,
+  ) {
+    final parts = PracticeParts(
+      actions: _actions,
+      header: PracticeHeader(
+        actions: _actions,
+        layoutName: layout.nameOf(AppLocalizations.of(context)),
+        layoutIcon: layout.icon,
+        onSwitchLayout: ref.read(practiceLayoutProvider.notifier).showNext,
+        onBack: _leave,
+      ),
+      video: _buildVideo(context),
+      videoMinSide: widget.song.source is YouTubeSource ? 200 : 160,
+    );
+    return screen.width > screen.height
+        ? layout.landscape(parts, screen)
+        : layout.portrait(parts, screen);
+  }
+
+  Widget? _buildVideo(BuildContext context) {
+    final view = _controller.player.buildView(context);
+    if (view == null) return null;
+    return KeyedSubtree(key: GlobalObjectKey(_controller.player), child: view);
   }
 }

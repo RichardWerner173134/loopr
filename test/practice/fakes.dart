@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:loopr/data/song_repository.dart';
 import 'package:loopr/domain/models.dart';
 import 'package:loopr/player/player_port.dart';
+import 'package:loopr/practice/loop_edges.dart';
 
 Duration ms(int milliseconds) => Duration(milliseconds: milliseconds);
 
@@ -133,6 +134,8 @@ class FakeTable<T> {
     return storedId;
   }
 
+  void notifyWatchers() => _changes.add(null);
+
   void delete(int id) {
     rows.remove(id);
     _changes.add(null);
@@ -145,6 +148,11 @@ class FakeRepository implements SongRepository {
   final chords = FakeTable<ChordEvent>((chord) => chord.position);
   bool failWrites = false;
 
+  LoopRegion _resolve(LoopRegion loop) =>
+      loop.resolvedWith((id) => markers.rows[id]);
+
+  List<LoopRegion> get resolvedLoops => loops.sorted.map(_resolve).toList();
+
   int addLoop(int start, int end) =>
       _storeLoop(LoopRegion(songId: 1, start: ms(start), end: ms(end)));
 
@@ -155,6 +163,8 @@ class FakeRepository implements SongRepository {
       songId: loop.songId,
       start: loop.start,
       end: loop.end,
+      startMarkerId: loop.startMarkerId,
+      endMarkerId: loop.endMarkerId,
       name: loop.name,
     ),
   );
@@ -166,14 +176,15 @@ class FakeRepository implements SongRepository {
   @override
   Stream<List<Marker>> watchMarkers(int songId) => markers.watch();
   @override
-  Stream<List<LoopRegion>> watchLoops(int songId) => loops.watch();
+  Stream<List<LoopRegion>> watchLoops(int songId) =>
+      loops.watch().map((_) => resolvedLoops);
   @override
   Stream<List<ChordEvent>> watchChords(int songId) => chords.watch();
 
   @override
   Future<int> saveMarker(Marker marker) async {
     _failIfRequested();
-    return markers.save(
+    final id = markers.save(
       marker.id,
       (id) => Marker(
         id: id,
@@ -182,11 +193,20 @@ class FakeRepository implements SongRepository {
         name: marker.name,
       ),
     );
+    loops.notifyWatchers();
+    return id;
   }
 
   @override
   Future<int> saveLoop(LoopRegion loop) async {
     _failIfRequested();
+    final isFree = loop.startMarkerId == null && loop.endMarkerId == null;
+    if (isFree && loop.start.inMilliseconds >= loop.end.inMilliseconds) {
+      throw ArgumentError('empty loop');
+    }
+    for (final id in [loop.startMarkerId, loop.endMarkerId].nonNulls) {
+      if (!markers.rows.containsKey(id)) throw StateError('unknown marker');
+    }
     return _storeLoop(loop);
   }
 
@@ -207,7 +227,11 @@ class FakeRepository implements SongRepository {
   @override
   Future<void> deleteMarker(int id) async {
     _failIfRequested();
+    for (final loop in resolvedLoops.where((loop) => loop.isBoundTo(id))) {
+      loops.rows[loop.id!] = loop.releasedFrom(id);
+    }
     markers.delete(id);
+    loops.notifyWatchers();
   }
 
   @override

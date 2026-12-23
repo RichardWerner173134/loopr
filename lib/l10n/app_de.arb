@@ -17,19 +17,38 @@
   "librarySourceVideo": "Videodatei",
   "librarySourceYouTube": "YouTube",
   "librarySongMenu": "Optionen für {title}",
-  "@librarySongMenu": {"placeholders": {"title": {"type": "String"}}},
+  "@librarySongMenu": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "libraryLinkLabel": "Link zum Video",
   "libraryLinkInvalid": "Das ist kein gültiger YouTube-Link.",
   "libraryTitleLabel": "Titel",
   "libraryTitleOptionalLabel": "Titel (optional)",
   "libraryAddConfirm": "Hinzufügen",
   "libraryYouTubeDefaultTitle": "YouTube-Video vom {date}",
-  "@libraryYouTubeDefaultTitle": {"placeholders": {"date": {"type": "DateTime", "format": "yMd"}}},
+  "@libraryYouTubeDefaultTitle": {
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "yMd"
+      }
+    }
+  },
   "libraryUntitled": "Ohne Titel",
   "libraryRenameTitle": "Song umbenennen",
   "libraryDeleteTitle": "Song löschen?",
   "libraryDeleteBody": "„{title}“ wird mit allen Marken, Loops und Akkorden gelöscht. Die Datei oder das Video selbst bleibt erhalten.",
-  "@libraryDeleteBody": {"placeholders": {"title": {"type": "String"}}},
+  "@libraryDeleteBody": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "librarySharedInvalid": "Der geteilte Text enthält keinen YouTube-Link.",
   "libraryLoadFailed": "Deine Songs konnten nicht geladen werden.",
   "libraryActionFailed": "Das hat nicht geklappt. Bitte versuche es noch einmal.",
@@ -63,18 +82,6 @@
       }
     }
   },
-  "practiceLoopSetStart": "Loop A",
-  "practiceLoopSetEnd": "Loop B",
-  "practiceLoopOff": "Loop aus",
-  "practiceLoopHint": "Loop: am Anfang A tippen, am Ende B.",
-  "practiceLoopStartSet": "A bei {time}. Tippe am Ende auf B.",
-  "@practiceLoopStartSet": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
   "practiceLoopRange": "{start} – {end}",
   "@practiceLoopRange": {
     "placeholders": {
@@ -86,7 +93,6 @@
       }
     }
   },
-  "practiceLoopEdit": "Loop bearbeiten",
   "practiceLoopNameTitle": "Loop benennen",
   "practiceLoopStart": "A {time}",
   "@practiceLoopStart": {
@@ -201,6 +207,7 @@
   "practiceErrorOffline": "Keine Internetverbindung. YouTube-Videos brauchen Internet.",
   "practiceErrorUnknown": "Die Wiedergabe ist fehlgeschlagen.",
   "timelineWholeSong": "Ganzer Song",
+  "timelineReturnToPlayhead": "Zum Cursor",
   "timelineZoomIn": "Vergrößern",
   "timelinePosition": "{position} / {duration}",
   "@timelinePosition": {
@@ -241,6 +248,14 @@
   "timelineLoopEnd": "B",
   "timelineLoopStartLabel": "Loop-Anfang",
   "timelineLoopEndLabel": "Loop-Ende",
+  "timelineBoundLoopEdgeLabel": "{edge}, mit Marke verbunden",
+  "@timelineBoundLoopEdgeLabel": {
+    "placeholders": {
+      "edge": {
+        "type": "String"
+      }
+    }
+  },
   "timelinePendingLoopLabel": "Loop-Anfang bei {time}, Ende fehlt noch",
   "@timelinePendingLoopLabel": {
     "placeholders": {
@@ -313,5 +328,78 @@
       }
     }
   },
-  "timelineChordApply": "Übernehmen"
+  "timelineChordApply": "Übernehmen",
+  "practiceReturnTo": "Zurück zu",
+  "practiceReturnToMarker": "Zurück zu {marker}",
+  "@practiceReturnToMarker": {
+    "placeholders": {
+      "marker": {
+        "type": "String"
+      }
+    }
+  },
+  "practiceNoMarker": "Keine Marke",
+  "practiceMarkers": "Marken",
+  "practiceMarkerMenu": "Marke auswählen",
+  "practiceMarkersEmpty": "Tippe beim Hören auf „Marke“, um eine Stelle zu merken.",
+  "practiceRenameItem": "{item} umbenennen",
+  "@practiceRenameItem": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "practiceDeleteItem": "{item} löschen",
+  "@practiceDeleteItem": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "practiceEditItem": "{item} bearbeiten",
+  "@practiceEditItem": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "practiceLoops": "Loops",
+  "practiceLoopMenu": "Loop auswählen",
+  "practiceLoop": "Loop",
+  "practiceLoopOn": "Loop an",
+  "practiceLoopIsOff": "Loop aus",
+  "practiceLoopTooShort": "Loop zu kurz",
+  "practiceLoopTooShortNotice": "Der Loop ist zu kurz und wurde ausgeschaltet.",
+  "practiceLoopSetA": "A setzen",
+  "practiceLoopSetB": "B setzen",
+  "practiceLoopStartAt": "A bei {time}",
+  "@practiceLoopStartAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "practiceLoopCancel": "Loop abbrechen",
+  "practiceLoopNewHere": "Neuer Loop ab hier",
+  "practiceLoopNewFromMarkers": "Neuer Loop aus zwei Marken",
+  "practiceLoopFirstMarker": "Anfang: Marke wählen",
+  "practiceLoopSecondMarker": "Ende: Marke wählen",
+  "practiceLoopEdgeFree": "Freier Punkt",
+  "practiceLoopStartReference": "Anfang A festlegen",
+  "practiceLoopEndReference": "Ende B festlegen",
+  "practiceLayoutBar": "Leiste",
+  "practiceLayoutSheet": "Notenblatt",
+  "practiceLayoutDesk": "Pult",
+  "practiceLayoutSwitch": "Layout wechseln, jetzt {layout}",
+  "@practiceLayoutSwitch": {
+    "placeholders": {
+      "layout": {
+        "type": "String"
+      }
+    }
+  }
 }

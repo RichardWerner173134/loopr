@@ -6,11 +6,22 @@ import '../data/song_repository.dart';
 import '../domain/models.dart';
 import '../player/player_port.dart';
 import 'optimistic_list.dart';
+import 'loop_edges.dart';
 import 'pending_seek.dart';
 
-enum LoopEdge { start, end }
-
 enum StorageFailure { load, save }
+
+class DeletedMarker {
+  const DeletedMarker({
+    required this.marker,
+    required this.boundEdges,
+    required this.wasSelected,
+  });
+
+  final Marker marker;
+  final List<(int loopId, LoopEdge edge)> boundEdges;
+  final bool wasSelected;
+}
 
 class PracticeController extends ChangeNotifier {
   PracticeController({
@@ -18,12 +29,12 @@ class PracticeController extends ChangeNotifier {
     required this._playerFactory,
     required this._repository,
     this.onStorageFailure,
+    this.onLoopTooShort,
   }) {
     _openPlayer();
     _watchSongData();
   }
 
-  static const minLoopLength = Duration(milliseconds: 200);
   static const nudgeStep = Duration(milliseconds: 50);
   static const skipStep = Duration(seconds: 5);
   static const landingTimeout = Duration(milliseconds: 1500);
@@ -34,6 +45,7 @@ class PracticeController extends ChangeNotifier {
   final PlayerFactory _playerFactory;
   final SongRepository _repository;
   final void Function(StorageFailure failure)? onStorageFailure;
+  final VoidCallback? onLoopTooShort;
 
   final _markers = OptimisticList<Marker>(
     idOf: (marker) => marker.id,
@@ -54,23 +66,39 @@ class PracticeController extends ChangeNotifier {
   PlayerStatus _lastStatus = PlayerStatus.loading;
   PendingSeek? _pendingSeek;
   bool _pauseRequested = false;
+  bool _wantsToPlay = false;
   bool _disposed = false;
-  int? _activeLoopId;
+  int? _selectedMarkerId;
+  int? _selectedLoopId;
+  bool _loopEnabled = false;
   Duration? _pendingLoopStart;
 
   PlayerPort get player => _player;
   PlayerSnapshot get snapshot => _player.state.value;
   Duration get duration => snapshot.duration;
   List<Marker> get markers => _markers.values;
-  List<LoopRegion> get loops => _loops.values;
+  Marker? get selectedMarker =>
+      markerById(_selectedMarkerId) ?? _markers.latest;
+  List<LoopRegion> get loops =>
+      _loops.values.map(_resolved).toList()
+        ..sort((a, b) => a.start.compareTo(b.start));
   List<ChordEvent> get chords => _chords.values;
-  LoopRegion? get activeLoop => loopById(_activeLoopId);
+  LoopRegion? get selectedLoop {
+    final loop = loopById(_selectedLoopId) ?? _loops.latest;
+    return loop == null ? null : _resolved(loop);
+  }
+
+  LoopRegion? get activeLoop {
+    final loop = _loopEnabled ? loopById(_selectedLoopId) : null;
+    return loop == null || loop.isTooShort ? null : loop;
+  }
+
   Duration? get pendingLoopStart => _pendingLoopStart;
 
   bool get isLoading => snapshot.status == PlayerStatus.loading;
-  bool get isPlaying =>
-      snapshot.status == PlayerStatus.playing ||
-      snapshot.status == PlayerStatus.buffering;
+  bool get isPlaying => _isActive(snapshot.status);
+
+  bool get wantsToPlay => _wantsToPlay;
 
   Duration get currentPosition {
     final seek = _pendingSeek;
@@ -81,7 +109,14 @@ class PracticeController extends ChangeNotifier {
     return _player.position.value;
   }
 
-  LoopRegion? loopById(int? id) => id == null ? null : _loops.byId(id);
+  Marker? markerById(int? id) => id == null ? null : _markers.byId(id);
+
+  LoopRegion? loopById(int? id) {
+    final loop = id == null ? null : _loops.byId(id);
+    return loop == null ? null : _resolved(loop);
+  }
+
+  LoopRegion _resolved(LoopRegion loop) => loop.resolvedWith(markerById);
 
   Future<void> retry() async {
     final failedPlayer = _player;
@@ -99,6 +134,7 @@ class PracticeController extends ChangeNotifier {
 
   Future<void> play() async {
     _pauseRequested = false;
+    _setWantsToPlay(true);
     if (snapshot.status == PlayerStatus.ended) {
       return _seekTo(
         activeLoop?.start ?? Duration.zero,
@@ -110,6 +146,7 @@ class PracticeController extends ChangeNotifier {
 
   Future<void> pause() async {
     _pauseRequested = true;
+    _setWantsToPlay(false);
     _pendingSeek?.resumeAfterwards = false;
     await _player.pause();
   }
@@ -120,7 +157,21 @@ class PracticeController extends ChangeNotifier {
     final target = _clampToSong(position);
     final loop = activeLoop;
     if (loop != null && !_isInside(loop, target)) deactivateLoop();
+    final marker = markers.where((m) => m.position == target).firstOrNull;
+    if (marker != null) selectMarker(marker.id!);
     return _seekTo(target);
+  }
+
+  void selectMarker(int id) {
+    _selectedMarkerId = id;
+    notifyListeners();
+  }
+
+  Future<void> returnToSelectedMarker() async {
+    final marker = selectedMarker;
+    if (marker == null) return;
+    selectMarker(marker.id!);
+    await seekByUser(marker.position);
   }
 
   Future<void> skipBack() => _skip(-skipStep);
@@ -138,7 +189,7 @@ class PracticeController extends ChangeNotifier {
     final position = currentPosition;
     final start = _pendingLoopStart;
     if (start == null) {
-      _activeLoopId = null;
+      _loopEnabled = false;
       _pendingLoopStart = position;
       notifyListeners();
       return;
@@ -160,30 +211,89 @@ class PracticeController extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<bool> createLoopFromMarkers(Marker first, Marker second) async {
+    final loop = LoopRegion(
+      songId: song.id!,
+      start: first.position,
+      end: second.position,
+      startMarkerId: first.id,
+      endMarkerId: second.id,
+    ).inOrder;
+    if (loop.isTooShort) {
+      _reportLoopTooShort();
+      return false;
+    }
+    final id = await _insertLoop(loop);
+    if (id != null && !_disposed) await activateLoop(id);
+    return id != null;
+  }
+
   Future<void> activateLoop(int id) async {
     final loop = loopById(id);
     if (loop == null) return;
-    _activeLoopId = id;
+    _selectedLoopId = id;
+    _loopEnabled = !loop.isTooShort;
     _pendingLoopStart = null;
     notifyListeners();
+    if (loop.isTooShort) return _reportLoopTooShort();
     if (!_isInside(loop, currentPosition)) await _seekTo(loop.start);
   }
 
   void deactivateLoop() {
-    _activeLoopId = null;
+    _loopEnabled = false;
     notifyListeners();
   }
 
-  Future<void> toggleLoop(int id) async =>
-      id == _activeLoopId ? deactivateLoop() : await activateLoop(id);
+  Future<void> toggleSelectedLoop() async {
+    final loop = selectedLoop;
+    if (loop == null) return;
+    activeLoop == null ? await activateLoop(loop.id!) : deactivateLoop();
+  }
 
-  Future<void> updateLoop(LoopRegion loop) =>
-      _update(_loops, loop.id!, _withValidLength(loop), _repository.saveLoop);
+  Future<void> moveLoopEdges(LoopRegion changed) async {
+    final current = loopById(changed.id);
+    if (current == null || changed.isTooShort) return;
+    var freeEdges = current;
+    final writes = <Future<void>>[];
+    for (final edge in LoopEdge.values) {
+      final position = _clampToSong(changed.positionOf(edge));
+      if (position == current.positionOf(edge)) continue;
+      final marker = markerById(current.markerIdOf(edge));
+      if (marker == null) {
+        freeEdges = freeEdges.withFreeEdge(edge, position);
+      } else {
+        writes.add(moveMarker(marker.copyWith(position: position)));
+      }
+    }
+    if (!identical(freeEdges, current)) writes.add(_saveLoop(freeEdges));
+    await Future.wait(writes);
+  }
+
+  Future<bool> bindLoopEdge(int loopId, LoopEdge edge, Marker marker) async {
+    final loop = loopById(loopId);
+    if (loop == null) return false;
+    final bound = loop.withBoundEdge(edge, marker).inOrder;
+    if (bound.isTooShort) {
+      _reportLoopTooShort();
+      return false;
+    }
+    await _saveLoop(bound);
+    return true;
+  }
+
+  Future<void> detachLoopEdge(int loopId, LoopEdge edge) async {
+    final loop = loopById(loopId);
+    if (loop?.markerIdOf(edge) == null) return;
+    await _saveLoop(loop!.withFreeEdge(edge, loop.positionOf(edge)));
+  }
+
+  Future<void> _saveLoop(LoopRegion loop) =>
+      _update(_loops, loop.id!, loop, _repository.saveLoop);
 
   Future<void> renameLoop(int id, String name) async {
     final loop = loopById(id);
     if (loop != null) {
-      await updateLoop(loop.copyWith(name: () => _nameOrNull(name)));
+      await _saveLoop(loop.copyWith(name: () => _nameOrNull(name)));
     }
   }
 
@@ -207,25 +317,36 @@ class PracticeController extends ChangeNotifier {
         ),
       ),
     };
-    if (nudged.start != loop.start || nudged.end != loop.end) {
-      await updateLoop(nudged);
-    }
+    await moveLoopEdges(nudged);
   }
 
   Future<void> deleteLoop(int id) {
-    if (_activeLoopId == id) _activeLoopId = null;
+    if (_selectedLoopId == id) {
+      _selectedLoopId = null;
+      _loopEnabled = false;
+    }
     return _delete(_loops, id, _repository.deleteLoop);
   }
 
   Future<void> restoreLoop(LoopRegion loop, {required bool activate}) async {
-    final id = await _insertLoop(loop);
+    final id = await _insertLoop(_withoutMissingMarkers(loop));
     if (id != null && activate && !_disposed) await activateLoop(id);
   }
 
+  LoopRegion _withoutMissingMarkers(LoopRegion loop) => LoopEdge.values
+      .where((edge) => markerById(loop.markerIdOf(edge)) == null)
+      .fold(
+        loop,
+        (loop, edge) => loop.withFreeEdge(edge, loop.positionOf(edge)),
+      );
+
   Future<Marker?> addMarker() async {
     final position = currentPosition;
-    return _nearest<Marker>(markers, position, (marker) => marker.position) ??
+    final marker =
+        _nearest<Marker>(markers, position, (marker) => marker.position) ??
         await _insertMarker(Marker(songId: song.id!, position: position));
+    if (marker != null && !_disposed) selectMarker(marker.id!);
+    return marker;
   }
 
   Future<void> moveMarker(Marker marker) => _update(
@@ -246,10 +367,47 @@ class PracticeController extends ChangeNotifier {
     );
   }
 
-  Future<void> deleteMarker(int id) =>
-      _delete(_markers, id, _repository.deleteMarker);
+  DeletedMarker? markerForUndo(int id) {
+    final marker = markerById(id);
+    if (marker == null) return null;
+    return DeletedMarker(
+      marker: marker,
+      wasSelected: selectedMarker?.id == id,
+      boundEdges: [
+        for (final loop in loops)
+          for (final edge in LoopEdge.values)
+            if (loop.markerIdOf(edge) == id) (loop.id!, edge),
+      ],
+    );
+  }
 
-  Future<void> restoreMarker(Marker marker) => _insertMarker(marker);
+  Future<void> deleteMarker(int id) async {
+    final boundLoops = loops.where((loop) => loop.isBoundTo(id)).toList();
+    for (final loop in boundLoops) {
+      _loops.commit(loop.id!, loop.releasedFrom(id));
+    }
+    final deleted = await _delete(_markers, id, _repository.deleteMarker);
+    if (deleted) return;
+    for (final loop in boundLoops) {
+      _loops.commit(loop.id!, loop);
+    }
+    _notifyUnlessDisposed();
+  }
+
+  Future<void> restoreMarker(DeletedMarker deleted) async {
+    final marker = await _insertMarker(deleted.marker);
+    if (marker == null) return;
+    if (deleted.wasSelected && !_disposed) selectMarker(marker.id!);
+    for (final (loopId, edge) in deleted.boundEdges) {
+      final loop = loopById(loopId);
+      if (loop == null || !_isStillAt(loop, edge, marker)) continue;
+      await _saveLoop(loop.withBoundEdge(edge, marker));
+    }
+  }
+
+  bool _isStillAt(LoopRegion loop, LoopEdge edge, Marker marker) =>
+      loop.markerIdOf(edge) == null &&
+      loop.positionOf(edge).inMilliseconds == marker.position.inMilliseconds;
 
   Future<void> addChord(Duration position, ChordSymbol symbol) async {
     final existing = _nearest<ChordEvent>(
@@ -325,14 +483,35 @@ class PracticeController extends ChangeNotifier {
     _subscriptions.add(
       stream.listen((items) {
         list.replaceStored(items);
+        _switchOffShortLoop();
         _notifyUnlessDisposed();
       }, onError: (Object _) => _reportFailure(StorageFailure.load)),
     );
   }
 
+  void _setWantsToPlay(bool value) {
+    if (value == _wantsToPlay) return;
+    _wantsToPlay = value;
+    notifyListeners();
+  }
+
+  bool _wantsToPlayAfter(PlayerStatus status) => switch (status) {
+    PlayerStatus.playing ||
+    PlayerStatus.buffering => _wantsToPlay || !_isActive(_lastStatus),
+    PlayerStatus.paused =>
+      _wantsToPlay && (_pendingSeek?.resumeAfterwards ?? false),
+    PlayerStatus.ended => activeLoop != null && !_pauseRequested,
+    PlayerStatus.error => false,
+    PlayerStatus.loading || PlayerStatus.ready => _wantsToPlay,
+  };
+
+  static bool _isActive(PlayerStatus status) =>
+      status == PlayerStatus.playing || status == PlayerStatus.buffering;
+
   void _onPlayerState() {
     final status = snapshot.status;
     final changed = status != _lastStatus;
+    if (changed) _wantsToPlay = _wantsToPlayAfter(status);
     _lastStatus = status;
     notifyListeners();
     if (!changed) return;
@@ -429,6 +608,8 @@ class PracticeController extends ChangeNotifier {
       songId: loop.songId,
       start: loop.start,
       end: loop.end,
+      startMarkerId: loop.startMarkerId,
+      endMarkerId: loop.endMarkerId,
       name: loop.name,
     ),
   );
@@ -480,23 +661,25 @@ class PracticeController extends ChangeNotifier {
     Future<int> Function(T item) save,
   ) => _writeOptimistically(list, id, item, () => save(item));
 
-  Future<void> _delete<T extends Object>(
+  Future<bool> _delete<T extends Object>(
     OptimisticList<T> list,
     int id,
     Future<void> Function(int id) delete,
   ) => _writeOptimistically(list, id, null, () => delete(id));
 
-  Future<void> _writeOptimistically<T extends Object>(
+  Future<bool> _writeOptimistically<T extends Object>(
     OptimisticList<T> list,
     int id,
     T? item,
     Future<void> Function() write,
   ) async {
     list.override(id, item);
-    notifyListeners();
+    _switchOffShortLoop();
+    _notifyUnlessDisposed();
     final succeeded = await _write(write);
     succeeded ? list.commit(id, item) : list.discardOverride(id, item);
     _notifyUnlessDisposed();
+    return succeeded;
   }
 
   Future<bool> _write(Future<void> Function() write) {
@@ -511,6 +694,18 @@ class PracticeController extends ChangeNotifier {
     });
     _lastWrite = result;
     return result;
+  }
+
+  void _switchOffShortLoop() {
+    if (!_loopEnabled || !(loopById(_selectedLoopId)?.isTooShort ?? false)) {
+      return;
+    }
+    _loopEnabled = false;
+    _reportLoopTooShort();
+  }
+
+  void _reportLoopTooShort() {
+    if (!_disposed) onLoopTooShort?.call();
   }
 
   void _reportFailure(StorageFailure failure) {

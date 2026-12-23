@@ -41,17 +41,20 @@ class _ChordPickerSheetState extends State<ChordPickerSheet> {
   }
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _buildHeader(context),
-        Flexible(child: SingleChildScrollView(child: _buildChoices(context))),
-        const SizedBox(height: 16),
-        _buildActions(context),
-      ],
+  Widget build(BuildContext context) => SafeArea(
+    top: false,
+    child: Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _buildHeader(context),
+          Flexible(child: SingleChildScrollView(child: _buildChoices(context))),
+          const SizedBox(height: 16),
+          _buildActions(context),
+        ],
+      ),
     ),
   );
 

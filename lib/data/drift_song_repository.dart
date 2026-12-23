@@ -94,32 +94,90 @@ class DriftSongRepository implements SongRepository {
   );
 
   @override
-  Future<void> deleteMarker(int id) =>
-      (_db.delete(_db.markers)..where((m) => m.id.equals(id))).go();
+  Future<void> deleteMarker(int id) => _db.transaction(() async {
+    final marker = await _markerRow(id);
+    if (marker == null) return;
+    await _releaseLoopEdges(marker);
+    await (_db.delete(_db.markers)..where((m) => m.id.equals(id))).go();
+  });
 
-  @override
-  Stream<List<LoopRegion>> watchLoops(int songId) {
-    final query = _db.select(_db.loops)
-      ..where((l) => l.songId.equals(songId))
-      ..orderBy([
-        (l) => OrderingTerm.asc(l.startMs),
-        (l) => OrderingTerm.asc(l.id),
-      ]);
-    return query.map(_toLoop).watch();
+  Future<MarkerRow?> _markerRow(int id) => (_db.select(
+    _db.markers,
+  )..where((m) => m.id.equals(id))).getSingleOrNull();
+
+  Future<void> _releaseLoopEdges(MarkerRow marker) async {
+    final lastPlace = Value(marker.positionMs);
+    await (_db.update(
+      _db.loops,
+    )..where((l) => l.startMarkerId.equals(marker.id))).write(
+      LoopsCompanion(startMs: lastPlace, startMarkerId: const Value(null)),
+    );
+    await (_db.update(
+      _db.loops,
+    )..where((l) => l.endMarkerId.equals(marker.id))).write(
+      LoopsCompanion(endMs: lastPlace, endMarkerId: const Value(null)),
+    );
   }
 
   @override
-  Future<int> saveLoop(LoopRegion loop) => _insertOrUpdate(
-    _db.loops,
-    loop.id,
-    LoopsCompanion(
-      songId: Value(loop.songId),
-      startMs: Value(loop.start.inMilliseconds),
-      endMs: Value(loop.end.inMilliseconds),
-      name: Value(loop.name),
-    ),
-    (l) => l.id,
-  );
+  Stream<List<LoopRegion>> watchLoops(int songId) {
+    final startMarker = _db.alias(_db.markers, 'start_marker');
+    final endMarker = _db.alias(_db.markers, 'end_marker');
+    final query = _db.select(_db.loops).join([
+      leftOuterJoin(
+        startMarker,
+        startMarker.id.equalsExp(_db.loops.startMarkerId),
+      ),
+      leftOuterJoin(endMarker, endMarker.id.equalsExp(_db.loops.endMarkerId)),
+    ])..where(_db.loops.songId.equals(songId));
+    return query
+        .map(
+          (row) => _toLoop(
+            row.readTable(_db.loops),
+            row.readTableOrNull(startMarker),
+            row.readTableOrNull(endMarker),
+          ),
+        )
+        .watch()
+        .map((loops) => loops..sort(_byStartThenId));
+  }
+
+  static int _byStartThenId(LoopRegion a, LoopRegion b) {
+    final byStart = a.start.compareTo(b.start);
+    return byStart != 0 ? byStart : a.id!.compareTo(b.id!);
+  }
+
+  @override
+  Future<int> saveLoop(LoopRegion loop) => _db.transaction(() async {
+    final isFree = loop.startMarkerId == null && loop.endMarkerId == null;
+    if (isFree && loop.start.inMilliseconds >= loop.end.inMilliseconds) {
+      throw ArgumentError('A loop must start before it ends');
+    }
+    return _insertOrUpdate(
+      _db.loops,
+      loop.id,
+      LoopsCompanion(
+        songId: Value(loop.songId),
+        startMs: Value(
+          await _edgeMs(loop.songId, loop.startMarkerId, loop.start),
+        ),
+        endMs: Value(await _edgeMs(loop.songId, loop.endMarkerId, loop.end)),
+        startMarkerId: Value(loop.startMarkerId),
+        endMarkerId: Value(loop.endMarkerId),
+        name: Value(loop.name),
+      ),
+      (l) => l.id,
+    );
+  });
+
+  Future<int> _edgeMs(int songId, int? markerId, Duration freePosition) async {
+    if (markerId == null) return freePosition.inMilliseconds;
+    final marker = await _markerRow(markerId);
+    if (marker == null || marker.songId != songId) {
+      throw ArgumentError.value(markerId, 'markerId', 'Not in song $songId');
+    }
+    return marker.positionMs;
+  }
 
   @override
   Future<void> deleteLoop(int id) =>
@@ -194,13 +252,30 @@ class DriftSongRepository implements SongRepository {
     name: row.name,
   );
 
-  static LoopRegion _toLoop(LoopRow row) => LoopRegion(
-    id: row.id,
-    songId: row.songId,
-    start: Duration(milliseconds: row.startMs),
-    end: Duration(milliseconds: row.endMs),
-    name: row.name,
-  );
+  static LoopRegion _toLoop(
+    LoopRow row,
+    MarkerRow? startMarker,
+    MarkerRow? endMarker,
+  ) {
+    final start = (
+      ms: startMarker?.positionMs ?? row.startMs,
+      markerId: startMarker?.id,
+    );
+    final end = (
+      ms: endMarker?.positionMs ?? row.endMs,
+      markerId: endMarker?.id,
+    );
+    final (first, last) = start.ms <= end.ms ? (start, end) : (end, start);
+    return LoopRegion(
+      id: row.id,
+      songId: row.songId,
+      start: Duration(milliseconds: first.ms),
+      end: Duration(milliseconds: last.ms),
+      startMarkerId: first.markerId,
+      endMarkerId: last.markerId,
+      name: row.name,
+    );
+  }
 
   static ChordEvent _toChord(ChordRow row) => ChordEvent(
     id: row.id,

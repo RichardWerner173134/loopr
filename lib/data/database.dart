@@ -34,10 +34,19 @@ class Loops extends Table {
       integer().references(Songs, #id, onDelete: KeyAction.cascade)();
   IntColumn get startMs => integer()();
   IntColumn get endMs => integer()();
+  @ReferenceName('loopsStartingHere')
+  IntColumn get startMarkerId => integer().nullable().references(
+    Markers,
+    #id,
+    onDelete: KeyAction.setNull,
+  )();
+  @ReferenceName('loopsEndingHere')
+  IntColumn get endMarkerId => integer().nullable().references(
+    Markers,
+    #id,
+    onDelete: KeyAction.setNull,
+  )();
   TextColumn get name => text().nullable()();
-
-  @override
-  List<String> get customConstraints => ['CHECK (start_ms < end_ms)'];
 }
 
 @DataClassName('ChordRow')
@@ -56,10 +65,31 @@ class LooprDatabase extends _$LooprDatabase {
   LooprDatabase(super.executor);
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
+    onUpgrade: (migrator, from, _) async {
+      if (from < 2) await _letLoopsReferenceMarkers(migrator);
+    },
     beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),
   );
+
+  Future<void> _letLoopsReferenceMarkers(Migrator migrator) async {
+    final existingColumns = await _columnNames(loops.actualTableName);
+    await migrator.alterTable(
+      TableMigration(
+        loops,
+        newColumns: [
+          for (final column in [loops.startMarkerId, loops.endMarkerId])
+            if (!existingColumns.contains(column.name)) column,
+        ],
+      ),
+    );
+  }
+
+  Future<Set<String>> _columnNames(String table) async {
+    final columns = await customSelect('PRAGMA table_info("$table")').get();
+    return {for (final column in columns) column.read<String>('name')};
+  }
 }

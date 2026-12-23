@@ -4,9 +4,12 @@ import 'package:loopr/app/providers.dart';
 import 'package:loopr/domain/models.dart';
 import 'package:loopr/l10n/app_localizations.dart';
 import 'package:loopr/player/player_port.dart';
+import 'package:loopr/practice/layouts/practice_layouts.dart';
+import 'package:loopr/practice/loop_edges.dart';
 import 'package:loopr/practice/practice_screen.dart';
-import 'package:loopr/practice/practice_status_strip.dart';
+import 'package:loopr/practice/split_pill.dart';
 import 'package:loopr/timeline/practice_timeline.dart';
+import 'package:loopr/timeline/sheet_timeline.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'fakes.dart';
@@ -28,8 +31,12 @@ void main() {
     Size size = const Size(400, 800),
     double textScale = 1,
     bool ready = true,
+    double navigationBar = 0,
+    int layout = 0,
   }) async {
     tester.view
+      ..padding = FakeViewPadding(bottom: navigationBar)
+      ..viewPadding = FakeViewPadding(bottom: navigationBar)
       ..devicePixelRatio = 1
       ..physicalSize = size;
     tester.platformDispatcher.textScaleFactorTestValue = textScale;
@@ -65,6 +72,21 @@ void main() {
       player.becomeReady();
       await tester.pumpAndSettle();
     }
+    for (var i = 0; i < layout; i++) {
+      await tester.tap(find.byIcon(practiceLayouts[i].icon));
+      await tester.pumpAndSettle();
+    }
+  }
+
+  Finder timelineFinder() => find.byWidgetPredicate(
+    (widget) => widget is PracticeTimeline || widget is SheetTimeline,
+  );
+
+  Future<void> openLoopEditor(WidgetTester tester, String label) async {
+    await tester.tap(find.byTooltip(l10n.practiceLoopMenu));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip(l10n.practiceEditItem(label)));
+    await tester.pumpAndSettle();
   }
 
   PracticeTimeline timeline(WidgetTester tester) =>
@@ -95,6 +117,105 @@ void main() {
     expect(find.byKey(FakePlayer.viewKey), findsOneWidget);
   });
 
+  group('sheets stay above a 48 dp navigation bar', () {
+    for (final size in const [Size(320, 568), Size(400, 860)]) {
+      final barTop = size.height - 48;
+
+      Future<void> expectAboveBar(WidgetTester tester) async {
+        final targets = find.descendant(
+          of: find.byType(BottomSheet),
+          matching: find.byWidgetPredicate(
+            (widget) =>
+                widget is ButtonStyleButton ||
+                widget is IconButton ||
+                widget is ListTile ||
+                widget is TextField,
+          ),
+        );
+        expect(targets, findsWidgets);
+        for (var i = 0; i < targets.evaluate().length; i++) {
+          await tester.ensureVisible(targets.at(i));
+          await tester.pump();
+          expect(
+            tester.getRect(targets.at(i)).bottom,
+            lessThanOrEqualTo(barTop),
+          );
+        }
+      }
+
+      testWidgets('speed at $size', (tester) async {
+        await open(tester, size: size, navigationBar: 48);
+        await tester.tap(find.byIcon(Icons.speed));
+        await tester.pumpAndSettle();
+        await expectAboveBar(tester);
+      });
+
+      testWidgets('loop at $size', (tester) async {
+        repository.addLoop(3000, 8000);
+        await open(tester, size: size, navigationBar: 48);
+        for (final position in [1000, 9000]) {
+          await repository.saveMarker(
+            Marker(songId: 1, position: ms(position)),
+          );
+        }
+        await tester.pumpAndSettle();
+        await openLoopEditor(tester, '0:03 – 0:08');
+        await expectAboveBar(tester);
+        await tester.tap(find.byKey(const ValueKey(LoopEdge.start)));
+        await tester.pumpAndSettle();
+        await expectAboveBar(tester);
+      });
+
+      testWidgets('marker and loop lists at $size', (tester) async {
+        for (var i = 1; i < 9; i++) {
+          await repository.saveMarker(
+            Marker(songId: 1, position: ms(i * 2000)),
+          );
+          repository.addLoop(i * 1000, i * 1000 + 5000);
+        }
+        await open(tester, size: size, navigationBar: 48);
+        for (final menu in [l10n.practiceMarkerMenu, l10n.practiceLoopMenu]) {
+          await tester.tap(find.byTooltip(menu));
+          await tester.pumpAndSettle();
+          await expectAboveBar(tester);
+          await tester.binding.handlePopRoute();
+          await tester.pumpAndSettle();
+        }
+        await tester.tap(find.byTooltip(l10n.practiceLoopMenu));
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(find.text(l10n.practiceLoopNewFromMarkers));
+        await tester.pumpAndSettle();
+        await tapText(tester, l10n.practiceLoopNewFromMarkers);
+        expect(find.text(l10n.practiceLoopFirstMarker), findsOneWidget);
+        await expectAboveBar(tester);
+      });
+
+      testWidgets('marker actions and name at $size', (tester) async {
+        await open(tester, size: size, navigationBar: 48);
+        await tapText(tester, l10n.practiceMarker);
+        timeline(tester).onMarkerLongPress(timeline(tester).markers.single);
+        await tester.pumpAndSettle();
+        await expectAboveBar(tester);
+        await tapText(tester, l10n.commonRename);
+        await expectAboveBar(tester);
+      });
+    }
+  });
+
+  testWidgets('timeline knows play, buffering and pause', (tester) async {
+    await open(tester);
+    expect(timeline(tester).isPlaying, isFalse);
+    await tester.tap(find.byTooltip(l10n.practicePlay));
+    await tester.pump();
+    expect(timeline(tester).isPlaying, isTrue);
+    player.emit(PlayerStatus.buffering);
+    await tester.pump();
+    expect(timeline(tester).isPlaying, isTrue);
+    await tester.tap(find.byTooltip(l10n.practicePause));
+    await tester.pump();
+    expect(timeline(tester).isPlaying, isFalse);
+  });
+
   testWidgets('play toggles to pause', (tester) async {
     await open(tester);
     await tester.tap(find.byTooltip(l10n.practicePlay));
@@ -105,29 +226,54 @@ void main() {
     expect(player.pauses, 1);
   });
 
-  testWidgets('A and B create an active loop, a third tap ends it', (
+  testWidgets('A and B create an active loop, then one tap toggles it', (
     tester,
   ) async {
     await open(tester);
     player.at(3000);
-    await tapText(tester, l10n.practiceLoopSetStart);
-    expect(find.text(l10n.practiceLoopStartSet('0:03')), findsOneWidget);
+    await tapText(tester, l10n.practiceLoopSetA);
+    expect(find.text(l10n.practiceLoopStartAt('0:03')), findsOneWidget);
     player.at(8000);
-    await tapText(tester, l10n.practiceLoopSetEnd);
+    await tapText(tester, l10n.practiceLoopSetB);
     expect(timeline(tester).activeLoop?.end, ms(8000));
-    expect(find.text('0:03 – 0:08'), findsOneWidget);
-    await tapText(tester, l10n.practiceLoopOff);
+    expect(find.text(l10n.practiceLoopOn), findsOneWidget);
+    await tapText(tester, '0:03 – 0:08');
     expect(timeline(tester).activeLoop, isNull);
+    expect(find.text(l10n.practiceLoopIsOff), findsOneWidget);
     await tapText(tester, '0:03 – 0:08');
     expect(timeline(tester).activeLoop, isNotNull);
+  });
+
+  testWidgets('A can be cancelled', (tester) async {
+    await open(tester);
+    await tapText(tester, l10n.practiceLoopSetA);
+    await tester.tap(find.byTooltip(l10n.practiceLoopCancel));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.practiceLoopSetA), findsOneWidget);
+  });
+
+  testWidgets('another loop is picked and a new one started in the menu', (
+    tester,
+  ) async {
+    repository.addLoop(3000, 8000);
+    repository.addLoop(20000, 30000);
+    await open(tester);
+    expect(find.text('0:20 – 0:30'), findsOneWidget);
+    await tester.tap(find.byTooltip(l10n.practiceLoopMenu));
+    await tester.pumpAndSettle();
+    await tapText(tester, '0:03 – 0:08');
+    expect(timeline(tester).activeLoop?.start, ms(3000));
+    await tester.tap(find.byTooltip(l10n.practiceLoopMenu));
+    await tester.pumpAndSettle();
+    await tapText(tester, l10n.practiceLoopNewHere);
+    expect(find.text(l10n.practiceLoopSetB), findsOneWidget);
   });
 
   testWidgets('loop is nudged, renamed, deleted and restored', (tester) async {
     final id = repository.addLoop(3000, 8000);
     await open(tester);
     await tapText(tester, '0:03 – 0:08');
-    await tester.tap(find.byTooltip(l10n.practiceLoopEdit));
-    await tester.pumpAndSettle();
+    await openLoopEditor(tester, '0:03 – 0:08');
     expectVideoUncovered(tester);
     await tester.tap(find.byTooltip(l10n.practiceLoopStartLater(50)));
     await tester.pump();
@@ -137,14 +283,103 @@ void main() {
     await tester.enterText(find.byType(TextField), 'Solo');
     await tester.tap(find.byTooltip(l10n.commonSave));
     await tester.pumpAndSettle();
-    expect(find.text('Solo'), findsOneWidget);
-    await tester.longPress(find.text('Solo'));
-    await tester.pumpAndSettle();
     await tapText(tester, l10n.commonDelete);
     expect(repository.loops.rows, isEmpty);
     await tapText(tester, l10n.practiceUndo);
     expect(repository.loops.rows.values.single.name, 'Solo');
     expect(timeline(tester).activeLoop, isNotNull);
+  });
+
+  testWidgets('a loop is made from two markers and an edge detached', (
+    tester,
+  ) async {
+    await repository.saveMarker(
+      Marker(songId: 1, position: ms(5000), name: 'Strophe'),
+    );
+    await repository.saveMarker(
+      Marker(songId: 1, position: ms(9000), name: 'Refrain'),
+    );
+    await open(tester);
+    await tester.tap(find.byTooltip(l10n.practiceLoopMenu));
+    await tester.pumpAndSettle();
+    await tapText(tester, l10n.practiceLoopNewFromMarkers);
+    await tester.tap(find.widgetWithText(ListTile, 'Strophe'));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.practiceLoopSecondMarker), findsOneWidget);
+    await tester.tap(find.widgetWithText(ListTile, 'Refrain'));
+    await tester.pumpAndSettle();
+    final loop = timeline(tester).activeLoop!;
+    expect((loop.start, loop.end), (ms(5000), ms(9000)));
+    timeline(tester).onMarkerMoved(
+      timeline(tester).markers.last.copyWith(position: ms(12000)),
+    );
+    await tester.pumpAndSettle();
+    expect(timeline(tester).activeLoop?.end, ms(12000));
+    await openLoopEditor(tester, '0:05 – 0:12');
+    await tester.tap(find.byKey(const ValueKey(LoopEdge.end)));
+    await tester.pumpAndSettle();
+    await tapText(tester, l10n.practiceLoopEdgeFree);
+    expect(timeline(tester).activeLoop?.endMarkerId, isNull);
+    expect(timeline(tester).activeLoop?.startMarkerId, isNotNull);
+  });
+
+  testWidgets('markers that meet show why the loop went off', (tester) async {
+    await repository.saveMarker(Marker(songId: 1, position: ms(5000)));
+    await repository.saveMarker(Marker(songId: 1, position: ms(9000)));
+    await repository.saveLoop(
+      LoopRegion(
+        songId: 1,
+        start: ms(5000),
+        end: ms(9000),
+        startMarkerId: 1,
+        endMarkerId: 2,
+      ),
+    );
+    await open(tester);
+    await tapText(tester, '0:05 – 0:09');
+    timeline(
+      tester,
+    ).onMarkerMoved(timeline(tester).markers.last.copyWith(position: ms(5000)));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.practiceLoopTooShortNotice), findsOneWidget);
+    expect(find.text(l10n.practiceLoopTooShort), findsOneWidget);
+  });
+
+  testWidgets('back to marker jumps, and its menu picks another', (
+    tester,
+  ) async {
+    await open(tester);
+    expect(find.text(l10n.practiceNoMarker), findsOneWidget);
+    player.at(5000);
+    await tapText(tester, l10n.practiceMarker);
+    player.at(9000);
+    await tapText(tester, l10n.practiceMarker);
+    await tapText(tester, '0:09');
+    expect(player.seeks, [ms(9000)]);
+    await tester.tap(find.byTooltip(l10n.practiceMarkerMenu));
+    await tester.pumpAndSettle();
+    expectVideoUncovered(tester);
+    await tester.tap(find.widgetWithText(ListTile, '0:05'));
+    await tester.pumpAndSettle();
+    await tapText(tester, '0:05');
+    expect(player.seeks, [ms(9000), ms(5000)]);
+  });
+
+  testWidgets('markers are renamed and deleted in the menu', (tester) async {
+    await repository.saveMarker(Marker(songId: 1, position: ms(5000)));
+    await open(tester);
+    await tester.tap(find.byTooltip(l10n.practiceMarkerMenu));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip(l10n.practiceRenameItem('0:05')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'Intro');
+    await tester.tap(find.byTooltip(l10n.commonSave));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip(l10n.practiceDeleteItem('Intro')));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.practiceMarkersEmpty), findsOneWidget);
+    await tapText(tester, l10n.practiceUndo);
+    expect(repository.markers.rows.values.single.name, 'Intro');
   });
 
   testWidgets('marker needs one tap and can be named afterwards', (
@@ -220,8 +455,7 @@ void main() {
     await tester.tap(find.byTooltip(l10n.practicePlay));
     player.at(8000);
     await tapText(tester, l10n.practiceMarker);
-    await tester.tap(find.byIcon(Icons.speed));
-    await tester.pumpAndSettle();
+    await tapText(tester, l10n.practiceChord);
     tester
         .state<NavigatorState>(find.byType(Navigator).first)
         .popUntil((route) => route.isFirst);
@@ -341,40 +575,125 @@ void main() {
       Size(800, 360),
       Size(800, 1280),
     ];
-    for (final size in sizes) {
-      for (final textScale in [1.0, 2.0, 3.0]) {
-        for (final song in [youTubeSong(), localSong()]) {
-          final kind = song.source is YouTubeSource ? 'video' : 'audio';
-          testWidgets('$kind $size x$textScale fits', (tester) async {
-            player = FakePlayer(hasView: kind == 'video');
-            repository.addLoop(3000, 8000);
-            await open(tester, song: song, size: size, textScale: textScale);
-            final play = find.byTooltip(l10n.practicePlay);
-            expect(tester.getSize(play).shortestSide, greaterThanOrEqualTo(56));
-            expect(play.hitTestable(), findsOneWidget);
-            if (kind == 'video') expectVideoUncovered(tester);
-            final chipIcon = find.descendant(
-              of: find.byType(ChoiceChip),
-              matching: find.byIcon(Icons.repeat),
-            );
-            await tester.ensureVisible(chipIcon);
-            await tester.tap(chipIcon);
-            await tester.pumpAndSettle();
-            await tester.tap(find.byTooltip(l10n.practiceLoopEdit));
-            await tester.pumpAndSettle();
-            if (kind == 'video') expectVideoUncovered(tester);
-          });
+    final german = lookupAppLocalizations(const Locale('de'));
+    for (final (index, layout) in practiceLayouts.indexed) {
+      for (final size in sizes) {
+        for (final textScale in [1.0, 2.0, 3.0]) {
+          for (final song in [youTubeSong(), localSong()]) {
+            final isVideo = song.source is YouTubeSource;
+            final name =
+                '${layout.nameOf(german)} '
+                '${isVideo ? 'video' : 'audio'} $size x$textScale';
+            testWidgets('$name fits', (tester) async {
+              player = FakePlayer(hasView: isVideo);
+              repository.addLoop(3000, 8000);
+              await repository.saveMarker(
+                Marker(songId: 1, position: ms(3000), name: 'Refrain'),
+              );
+              await open(
+                tester,
+                song: song,
+                size: size,
+                textScale: textScale,
+                navigationBar: 48,
+                layout: index,
+              );
+              final play = find.byTooltip(l10n.practicePlay);
+              expect(
+                tester.getSize(play).shortestSide,
+                greaterThanOrEqualTo(64),
+              );
+              expect(play.hitTestable(), findsOneWidget);
+              expect(
+                tester.getRect(play).bottom,
+                lessThanOrEqualTo(size.height - 48),
+              );
+              if (isVideo) expectVideoUncovered(tester);
+              await tester.ensureVisible(find.byType(SplitPill).last);
+              await openLoopEditor(tester, '0:03 – 0:08');
+              if (isVideo) expectVideoUncovered(tester);
+            });
+          }
         }
       }
     }
 
-    testWidgets('timeline is fully visible in phone landscape', (tester) async {
-      await open(tester, size: const Size(740, 336));
-      final strip = tester.getRect(find.byType(PracticeStatusStrip));
-      final area = tester.getRect(find.byType(PracticeTimeline));
-      final play = tester.getRect(find.byTooltip(l10n.practicePlay));
-      expect(area.top, greaterThanOrEqualTo(strip.bottom));
-      expect(area.bottom, lessThanOrEqualTo(play.top));
+    for (final (index, layout) in practiceLayouts.indexed) {
+      testWidgets(
+        '${layout.nameOf(german)} gives the timeline most of a phone',
+        (tester) async {
+          await open(
+            tester,
+            size: const Size(400, 860),
+            navigationBar: 48,
+            layout: index,
+          );
+          expect(
+            tester.getSize(timelineFinder()).height,
+            greaterThanOrEqualTo(300),
+          );
+          for (final button
+              in find
+                  .byWidgetPredicate(
+                    (widget) =>
+                        widget is ButtonStyleButton || widget is IconButton,
+                  )
+                  .evaluate()) {
+            expect(button.size!.shortestSide, greaterThanOrEqualTo(48));
+          }
+        },
+      );
+
+      testWidgets(
+        '${layout.nameOf(german)} keeps controls and timeline in landscape',
+        (tester) async {
+          await open(tester, size: const Size(740, 336), layout: index);
+          final timeline = tester.getRect(timelineFinder());
+          expect(timeline.height, greaterThanOrEqualTo(140));
+          expect(timeline.bottom, lessThanOrEqualTo(336));
+          expect(timelineFinder().hitTestable(), findsOneWidget);
+        },
+      );
+    }
+
+    testWidgets('switching keeps player, position, loop and open sheet', (
+      tester,
+    ) async {
+      repository.addLoop(3000, 8000);
+      await open(tester);
+      await tapText(tester, '0:03 – 0:08');
+      player.at(5000);
+      final view = tester.element(find.byKey(FakePlayer.viewKey));
+      final seeks = player.seeks.length;
+      await tester.tap(find.byTooltip(l10n.practiceLoopMenu));
+      await tester.pumpAndSettle();
+      for (final layout in practiceLayouts) {
+        await tester.tap(find.byIcon(layout.icon));
+        await tester.pumpAndSettle();
+        expect(tester.element(find.byKey(FakePlayer.viewKey)), same(view));
+        expect(find.byType(BottomSheet), findsOneWidget);
+        expect(find.text(l10n.practiceLoopOn), findsOneWidget);
+        expectVideoUncovered(tester);
+      }
+      expect(player.loads, 1);
+      expect(player.seeks, hasLength(seeks));
+      expect(player.position.value, ms(5000));
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(BottomSheet), findsNothing);
+      expect(find.byType(PracticeScreen), findsOneWidget);
+    });
+
+    testWidgets('the choice survives leaving the screen', (tester) async {
+      await open(tester, layout: 2);
+      await tester.tap(find.byTooltip(l10n.practiceBack));
+      await tester.pumpAndSettle();
+      player = FakePlayer(hasView: true);
+      await tester.tap(find.text('open'));
+      await tester.pump();
+      player.becomeReady();
+      await tester.pumpAndSettle();
+      expect(find.byIcon(practiceLayouts[2].icon), findsOneWidget);
     });
 
     testWidgets('rotation keeps the player and an open sheet', (tester) async {

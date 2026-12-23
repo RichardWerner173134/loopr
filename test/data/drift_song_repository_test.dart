@@ -165,7 +165,7 @@ void main() {
         repository.saveLoop(
           LoopRegion(songId: songId, start: second, end: second),
         ),
-        throwsA(isA<SqliteException>()),
+        throwsArgumentError,
       );
     });
 

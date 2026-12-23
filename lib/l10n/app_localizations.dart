@@ -319,47 +319,11 @@ abstract class AppLocalizations {
   /// **'{speed}×'**
   String practiceSpeedValue(double speed);
 
-  /// No description provided for @practiceLoopSetStart.
-  ///
-  /// In de, this message translates to:
-  /// **'Loop A'**
-  String get practiceLoopSetStart;
-
-  /// No description provided for @practiceLoopSetEnd.
-  ///
-  /// In de, this message translates to:
-  /// **'Loop B'**
-  String get practiceLoopSetEnd;
-
-  /// No description provided for @practiceLoopOff.
-  ///
-  /// In de, this message translates to:
-  /// **'Loop aus'**
-  String get practiceLoopOff;
-
-  /// No description provided for @practiceLoopHint.
-  ///
-  /// In de, this message translates to:
-  /// **'Loop: am Anfang A tippen, am Ende B.'**
-  String get practiceLoopHint;
-
-  /// No description provided for @practiceLoopStartSet.
-  ///
-  /// In de, this message translates to:
-  /// **'A bei {time}. Tippe am Ende auf B.'**
-  String practiceLoopStartSet(String time);
-
   /// No description provided for @practiceLoopRange.
   ///
   /// In de, this message translates to:
   /// **'{start} – {end}'**
   String practiceLoopRange(String start, String end);
-
-  /// No description provided for @practiceLoopEdit.
-  ///
-  /// In de, this message translates to:
-  /// **'Loop bearbeiten'**
-  String get practiceLoopEdit;
 
   /// No description provided for @practiceLoopNameTitle.
   ///
@@ -547,6 +511,12 @@ abstract class AppLocalizations {
   /// **'Ganzer Song'**
   String get timelineWholeSong;
 
+  /// No description provided for @timelineReturnToPlayhead.
+  ///
+  /// In de, this message translates to:
+  /// **'Zum Cursor'**
+  String get timelineReturnToPlayhead;
+
   /// No description provided for @timelineZoomIn.
   ///
   /// In de, this message translates to:
@@ -606,6 +576,12 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Loop-Ende'**
   String get timelineLoopEndLabel;
+
+  /// No description provided for @timelineBoundLoopEdgeLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'{edge}, mit Marke verbunden'**
+  String timelineBoundLoopEdgeLabel(String edge);
 
   /// No description provided for @timelinePendingLoopLabel.
   ///
@@ -714,6 +690,192 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Übernehmen'**
   String get timelineChordApply;
+
+  /// No description provided for @practiceReturnTo.
+  ///
+  /// In de, this message translates to:
+  /// **'Zurück zu'**
+  String get practiceReturnTo;
+
+  /// No description provided for @practiceReturnToMarker.
+  ///
+  /// In de, this message translates to:
+  /// **'Zurück zu {marker}'**
+  String practiceReturnToMarker(String marker);
+
+  /// No description provided for @practiceNoMarker.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Marke'**
+  String get practiceNoMarker;
+
+  /// No description provided for @practiceMarkers.
+  ///
+  /// In de, this message translates to:
+  /// **'Marken'**
+  String get practiceMarkers;
+
+  /// No description provided for @practiceMarkerMenu.
+  ///
+  /// In de, this message translates to:
+  /// **'Marke auswählen'**
+  String get practiceMarkerMenu;
+
+  /// No description provided for @practiceMarkersEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Tippe beim Hören auf „Marke“, um eine Stelle zu merken.'**
+  String get practiceMarkersEmpty;
+
+  /// No description provided for @practiceRenameItem.
+  ///
+  /// In de, this message translates to:
+  /// **'{item} umbenennen'**
+  String practiceRenameItem(String item);
+
+  /// No description provided for @practiceDeleteItem.
+  ///
+  /// In de, this message translates to:
+  /// **'{item} löschen'**
+  String practiceDeleteItem(String item);
+
+  /// No description provided for @practiceEditItem.
+  ///
+  /// In de, this message translates to:
+  /// **'{item} bearbeiten'**
+  String practiceEditItem(String item);
+
+  /// No description provided for @practiceLoops.
+  ///
+  /// In de, this message translates to:
+  /// **'Loops'**
+  String get practiceLoops;
+
+  /// No description provided for @practiceLoopMenu.
+  ///
+  /// In de, this message translates to:
+  /// **'Loop auswählen'**
+  String get practiceLoopMenu;
+
+  /// No description provided for @practiceLoop.
+  ///
+  /// In de, this message translates to:
+  /// **'Loop'**
+  String get practiceLoop;
+
+  /// No description provided for @practiceLoopOn.
+  ///
+  /// In de, this message translates to:
+  /// **'Loop an'**
+  String get practiceLoopOn;
+
+  /// No description provided for @practiceLoopIsOff.
+  ///
+  /// In de, this message translates to:
+  /// **'Loop aus'**
+  String get practiceLoopIsOff;
+
+  /// No description provided for @practiceLoopTooShort.
+  ///
+  /// In de, this message translates to:
+  /// **'Loop zu kurz'**
+  String get practiceLoopTooShort;
+
+  /// No description provided for @practiceLoopTooShortNotice.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Loop ist zu kurz und wurde ausgeschaltet.'**
+  String get practiceLoopTooShortNotice;
+
+  /// No description provided for @practiceLoopSetA.
+  ///
+  /// In de, this message translates to:
+  /// **'A setzen'**
+  String get practiceLoopSetA;
+
+  /// No description provided for @practiceLoopSetB.
+  ///
+  /// In de, this message translates to:
+  /// **'B setzen'**
+  String get practiceLoopSetB;
+
+  /// No description provided for @practiceLoopStartAt.
+  ///
+  /// In de, this message translates to:
+  /// **'A bei {time}'**
+  String practiceLoopStartAt(String time);
+
+  /// No description provided for @practiceLoopCancel.
+  ///
+  /// In de, this message translates to:
+  /// **'Loop abbrechen'**
+  String get practiceLoopCancel;
+
+  /// No description provided for @practiceLoopNewHere.
+  ///
+  /// In de, this message translates to:
+  /// **'Neuer Loop ab hier'**
+  String get practiceLoopNewHere;
+
+  /// No description provided for @practiceLoopNewFromMarkers.
+  ///
+  /// In de, this message translates to:
+  /// **'Neuer Loop aus zwei Marken'**
+  String get practiceLoopNewFromMarkers;
+
+  /// No description provided for @practiceLoopFirstMarker.
+  ///
+  /// In de, this message translates to:
+  /// **'Anfang: Marke wählen'**
+  String get practiceLoopFirstMarker;
+
+  /// No description provided for @practiceLoopSecondMarker.
+  ///
+  /// In de, this message translates to:
+  /// **'Ende: Marke wählen'**
+  String get practiceLoopSecondMarker;
+
+  /// No description provided for @practiceLoopEdgeFree.
+  ///
+  /// In de, this message translates to:
+  /// **'Freier Punkt'**
+  String get practiceLoopEdgeFree;
+
+  /// No description provided for @practiceLoopStartReference.
+  ///
+  /// In de, this message translates to:
+  /// **'Anfang A festlegen'**
+  String get practiceLoopStartReference;
+
+  /// No description provided for @practiceLoopEndReference.
+  ///
+  /// In de, this message translates to:
+  /// **'Ende B festlegen'**
+  String get practiceLoopEndReference;
+
+  /// No description provided for @practiceLayoutBar.
+  ///
+  /// In de, this message translates to:
+  /// **'Leiste'**
+  String get practiceLayoutBar;
+
+  /// No description provided for @practiceLayoutSheet.
+  ///
+  /// In de, this message translates to:
+  /// **'Notenblatt'**
+  String get practiceLayoutSheet;
+
+  /// No description provided for @practiceLayoutDesk.
+  ///
+  /// In de, this message translates to:
+  /// **'Pult'**
+  String get practiceLayoutDesk;
+
+  /// No description provided for @practiceLayoutSwitch.
+  ///
+  /// In de, this message translates to:
+  /// **'Layout wechseln, jetzt {layout}'**
+  String practiceLayoutSwitch(String layout);
 }
 
 class _AppLocalizationsDelegate

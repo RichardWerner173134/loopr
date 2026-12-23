@@ -50,3 +50,18 @@ Exception: one short line where a workaround would otherwise look like a mistake
 - `save*` inserts when `id` is null, otherwise updates. `addSong` returns the id of an existing
   source. Deleting a song deletes its markers, loops and chords.
 - `PracticeTimeline` only reports gestures; drag callbacks fire once, at the end.
+
+## Loops bound to markers
+
+- Each loop edge is either bound (`startMarkerId` / `endMarkerId`) or a free position. A bound edge
+  stores only the marker id; the repository resolves `start` and `end` from the marker on read.
+- `watchLoops` also emits when a bound marker moves. If markers cross, the emitted edges and their ids
+  are swapped so that start <= end. Loops shorter than 200 ms cannot be active.
+- A bound edge and its marker are one point: moving the edge means saving the marker.
+- Deleting a marker turns its bound edges into free positions at the marker's last place.
+
+## Layout options
+
+- Behaviour lives in the controller and shared widgets. `lib/practice/layouts/` holds one thin file per
+  design, chosen at runtime, so that a rejected design is removed by deleting its file.
+- `SheetTimeline` takes the same parameters as `PracticeTimeline` and wraps the song over several rows.

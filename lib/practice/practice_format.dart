@@ -16,9 +16,14 @@ String formatPreciseTime(AppLocalizations l10n, Duration time) {
   );
 }
 
-String loopLabel(AppLocalizations l10n, LoopRegion loop) =>
-    loop.name ??
+String markerLabel(AppLocalizations l10n, Marker marker) =>
+    marker.name ?? formatTime(l10n, marker.position);
+
+String loopRange(AppLocalizations l10n, LoopRegion loop) =>
     l10n.practiceLoopRange(
       formatTime(l10n, loop.start),
       formatTime(l10n, loop.end),
     );
+
+String loopLabel(AppLocalizations l10n, LoopRegion loop) =>
+    loop.name ?? loopRange(l10n, loop);

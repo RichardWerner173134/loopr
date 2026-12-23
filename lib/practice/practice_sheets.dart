@@ -1,14 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
-import 'practice_controller.dart';
-import 'practice_format.dart';
 
 enum EntryAction { edit, delete }
 
-enum LoopAction { rename, delete }
-
-Future<T?> _showPracticeSheet<T>(BuildContext context, Widget child) =>
+Future<T?> showPracticeSheet<T>(BuildContext context, Widget child) =>
     showModalBottomSheet<T>(
       context: context,
       isScrollControlled: true,
@@ -30,7 +26,7 @@ Future<EntryAction?> showEntryActions(
   BuildContext context, {
   required String title,
   required String editLabel,
-}) => _showPracticeSheet(
+}) => showPracticeSheet(
   context,
   _EntryActions(title: title, editLabel: editLabel),
 );
@@ -39,7 +35,7 @@ Future<String?> showNameSheet(
   BuildContext context, {
   required String title,
   required String? initialName,
-}) => _showPracticeSheet(
+}) => showPracticeSheet(
   context,
   _NameForm(title: title, initialName: initialName),
 );
@@ -49,19 +45,10 @@ Future<double?> showSpeedSheet(
   required List<double> speeds,
   required double current,
 }) =>
-    _showPracticeSheet(context, _SpeedChoice(speeds: speeds, current: current));
+    showPracticeSheet(context, _SpeedChoice(speeds: speeds, current: current));
 
-Future<LoopAction?> showLoopSheet(
-  BuildContext context, {
-  required PracticeController controller,
-  required int loopId,
-}) => _showPracticeSheet(
-  context,
-  _LoopEditor(controller: controller, loopId: loopId),
-);
-
-class _SheetTitle extends StatelessWidget {
-  const _SheetTitle(this.text);
+class SheetTitle extends StatelessWidget {
+  const SheetTitle(this.text, {super.key});
 
   final String text;
 
@@ -83,7 +70,7 @@ class _EntryActions extends StatelessWidget {
     mainAxisSize: MainAxisSize.min,
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      _SheetTitle(title),
+      SheetTitle(title),
       ListTile(
         leading: const Icon(Icons.edit_outlined),
         title: Text(editLabel),
@@ -126,7 +113,7 @@ class _NameFormState extends State<_NameForm> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _SheetTitle(widget.title),
+        SheetTitle(widget.title),
         Row(
           children: [
             Expanded(
@@ -166,7 +153,7 @@ class _SpeedChoice extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _SheetTitle(l10n.practiceSpeed),
+        SheetTitle(l10n.practiceSpeed),
         Wrap(
           spacing: 8,
           runSpacing: 8,
@@ -203,96 +190,78 @@ class _SpeedButton extends StatelessWidget {
   }
 }
 
-class _LoopEditor extends StatelessWidget {
-  const _LoopEditor({required this.controller, required this.loopId});
-
-  final PracticeController controller;
-  final int loopId;
-
-  @override
-  Widget build(BuildContext context) => ListenableBuilder(
-    listenable: controller,
-    builder: (context, _) {
-      final l10n = AppLocalizations.of(context);
-      final loop = controller.loopById(loopId);
-      if (loop == null) return const SizedBox.shrink();
-      final step = PracticeController.nudgeStep.inMilliseconds;
-      return Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          _SheetTitle(loopLabel(l10n, loop)),
-          _NudgeRow(
-            label: l10n.practiceLoopStart(formatPreciseTime(l10n, loop.start)),
-            earlierTooltip: l10n.practiceLoopStartEarlier(step),
-            laterTooltip: l10n.practiceLoopStartLater(step),
-            onNudge: (later) =>
-                controller.nudgeLoop(loopId, LoopEdge.start, later: later),
-          ),
-          const SizedBox(height: 8),
-          _NudgeRow(
-            label: l10n.practiceLoopEnd(formatPreciseTime(l10n, loop.end)),
-            earlierTooltip: l10n.practiceLoopEndEarlier(step),
-            laterTooltip: l10n.practiceLoopEndLater(step),
-            onNudge: (later) =>
-                controller.nudgeLoop(loopId, LoopEdge.end, later: later),
-          ),
-          const SizedBox(height: 8),
-          Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            children: [
-              TextButton.icon(
-                style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
-                onPressed: () => Navigator.pop(context, LoopAction.rename),
-                icon: const Icon(Icons.edit_outlined),
-                label: Text(l10n.commonRename),
-              ),
-              TextButton.icon(
-                style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
-                onPressed: () => Navigator.pop(context, LoopAction.delete),
-                icon: const Icon(Icons.delete_outline),
-                label: Text(l10n.commonDelete),
-              ),
-            ],
-          ),
-        ],
-      );
-    },
-  );
-}
-
-class _NudgeRow extends StatelessWidget {
-  const _NudgeRow({
+class SelectableEntry extends StatelessWidget {
+  const SelectableEntry({
+    super.key,
     required this.label,
-    required this.earlierTooltip,
-    required this.laterTooltip,
-    required this.onNudge,
+    required this.selected,
+    required this.onSelected,
+    this.detail,
+    this.buttons = const [],
   });
 
   final String label;
-  final String earlierTooltip;
-  final String laterTooltip;
-  final ValueChanged<bool> onNudge;
+  final String? detail;
+  final bool selected;
+  final VoidCallback onSelected;
+  final List<Widget> buttons;
 
   @override
-  Widget build(BuildContext context) => Row(
-    children: [
-      _buildButton(Icons.remove, earlierTooltip, later: false),
-      Expanded(
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Text(label, style: Theme.of(context).textTheme.titleLarge),
+  Widget build(BuildContext context) {
+    final detail = this.detail;
+    return Row(
+      children: [
+        Expanded(
+          child: ListTile(
+            contentPadding: const EdgeInsets.symmetric(horizontal: 8),
+            horizontalTitleGap: 12,
+            minLeadingWidth: 24,
+            selected: selected,
+            leading: Icon(
+              selected
+                  ? Icons.radio_button_checked
+                  : Icons.radio_button_unchecked,
+            ),
+            title: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+            subtitle: detail == null ? null : Text(detail),
+            onTap: onSelected,
+          ),
         ),
-      ),
-      _buildButton(Icons.add, laterTooltip, later: true),
-    ],
-  );
+        ...buttons,
+      ],
+    );
+  }
+}
 
-  Widget _buildButton(IconData icon, String tooltip, {required bool later}) =>
-      IconButton.filledTonal(
-        constraints: const BoxConstraints(minWidth: 56, minHeight: 56),
-        tooltip: tooltip,
-        onPressed: () => onNudge(later),
-        icon: Icon(icon),
-      );
+class SheetIconButton extends StatelessWidget {
+  const SheetIconButton({
+    super.key,
+    required this.icon,
+    required this.tooltip,
+    required this.onPressed,
+    this.filled = false,
+  });
+
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback onPressed;
+  final bool filled;
+
+  @override
+  Widget build(BuildContext context) {
+    const constraints = BoxConstraints(minWidth: 48, minHeight: 48);
+    return filled
+        ? IconButton.filledTonal(
+            constraints: constraints,
+            tooltip: tooltip,
+            onPressed: onPressed,
+            icon: Icon(icon),
+          )
+        : IconButton(
+            constraints: constraints,
+            tooltip: tooltip,
+            onPressed: onPressed,
+            icon: Icon(icon),
+          );
+  }
 }

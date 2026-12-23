@@ -776,6 +776,34 @@ class $LoopsTable extends Loops with TableInfo<$LoopsTable, LoopRow> {
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _startMarkerIdMeta = const VerificationMeta(
+    'startMarkerId',
+  );
+  @override
+  late final GeneratedColumn<int> startMarkerId = GeneratedColumn<int>(
+    'start_marker_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES markers (id) ON DELETE SET NULL',
+    ),
+  );
+  static const VerificationMeta _endMarkerIdMeta = const VerificationMeta(
+    'endMarkerId',
+  );
+  @override
+  late final GeneratedColumn<int> endMarkerId = GeneratedColumn<int>(
+    'end_marker_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES markers (id) ON DELETE SET NULL',
+    ),
+  );
   static const VerificationMeta _nameMeta = const VerificationMeta('name');
   @override
   late final GeneratedColumn<String> name = GeneratedColumn<String>(
@@ -786,7 +814,15 @@ class $LoopsTable extends Loops with TableInfo<$LoopsTable, LoopRow> {
     requiredDuringInsert: false,
   );
   @override
-  List<GeneratedColumn> get $columns => [id, songId, startMs, endMs, name];
+  List<GeneratedColumn> get $columns => [
+    id,
+    songId,
+    startMs,
+    endMs,
+    startMarkerId,
+    endMarkerId,
+    name,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -826,6 +862,24 @@ class $LoopsTable extends Loops with TableInfo<$LoopsTable, LoopRow> {
     } else if (isInserting) {
       context.missing(_endMsMeta);
     }
+    if (data.containsKey('start_marker_id')) {
+      context.handle(
+        _startMarkerIdMeta,
+        startMarkerId.isAcceptableOrUnknown(
+          data['start_marker_id']!,
+          _startMarkerIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('end_marker_id')) {
+      context.handle(
+        _endMarkerIdMeta,
+        endMarkerId.isAcceptableOrUnknown(
+          data['end_marker_id']!,
+          _endMarkerIdMeta,
+        ),
+      );
+    }
     if (data.containsKey('name')) {
       context.handle(
         _nameMeta,
@@ -857,6 +911,14 @@ class $LoopsTable extends Loops with TableInfo<$LoopsTable, LoopRow> {
         DriftSqlType.int,
         data['${effectivePrefix}end_ms'],
       )!,
+      startMarkerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}start_marker_id'],
+      ),
+      endMarkerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}end_marker_id'],
+      ),
       name: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}name'],
@@ -875,12 +937,16 @@ class LoopRow extends DataClass implements Insertable<LoopRow> {
   final int songId;
   final int startMs;
   final int endMs;
+  final int? startMarkerId;
+  final int? endMarkerId;
   final String? name;
   const LoopRow({
     required this.id,
     required this.songId,
     required this.startMs,
     required this.endMs,
+    this.startMarkerId,
+    this.endMarkerId,
     this.name,
   });
   @override
@@ -890,6 +956,12 @@ class LoopRow extends DataClass implements Insertable<LoopRow> {
     map['song_id'] = Variable<int>(songId);
     map['start_ms'] = Variable<int>(startMs);
     map['end_ms'] = Variable<int>(endMs);
+    if (!nullToAbsent || startMarkerId != null) {
+      map['start_marker_id'] = Variable<int>(startMarkerId);
+    }
+    if (!nullToAbsent || endMarkerId != null) {
+      map['end_marker_id'] = Variable<int>(endMarkerId);
+    }
     if (!nullToAbsent || name != null) {
       map['name'] = Variable<String>(name);
     }
@@ -902,6 +974,12 @@ class LoopRow extends DataClass implements Insertable<LoopRow> {
       songId: Value(songId),
       startMs: Value(startMs),
       endMs: Value(endMs),
+      startMarkerId: startMarkerId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(startMarkerId),
+      endMarkerId: endMarkerId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(endMarkerId),
       name: name == null && nullToAbsent ? const Value.absent() : Value(name),
     );
   }
@@ -916,6 +994,8 @@ class LoopRow extends DataClass implements Insertable<LoopRow> {
       songId: serializer.fromJson<int>(json['songId']),
       startMs: serializer.fromJson<int>(json['startMs']),
       endMs: serializer.fromJson<int>(json['endMs']),
+      startMarkerId: serializer.fromJson<int?>(json['startMarkerId']),
+      endMarkerId: serializer.fromJson<int?>(json['endMarkerId']),
       name: serializer.fromJson<String?>(json['name']),
     );
   }
@@ -927,6 +1007,8 @@ class LoopRow extends DataClass implements Insertable<LoopRow> {
       'songId': serializer.toJson<int>(songId),
       'startMs': serializer.toJson<int>(startMs),
       'endMs': serializer.toJson<int>(endMs),
+      'startMarkerId': serializer.toJson<int?>(startMarkerId),
+      'endMarkerId': serializer.toJson<int?>(endMarkerId),
       'name': serializer.toJson<String?>(name),
     };
   }
@@ -936,12 +1018,18 @@ class LoopRow extends DataClass implements Insertable<LoopRow> {
     int? songId,
     int? startMs,
     int? endMs,
+    Value<int?> startMarkerId = const Value.absent(),
+    Value<int?> endMarkerId = const Value.absent(),
     Value<String?> name = const Value.absent(),
   }) => LoopRow(
     id: id ?? this.id,
     songId: songId ?? this.songId,
     startMs: startMs ?? this.startMs,
     endMs: endMs ?? this.endMs,
+    startMarkerId: startMarkerId.present
+        ? startMarkerId.value
+        : this.startMarkerId,
+    endMarkerId: endMarkerId.present ? endMarkerId.value : this.endMarkerId,
     name: name.present ? name.value : this.name,
   );
   LoopRow copyWithCompanion(LoopsCompanion data) {
@@ -950,6 +1038,12 @@ class LoopRow extends DataClass implements Insertable<LoopRow> {
       songId: data.songId.present ? data.songId.value : this.songId,
       startMs: data.startMs.present ? data.startMs.value : this.startMs,
       endMs: data.endMs.present ? data.endMs.value : this.endMs,
+      startMarkerId: data.startMarkerId.present
+          ? data.startMarkerId.value
+          : this.startMarkerId,
+      endMarkerId: data.endMarkerId.present
+          ? data.endMarkerId.value
+          : this.endMarkerId,
       name: data.name.present ? data.name.value : this.name,
     );
   }
@@ -961,13 +1055,16 @@ class LoopRow extends DataClass implements Insertable<LoopRow> {
           ..write('songId: $songId, ')
           ..write('startMs: $startMs, ')
           ..write('endMs: $endMs, ')
+          ..write('startMarkerId: $startMarkerId, ')
+          ..write('endMarkerId: $endMarkerId, ')
           ..write('name: $name')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, songId, startMs, endMs, name);
+  int get hashCode =>
+      Object.hash(id, songId, startMs, endMs, startMarkerId, endMarkerId, name);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -976,6 +1073,8 @@ class LoopRow extends DataClass implements Insertable<LoopRow> {
           other.songId == this.songId &&
           other.startMs == this.startMs &&
           other.endMs == this.endMs &&
+          other.startMarkerId == this.startMarkerId &&
+          other.endMarkerId == this.endMarkerId &&
           other.name == this.name);
 }
 
@@ -984,12 +1083,16 @@ class LoopsCompanion extends UpdateCompanion<LoopRow> {
   final Value<int> songId;
   final Value<int> startMs;
   final Value<int> endMs;
+  final Value<int?> startMarkerId;
+  final Value<int?> endMarkerId;
   final Value<String?> name;
   const LoopsCompanion({
     this.id = const Value.absent(),
     this.songId = const Value.absent(),
     this.startMs = const Value.absent(),
     this.endMs = const Value.absent(),
+    this.startMarkerId = const Value.absent(),
+    this.endMarkerId = const Value.absent(),
     this.name = const Value.absent(),
   });
   LoopsCompanion.insert({
@@ -997,6 +1100,8 @@ class LoopsCompanion extends UpdateCompanion<LoopRow> {
     required int songId,
     required int startMs,
     required int endMs,
+    this.startMarkerId = const Value.absent(),
+    this.endMarkerId = const Value.absent(),
     this.name = const Value.absent(),
   }) : songId = Value(songId),
        startMs = Value(startMs),
@@ -1006,6 +1111,8 @@ class LoopsCompanion extends UpdateCompanion<LoopRow> {
     Expression<int>? songId,
     Expression<int>? startMs,
     Expression<int>? endMs,
+    Expression<int>? startMarkerId,
+    Expression<int>? endMarkerId,
     Expression<String>? name,
   }) {
     return RawValuesInsertable({
@@ -1013,6 +1120,8 @@ class LoopsCompanion extends UpdateCompanion<LoopRow> {
       if (songId != null) 'song_id': songId,
       if (startMs != null) 'start_ms': startMs,
       if (endMs != null) 'end_ms': endMs,
+      if (startMarkerId != null) 'start_marker_id': startMarkerId,
+      if (endMarkerId != null) 'end_marker_id': endMarkerId,
       if (name != null) 'name': name,
     });
   }
@@ -1022,6 +1131,8 @@ class LoopsCompanion extends UpdateCompanion<LoopRow> {
     Value<int>? songId,
     Value<int>? startMs,
     Value<int>? endMs,
+    Value<int?>? startMarkerId,
+    Value<int?>? endMarkerId,
     Value<String?>? name,
   }) {
     return LoopsCompanion(
@@ -1029,6 +1140,8 @@ class LoopsCompanion extends UpdateCompanion<LoopRow> {
       songId: songId ?? this.songId,
       startMs: startMs ?? this.startMs,
       endMs: endMs ?? this.endMs,
+      startMarkerId: startMarkerId ?? this.startMarkerId,
+      endMarkerId: endMarkerId ?? this.endMarkerId,
       name: name ?? this.name,
     );
   }
@@ -1048,6 +1161,12 @@ class LoopsCompanion extends UpdateCompanion<LoopRow> {
     if (endMs.present) {
       map['end_ms'] = Variable<int>(endMs.value);
     }
+    if (startMarkerId.present) {
+      map['start_marker_id'] = Variable<int>(startMarkerId.value);
+    }
+    if (endMarkerId.present) {
+      map['end_marker_id'] = Variable<int>(endMarkerId.value);
+    }
     if (name.present) {
       map['name'] = Variable<String>(name.value);
     }
@@ -1061,6 +1180,8 @@ class LoopsCompanion extends UpdateCompanion<LoopRow> {
           ..write('songId: $songId, ')
           ..write('startMs: $startMs, ')
           ..write('endMs: $endMs, ')
+          ..write('startMarkerId: $startMarkerId, ')
+          ..write('endMarkerId: $endMarkerId, ')
           ..write('name: $name')
           ..write(')'))
         .toString();
@@ -1465,6 +1586,20 @@ abstract class _$LooprDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('loops', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'markers',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('loops', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'markers',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('loops', kind: UpdateKind.update)],
     ),
     WritePropagation(
       on: TableUpdateQuery.onTableName(
@@ -2010,6 +2145,43 @@ final class $$MarkersTableReferences
       manager.$state.copyWith(prefetchedData: [item]),
     );
   }
+
+  static MultiTypedResultKey<$LoopsTable, List<LoopRow>>
+  _loopsStartingHereTable(_$LooprDatabase db) => MultiTypedResultKey.fromTable(
+    db.loops,
+    aliasName: 'markers__id__loops__start_marker_id',
+  );
+
+  $$LoopsTableProcessedTableManager get loopsStartingHere {
+    final manager = $$LoopsTableTableManager(
+      $_db,
+      $_db.loops,
+    ).filter((f) => f.startMarkerId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_loopsStartingHereTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$LoopsTable, List<LoopRow>> _loopsEndingHereTable(
+    _$LooprDatabase db,
+  ) => MultiTypedResultKey.fromTable(
+    db.loops,
+    aliasName: 'markers__id__loops__end_marker_id',
+  );
+
+  $$LoopsTableProcessedTableManager get loopsEndingHere {
+    final manager = $$LoopsTableTableManager(
+      $_db,
+      $_db.loops,
+    ).filter((f) => f.endMarkerId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_loopsEndingHereTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$MarkersTableFilterComposer
@@ -2057,6 +2229,56 @@ class $$MarkersTableFilterComposer
           ),
     );
     return composer;
+  }
+
+  Expression<bool> loopsStartingHere(
+    Expression<bool> Function($$LoopsTableFilterComposer f) f,
+  ) {
+    final $$LoopsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.loops,
+      getReferencedColumn: (t) => t.startMarkerId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LoopsTableFilterComposer(
+            $db: $db,
+            $table: $db.loops,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> loopsEndingHere(
+    Expression<bool> Function($$LoopsTableFilterComposer f) f,
+  ) {
+    final $$LoopsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.loops,
+      getReferencedColumn: (t) => t.endMarkerId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LoopsTableFilterComposer(
+            $db: $db,
+            $table: $db.loops,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
   }
 }
 
@@ -2150,6 +2372,56 @@ class $$MarkersTableAnnotationComposer
     );
     return composer;
   }
+
+  Expression<T> loopsStartingHere<T extends Object>(
+    Expression<T> Function($$LoopsTableAnnotationComposer a) f,
+  ) {
+    final $$LoopsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.loops,
+      getReferencedColumn: (t) => t.startMarkerId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LoopsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.loops,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> loopsEndingHere<T extends Object>(
+    Expression<T> Function($$LoopsTableAnnotationComposer a) f,
+  ) {
+    final $$LoopsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.loops,
+      getReferencedColumn: (t) => t.endMarkerId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LoopsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.loops,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$MarkersTableTableManager
@@ -2165,7 +2437,11 @@ class $$MarkersTableTableManager
           $$MarkersTableUpdateCompanionBuilder,
           (MarkerRow, $$MarkersTableReferences),
           MarkerRow,
-          PrefetchHooks Function({bool songId})
+          PrefetchHooks Function({
+            bool songId,
+            bool loopsStartingHere,
+            bool loopsEndingHere,
+          })
         > {
   $$MarkersTableTableManager(_$LooprDatabase db, $MarkersTable table)
     : super(
@@ -2210,46 +2486,94 @@ class $$MarkersTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({songId = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [],
-              addJoins:
-                  <
-                    T extends TableManagerState<
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic
-                    >
-                  >(state) {
-                    if (songId) {
-                      state = state.withJoin(
-                        currentTable: table,
-                        currentColumn: table.songId,
-                        referencedTable: $$MarkersTableReferences._songIdTable(
-                          db,
-                        ),
-                        referencedColumn: $$MarkersTableReferences
-                            ._songIdTable(db)
-                            .id,
-                      ) as T;
-                    }
+          prefetchHooksCallback:
+              ({
+                songId = false,
+                loopsStartingHere = false,
+                loopsEndingHere = false,
+              }) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (loopsStartingHere) db.loops,
+                    if (loopsEndingHere) db.loops,
+                  ],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (songId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.songId,
+                            referencedTable: $$MarkersTableReferences
+                                ._songIdTable(db),
+                            referencedColumn: $$MarkersTableReferences
+                                ._songIdTable(db)
+                                .id,
+                          ) as T;
+                        }
 
-                    return state;
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (loopsStartingHere)
+                        await $_getPrefetchedDataByColumns<
+                          MarkerRow,
+                          $MarkersTable,
+                          LoopRow,
+                          $LoopsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$MarkersTableReferences
+                              ._loopsStartingHereTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$MarkersTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).loopsStartingHere,
+                          currentColumn: 'id',
+                          referencedColumn: 'start_marker_id',
+                          typedResults: items,
+                        ),
+                      if (loopsEndingHere)
+                        await $_getPrefetchedDataByColumns<
+                          MarkerRow,
+                          $MarkersTable,
+                          LoopRow,
+                          $LoopsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$MarkersTableReferences
+                              ._loopsEndingHereTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$MarkersTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).loopsEndingHere,
+                          currentColumn: 'id',
+                          referencedColumn: 'end_marker_id',
+                          typedResults: items,
+                        ),
+                    ];
                   },
-              getPrefetchedDataCallback: (items) async {
-                return [];
+                );
               },
-            );
-          },
         ),
       );
 }
@@ -2266,13 +2590,19 @@ typedef $$MarkersTableProcessedTableManager =
       $$MarkersTableUpdateCompanionBuilder,
       (MarkerRow, $$MarkersTableReferences),
       MarkerRow,
-      PrefetchHooks Function({bool songId})
+      PrefetchHooks Function({
+        bool songId,
+        bool loopsStartingHere,
+        bool loopsEndingHere,
+      })
     >;
 typedef $$LoopsTableCreateCompanionBuilder = LoopsCompanion Function({
   Value<int> id,
   required int songId,
   required int startMs,
   required int endMs,
+  Value<int?> startMarkerId,
+  Value<int?> endMarkerId,
   Value<String?> name,
 });
 typedef $$LoopsTableUpdateCompanionBuilder = LoopsCompanion Function({
@@ -2280,6 +2610,8 @@ typedef $$LoopsTableUpdateCompanionBuilder = LoopsCompanion Function({
   Value<int> songId,
   Value<int> startMs,
   Value<int> endMs,
+  Value<int?> startMarkerId,
+  Value<int?> endMarkerId,
   Value<String?> name,
 });
 
@@ -2298,6 +2630,40 @@ final class $$LoopsTableReferences
       $_db.songs,
     ).filter((f) => f.id.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_songIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $MarkersTable _startMarkerIdTable(_$LooprDatabase db) =>
+      db.markers.createAlias('loops__start_marker_id__markers__id');
+
+  $$MarkersTableProcessedTableManager? get startMarkerId {
+    final $_column = $_itemColumn<int>('start_marker_id');
+    if ($_column == null) return null;
+    final manager = $$MarkersTableTableManager(
+      $_db,
+      $_db.markers,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_startMarkerIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $MarkersTable _endMarkerIdTable(_$LooprDatabase db) =>
+      db.markers.createAlias('loops__end_marker_id__markers__id');
+
+  $$MarkersTableProcessedTableManager? get endMarkerId {
+    final $_column = $_itemColumn<int>('end_marker_id');
+    if ($_column == null) return null;
+    final manager = $$MarkersTableTableManager(
+      $_db,
+      $_db.markers,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_endMarkerIdTable($_db));
     if (item == null) return manager;
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: [item]),
@@ -2348,6 +2714,52 @@ class $$LoopsTableFilterComposer
           }) => $$SongsTableFilterComposer(
             $db: $db,
             $table: $db.songs,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$MarkersTableFilterComposer get startMarkerId {
+    final $$MarkersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.startMarkerId,
+      referencedTable: $db.markers,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MarkersTableFilterComposer(
+            $db: $db,
+            $table: $db.markers,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$MarkersTableFilterComposer get endMarkerId {
+    final $$MarkersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.endMarkerId,
+      referencedTable: $db.markers,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MarkersTableFilterComposer(
+            $db: $db,
+            $table: $db.markers,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -2409,6 +2821,52 @@ class $$LoopsTableOrderingComposer
     );
     return composer;
   }
+
+  $$MarkersTableOrderingComposer get startMarkerId {
+    final $$MarkersTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.startMarkerId,
+      referencedTable: $db.markers,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MarkersTableOrderingComposer(
+            $db: $db,
+            $table: $db.markers,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$MarkersTableOrderingComposer get endMarkerId {
+    final $$MarkersTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.endMarkerId,
+      referencedTable: $db.markers,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MarkersTableOrderingComposer(
+            $db: $db,
+            $table: $db.markers,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$LoopsTableAnnotationComposer
@@ -2454,6 +2912,52 @@ class $$LoopsTableAnnotationComposer
     );
     return composer;
   }
+
+  $$MarkersTableAnnotationComposer get startMarkerId {
+    final $$MarkersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.startMarkerId,
+      referencedTable: $db.markers,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MarkersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.markers,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$MarkersTableAnnotationComposer get endMarkerId {
+    final $$MarkersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.endMarkerId,
+      referencedTable: $db.markers,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MarkersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.markers,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$LoopsTableTableManager
@@ -2469,7 +2973,11 @@ class $$LoopsTableTableManager
           $$LoopsTableUpdateCompanionBuilder,
           (LoopRow, $$LoopsTableReferences),
           LoopRow,
-          PrefetchHooks Function({bool songId})
+          PrefetchHooks Function({
+            bool songId,
+            bool startMarkerId,
+            bool endMarkerId,
+          })
         > {
   $$LoopsTableTableManager(_$LooprDatabase db, $LoopsTable table)
     : super(
@@ -2488,12 +2996,16 @@ class $$LoopsTableTableManager
                 Value<int> songId = const Value.absent(),
                 Value<int> startMs = const Value.absent(),
                 Value<int> endMs = const Value.absent(),
+                Value<int?> startMarkerId = const Value.absent(),
+                Value<int?> endMarkerId = const Value.absent(),
                 Value<String?> name = const Value.absent(),
               }) => LoopsCompanion(
                 id: id,
                 songId: songId,
                 startMs: startMs,
                 endMs: endMs,
+                startMarkerId: startMarkerId,
+                endMarkerId: endMarkerId,
                 name: name,
               ),
           createCompanionCallback:
@@ -2502,12 +3014,16 @@ class $$LoopsTableTableManager
                 required int songId,
                 required int startMs,
                 required int endMs,
+                Value<int?> startMarkerId = const Value.absent(),
+                Value<int?> endMarkerId = const Value.absent(),
                 Value<String?> name = const Value.absent(),
               }) => LoopsCompanion.insert(
                 id: id,
                 songId: songId,
                 startMs: startMs,
                 endMs: endMs,
+                startMarkerId: startMarkerId,
+                endMarkerId: endMarkerId,
                 name: name,
               ),
           withReferenceMapper: (p0) => p0
@@ -2518,46 +3034,68 @@ class $$LoopsTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({songId = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [],
-              addJoins:
-                  <
-                    T extends TableManagerState<
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic
-                    >
-                  >(state) {
-                    if (songId) {
-                      state = state.withJoin(
-                        currentTable: table,
-                        currentColumn: table.songId,
-                        referencedTable: $$LoopsTableReferences._songIdTable(
-                          db,
-                        ),
-                        referencedColumn: $$LoopsTableReferences
-                            ._songIdTable(db)
-                            .id,
-                      ) as T;
-                    }
+          prefetchHooksCallback:
+              ({songId = false, startMarkerId = false, endMarkerId = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (songId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.songId,
+                            referencedTable: $$LoopsTableReferences
+                                ._songIdTable(db),
+                            referencedColumn: $$LoopsTableReferences
+                                ._songIdTable(db)
+                                .id,
+                          ) as T;
+                        }
+                        if (startMarkerId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.startMarkerId,
+                            referencedTable: $$LoopsTableReferences
+                                ._startMarkerIdTable(db),
+                            referencedColumn: $$LoopsTableReferences
+                                ._startMarkerIdTable(db)
+                                .id,
+                          ) as T;
+                        }
+                        if (endMarkerId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.endMarkerId,
+                            referencedTable: $$LoopsTableReferences
+                                ._endMarkerIdTable(db),
+                            referencedColumn: $$LoopsTableReferences
+                                ._endMarkerIdTable(db)
+                                .id,
+                          ) as T;
+                        }
 
-                    return state;
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [];
                   },
-              getPrefetchedDataCallback: (items) async {
-                return [];
+                );
               },
-            );
-          },
         ),
       );
 }
@@ -2574,7 +3112,11 @@ typedef $$LoopsTableProcessedTableManager =
       $$LoopsTableUpdateCompanionBuilder,
       (LoopRow, $$LoopsTableReferences),
       LoopRow,
-      PrefetchHooks Function({bool songId})
+      PrefetchHooks Function({
+        bool songId,
+        bool startMarkerId,
+        bool endMarkerId,
+      })
     >;
 typedef $$ChordsTableCreateCompanionBuilder = ChordsCompanion Function({
   Value<int> id,
