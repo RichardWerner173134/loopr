@@ -62,8 +62,15 @@ Exception: one short line where a workaround would otherwise look like a mistake
 
 ## Practice screen
 
-- One layout in `lib/practice/practice_layout.dart`: video, chords and the marker and loop buttons above
-  (beside in landscape), `SheetTimeline` over several rows in the remaining space, play at the lower right.
+- One layout in `lib/practice/practice_layout.dart`: header, video and chords (beside in landscape),
+  `SheetTimeline` over several rows in the remaining space, `ControlBar` at the bottom.
+- `ControlBar` has two rows: "Zurück zu" and loop as `SplitPill`s, below them Marke, the transport group
+  (-5 s, play, +5 s) and Akkord. The transport group stays one unit. Wide landscape screens put all in one row.
+- A pill acts on tap, its arrow opens the list as a `ListPanel` above the bar. The three dots of an entry
+  lead to rename, edit and delete.
+- Sheets open in the nested navigator of `SheetHost` and never cover the video. `PopupReach` decides
+  whether a sheet may cover the bar.
+- Colours of bar and lists come from `BarColors`, derived from the colour scheme.
 
 ## Screens and sheets
 

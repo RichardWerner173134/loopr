@@ -3,14 +3,19 @@ import 'package:material_ui/material_ui.dart';
 import '../app/popup_host.dart';
 import '../domain/models.dart';
 import '../l10n/app_localizations.dart';
+import 'list_panel.dart';
 import 'practice_actions.dart';
 import 'practice_format.dart';
 import 'practice_sheets.dart';
 
-Future<void> showMarkerSheet(
+Future<void> showMarkerList(
   BuildContext context, {
   required PracticeActions actions,
-}) => showPracticeSheet(context, _MarkerList(actions: actions));
+}) => showListPanel(
+  context,
+  side: PanelSide.left,
+  child: _MarkerList(actions: actions),
+);
 
 Future<(Marker, Marker)?> showMarkerPairSheet(
   BuildContext context, {
@@ -33,36 +38,25 @@ class _MarkerList extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SheetTitle(l10n.practiceMarkers),
-          if (controller.markers.isEmpty) Text(l10n.practiceMarkersEmpty),
+          if (controller.markers.isEmpty)
+            Padding(
+              padding: const EdgeInsets.all(12),
+              child: Text(l10n.practiceMarkersEmpty),
+            ),
           for (final marker in controller.markers)
-            SelectableEntry(
+            PanelEntry(
               key: ValueKey(marker.id),
-              label: markerLabel(l10n, marker, controller.markers),
-              detail: marker.name == null
-                  ? null
-                  : formatTime(l10n, marker.position),
-              selected: marker.id == selectedId,
-              onSelected: () {
+              icon: marker.id == selectedId
+                  ? Icons.bookmark
+                  : Icons.bookmark_outline,
+              label: markerTitle(l10n, marker, controller.markers),
+              detail: formatTime(l10n, marker.position),
+              isSelected: marker.id == selectedId,
+              onTap: () {
                 controller.selectMarker(marker.id!);
-                closePopup(context);
+                closePopup<void>(context);
               },
-              buttons: [
-                SheetIconButton(
-                  icon: Icons.edit_outlined,
-                  tooltip: l10n.practiceRenameItem(
-                    markerLabel(l10n, marker, controller.markers),
-                  ),
-                  onPressed: () => actions.renameMarkerInList(marker),
-                ),
-                SheetIconButton(
-                  icon: Icons.delete_outline,
-                  tooltip: l10n.practiceDeleteItem(
-                    markerLabel(l10n, marker, controller.markers),
-                  ),
-                  onPressed: () => actions.deleteMarker(marker),
-                ),
-              ],
+              onMore: () => actions.editMarkerInList(marker),
             ),
         ],
       );

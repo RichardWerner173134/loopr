@@ -144,38 +144,27 @@ class SelectableEntry extends StatelessWidget {
     required this.selected,
     required this.onSelected,
     this.detail,
-    this.buttons = const [],
   });
 
   final String label;
   final String? detail;
   final bool selected;
   final VoidCallback onSelected;
-  final List<Widget> buttons;
 
   @override
   Widget build(BuildContext context) {
     final detail = this.detail;
-    return Row(
-      children: [
-        Expanded(
-          child: ListTile(
-            contentPadding: const EdgeInsets.symmetric(horizontal: 8),
-            horizontalTitleGap: 12,
-            minLeadingWidth: 24,
-            selected: selected,
-            leading: Icon(
-              selected
-                  ? Icons.radio_button_checked
-                  : Icons.radio_button_unchecked,
-            ),
-            title: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
-            subtitle: detail == null ? null : Text(detail),
-            onTap: onSelected,
-          ),
-        ),
-        ...buttons,
-      ],
+    return ListTile(
+      contentPadding: const EdgeInsets.symmetric(horizontal: 8),
+      horizontalTitleGap: 12,
+      minLeadingWidth: 24,
+      selected: selected,
+      leading: Icon(
+        selected ? Icons.radio_button_checked : Icons.radio_button_unchecked,
+      ),
+      title: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+      subtitle: detail == null ? null : Text(detail),
+      onTap: onSelected,
     );
   }
 }

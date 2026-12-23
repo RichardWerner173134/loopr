@@ -138,6 +138,16 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String practiceSkipBackShort(int seconds) {
+    return '−$seconds s';
+  }
+
+  @override
+  String practiceSkipForwardShort(int seconds) {
+    return '+$seconds s';
+  }
+
+  @override
   String get practiceSpeed => 'Tempo';
 
   @override
@@ -160,7 +170,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String practiceLoopRange(String start, String end) {
-    return '$start – $end';
+    return '$start–$end';
   }
 
   @override
@@ -422,10 +432,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get practiceNoMarker => 'Keine Marke';
-
-  @override
-  String get practiceMarkers => 'Marken';
+  String get practiceSongStart => 'Anfang';
 
   @override
   String get practiceMarkerMenu => 'Marke auswählen';
@@ -435,22 +442,12 @@ class AppLocalizationsDe extends AppLocalizations {
       'Tippe beim Hören auf „Marke“, um eine Stelle zu merken.';
 
   @override
-  String practiceRenameItem(String item) {
-    return '$item umbenennen';
-  }
-
-  @override
-  String practiceDeleteItem(String item) {
-    return '$item löschen';
-  }
+  String get practiceEdit => 'Bearbeiten';
 
   @override
   String practiceEditItem(String item) {
     return '$item bearbeiten';
   }
-
-  @override
-  String get practiceLoops => 'Loops';
 
   @override
   String get practiceLoopMenu => 'Loop auswählen';

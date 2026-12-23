@@ -73,6 +73,22 @@
       }
     }
   },
+  "practiceSkipBackShort": "−{seconds} s",
+  "@practiceSkipBackShort": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "practiceSkipForwardShort": "+{seconds} s",
+  "@practiceSkipForwardShort": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
   "practiceSpeed": "Tempo",
   "practiceSpeedValue": "{speed}×",
   "@practiceSpeedValue": {
@@ -86,7 +102,7 @@
   "practiceSpeedFaster": "Etwas schneller",
   "practiceSpeedReset": "Zurück auf 1×",
   "practiceInputOpen": "Erst den Namen speichern oder das Fenster schließen",
-  "practiceLoopRange": "{start} – {end}",
+  "practiceLoopRange": "{start}–{end}",
   "@practiceLoopRange": {
     "placeholders": {
       "start": {
@@ -352,26 +368,10 @@
       }
     }
   },
-  "practiceNoMarker": "Keine Marke",
-  "practiceMarkers": "Marken",
+  "practiceSongStart": "Anfang",
   "practiceMarkerMenu": "Marke auswählen",
   "practiceMarkersEmpty": "Tippe beim Hören auf „Marke“, um eine Stelle zu merken.",
-  "practiceRenameItem": "{item} umbenennen",
-  "@practiceRenameItem": {
-    "placeholders": {
-      "item": {
-        "type": "String"
-      }
-    }
-  },
-  "practiceDeleteItem": "{item} löschen",
-  "@practiceDeleteItem": {
-    "placeholders": {
-      "item": {
-        "type": "String"
-      }
-    }
-  },
+  "practiceEdit": "Bearbeiten",
   "practiceEditItem": "{item} bearbeiten",
   "@practiceEditItem": {
     "placeholders": {
@@ -380,7 +380,6 @@
       }
     }
   },
-  "practiceLoops": "Loops",
   "practiceLoopMenu": "Loop auswählen",
   "practiceLoop": "Loop",
   "practiceLoopOn": "Loop an",

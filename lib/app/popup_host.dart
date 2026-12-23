@@ -26,6 +26,7 @@ class PopupHost {
     BuildContext context, {
     Object? button,
     String? typedInputHint,
+    VoidCallback? onGone,
     required Future<T?> Function(BuildContext context) open,
   }) async {
     final current = _open;
@@ -39,7 +40,9 @@ class PopupHost {
       if (current.isOpenedBy(button)) return null;
     }
     final result = open(context);
-    return _track(_Popup(button, _topRoute(context)), result);
+    final route = _topRoute(context);
+    if (onGone != null) unawaited(route.completed.whenComplete(onGone));
+    return _track(_Popup(button, route), result);
   }
 
   Future<T?> showSystemDialog<T>(Future<T?> Function() open) async {

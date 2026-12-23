@@ -313,6 +313,18 @@ abstract class AppLocalizations {
   /// **'{seconds} Sekunden vor'**
   String practiceSkipForward(int seconds);
 
+  /// No description provided for @practiceSkipBackShort.
+  ///
+  /// In de, this message translates to:
+  /// **'−{seconds} s'**
+  String practiceSkipBackShort(int seconds);
+
+  /// No description provided for @practiceSkipForwardShort.
+  ///
+  /// In de, this message translates to:
+  /// **'+{seconds} s'**
+  String practiceSkipForwardShort(int seconds);
+
   /// No description provided for @practiceSpeed.
   ///
   /// In de, this message translates to:
@@ -352,7 +364,7 @@ abstract class AppLocalizations {
   /// No description provided for @practiceLoopRange.
   ///
   /// In de, this message translates to:
-  /// **'{start} – {end}'**
+  /// **'{start}–{end}'**
   String practiceLoopRange(String start, String end);
 
   /// No description provided for @practiceLoopNameTitle.
@@ -733,17 +745,11 @@ abstract class AppLocalizations {
   /// **'Zurück zu {marker}'**
   String practiceReturnToMarker(String marker);
 
-  /// No description provided for @practiceNoMarker.
+  /// No description provided for @practiceSongStart.
   ///
   /// In de, this message translates to:
-  /// **'Keine Marke'**
-  String get practiceNoMarker;
-
-  /// No description provided for @practiceMarkers.
-  ///
-  /// In de, this message translates to:
-  /// **'Marken'**
-  String get practiceMarkers;
+  /// **'Anfang'**
+  String get practiceSongStart;
 
   /// No description provided for @practiceMarkerMenu.
   ///
@@ -757,29 +763,17 @@ abstract class AppLocalizations {
   /// **'Tippe beim Hören auf „Marke“, um eine Stelle zu merken.'**
   String get practiceMarkersEmpty;
 
-  /// No description provided for @practiceRenameItem.
+  /// No description provided for @practiceEdit.
   ///
   /// In de, this message translates to:
-  /// **'{item} umbenennen'**
-  String practiceRenameItem(String item);
-
-  /// No description provided for @practiceDeleteItem.
-  ///
-  /// In de, this message translates to:
-  /// **'{item} löschen'**
-  String practiceDeleteItem(String item);
+  /// **'Bearbeiten'**
+  String get practiceEdit;
 
   /// No description provided for @practiceEditItem.
   ///
   /// In de, this message translates to:
   /// **'{item} bearbeiten'**
   String practiceEditItem(String item);
-
-  /// No description provided for @practiceLoops.
-  ///
-  /// In de, this message translates to:
-  /// **'Loops'**
-  String get practiceLoops;
 
   /// No description provided for @practiceLoopMenu.
   ///

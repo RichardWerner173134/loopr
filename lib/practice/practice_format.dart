@@ -27,6 +27,15 @@ String _formatFraction(
   );
 }
 
+String markerTitle(
+  AppLocalizations l10n,
+  Marker marker,
+  List<Marker> sortedMarkers,
+) => marker.name ?? '${_numberOf(marker, sortedMarkers)}';
+
+int _numberOf(Marker marker, List<Marker> sortedMarkers) =>
+    sortedMarkers.indexWhere((other) => other.id == marker.id) + 1;
+
 String markerLabel(
   AppLocalizations l10n,
   Marker marker,
@@ -34,7 +43,7 @@ String markerLabel(
 ) =>
     marker.name ??
     l10n.practiceMarkerNumbered(
-      sortedMarkers.indexWhere((other) => other.id == marker.id) + 1,
+      _numberOf(marker, sortedMarkers),
       formatTime(l10n, marker.position),
     );
 

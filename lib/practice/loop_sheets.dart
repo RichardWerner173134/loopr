@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../app/popup_host.dart';
 import '../domain/models.dart';
 import '../l10n/app_localizations.dart';
+import 'list_panel.dart';
 import 'loop_edges.dart';
 import 'practice_actions.dart';
 import 'practice_controller.dart';
@@ -15,10 +16,14 @@ class EdgeReference {
   final Marker? marker;
 }
 
-Future<void> showLoopSheet(
+Future<void> showLoopList(
   BuildContext context, {
   required PracticeActions actions,
-}) => showPracticeSheet(context, _LoopList(actions: actions));
+}) => showListPanel(
+  context,
+  side: PanelSide.right,
+  child: _LoopList(actions: actions),
+);
 
 Future<void> showLoopEditor(
   BuildContext context, {
@@ -52,50 +57,38 @@ class _LoopList extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SheetTitle(l10n.practiceLoops),
           for (final loop in controller.loops)
-            SelectableEntry(
+            PanelEntry(
               key: ValueKey(loop.id),
+              icon: Icons.repeat_rounded,
               label: loopLabel(l10n, loop),
-              detail: loop.isTooShort
+              note: loop.isTooShort
                   ? l10n.practiceLoopTooShort
                   : loop.name == null
                   ? null
                   : loopRange(l10n, loop),
-              selected: loop.id == selectedId,
-              onSelected: () {
+              isSelected: loop.id == selectedId,
+              onTap: () {
                 controller.activateLoop(loop.id!);
-                closePopup(context);
+                closePopup<void>(context);
               },
-              buttons: [
-                SheetIconButton(
-                  icon: Icons.tune,
-                  tooltip: l10n.practiceEditItem(loopLabel(l10n, loop)),
-                  onPressed: () => actions.editLoop(loop),
-                ),
-                SheetIconButton(
-                  icon: Icons.delete_outline,
-                  tooltip: l10n.practiceDeleteItem(loopLabel(l10n, loop)),
-                  onPressed: () => actions.deleteLoop(loop),
-                ),
-              ],
+              onMore: () => actions.editLoopInList(loop),
             ),
-          if (controller.loops.isNotEmpty) const Divider(),
-          ListTile(
-            leading: const Icon(Icons.add),
-            title: Text(l10n.practiceLoopNewHere),
+          if (controller.loops.isNotEmpty) const Divider(height: 9),
+          PanelEntry(
+            icon: Icons.add_rounded,
+            label: l10n.practiceLoopNewHere,
             onTap: () {
               controller.tapLoopPoint();
-              closePopup(context);
+              closePopup<void>(context);
             },
           ),
-          ListTile(
-            leading: const Icon(Icons.bookmarks_outlined),
-            title: Text(l10n.practiceLoopNewFromMarkers),
-            enabled: controller.markers.length >= 2,
-            onTap: () {
-              actions.createLoopFromMarkers();
-            },
+          PanelEntry(
+            icon: Icons.bookmarks_outlined,
+            label: l10n.practiceLoopNewFromMarkers,
+            onTap: controller.markers.length < 2
+                ? null
+                : actions.createLoopFromMarkers,
           ),
         ],
       );
