@@ -50,6 +50,7 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
   @override
   void dispose() {
     _lifecycle.dispose();
+    _actions.dispose();
     _controller.dispose();
     _notices.dispose();
     super.dispose();

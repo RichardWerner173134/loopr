@@ -15,8 +15,12 @@ import 'speed_sheet.dart';
 
 enum _PopupButton { speed, markers, loops, chord }
 
+enum PlaceList { markers, loops }
+
+enum PopupReach { aboveBar, overShortBar, overBar }
+
 class PracticeActions {
-  const PracticeActions({
+  PracticeActions({
     required this.controller,
     required this.notices,
     required this.sheetNavigator,
@@ -27,19 +31,55 @@ class PracticeActions {
   final PracticeNoticeController notices;
   final GlobalKey<NavigatorState> sheetNavigator;
   final PopupHost popups;
+  final openList = ValueNotifier<PlaceList?>(null);
+  final popupReach = ValueNotifier(PopupReach.aboveBar);
+
+  Object? _latestPopup;
 
   BuildContext get _context => sheetNavigator.currentContext!;
   bool get _isOpen => sheetNavigator.currentContext?.mounted ?? false;
   AppLocalizations get _l10n => AppLocalizations.of(_context);
 
+  void dispose() {
+    openList.dispose();
+    popupReach.dispose();
+  }
+
   Future<T?> _show<T>(
     Future<T?> Function(BuildContext context) open, {
     _PopupButton? button,
-  }) => popups.show(
-    _context,
+    PopupReach reach = PopupReach.overBar,
+  }) {
+    final popup = Object();
+    return popups.show(
+      _context,
+      button: button,
+      typedInputHint: _l10n.practiceInputOpen,
+      onGone: () {
+        if (_latestPopup == popup && _isOpen) {
+          popupReach.value = PopupReach.aboveBar;
+        }
+      },
+      open: (context) {
+        _latestPopup = popup;
+        popupReach.value = reach;
+        return open(context);
+      },
+    );
+  }
+
+  Future<void> _showList(
+    PlaceList list,
+    _PopupButton button,
+    Future<void> Function(BuildContext context) open,
+  ) => _show(
+    (context) async {
+      openList.value = list;
+      await open(context);
+      if (openList.value == list && _isOpen) openList.value = null;
+    },
     button: button,
-    typedInputHint: _l10n.practiceInputOpen,
-    open: open,
+    reach: PopupReach.aboveBar,
   );
 
   bool get _mayReturn => _isOpen && !popups.isOpen;
@@ -47,6 +87,7 @@ class PracticeActions {
   Future<void> chooseSpeed() => _show(
     (context) => showSpeedSheet(context, controller: controller),
     button: _PopupButton.speed,
+    reach: PopupReach.overShortBar,
   );
 
   Future<void> addMarker() async {
@@ -59,13 +100,36 @@ class PracticeActions {
     );
   }
 
-  Future<void> openMarkers() => _show(
-    (context) => showMarkerSheet(context, actions: this),
-    button: _PopupButton.markers,
+  Future<void> openMarkers() => _showList(
+    PlaceList.markers,
+    _PopupButton.markers,
+    (context) => showMarkerList(context, actions: this),
   );
 
-  Future<void> renameMarkerInList(Marker marker) async {
-    if (await renameMarker(marker) && _mayReturn) await openMarkers();
+  Future<void> editMarkerInList(Marker marker) async {
+    final changed = await editMarker(marker);
+    if (changed && _mayReturn) await openMarkers();
+  }
+
+  Future<void> editLoopInList(LoopRegion loop) async {
+    final action = await _show(
+      (context) => showEntryActions(
+        context,
+        title: loopLabel(_l10n, loop),
+        editLabel: _l10n.practiceEdit,
+      ),
+      reach: PopupReach.overShortBar,
+    );
+    if (!_isOpen) return;
+    switch (action) {
+      case EntryAction.edit:
+        await editLoop(loop);
+      case EntryAction.delete:
+        await deleteLoop(loop);
+        if (_mayReturn) await openLoops();
+      case null:
+        return;
+    }
   }
 
   Future<bool> renameMarker(Marker marker) async {
@@ -92,7 +156,7 @@ class PracticeActions {
     await controller.deleteMarker(marker.id!);
   }
 
-  Future<void> editMarker(Marker marker) async {
+  Future<bool> editMarker(Marker marker) async {
     final action = await _show(
       (context) => showEntryActions(
         context,
@@ -101,21 +165,24 @@ class PracticeActions {
             _l10n.practiceMarkerAt(formatTime(_l10n, marker.position)),
         editLabel: _l10n.commonRename,
       ),
+      reach: PopupReach.overShortBar,
     );
-    if (!_isOpen) return;
+    if (!_isOpen) return false;
     switch (action) {
       case EntryAction.edit:
-        await renameMarker(marker);
+        return renameMarker(marker);
       case EntryAction.delete:
         await deleteMarker(marker);
+        return true;
       case null:
-        return;
+        return false;
     }
   }
 
-  Future<void> openLoops() => _show(
-    (context) => showLoopSheet(context, actions: this),
-    button: _PopupButton.loops,
+  Future<void> openLoops() => _showList(
+    PlaceList.loops,
+    _PopupButton.loops,
+    (context) => showLoopList(context, actions: this),
   );
 
   Future<void> createLoopFromMarkers() async {
@@ -193,6 +260,7 @@ class PracticeActions {
         ),
         editLabel: _l10n.practiceChordEdit,
       ),
+      reach: PopupReach.overShortBar,
     );
     if (!_isOpen) return;
     switch (action) {

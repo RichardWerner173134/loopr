@@ -5,13 +5,10 @@ import 'package:material_ui/material_ui.dart';
 import '../l10n/app_localizations.dart';
 import '../timeline/chord_widgets.dart';
 import '../timeline/sheet_timeline.dart';
+import 'control_bar.dart';
 import 'practice_actions.dart';
-import 'practice_buttons.dart';
 import 'practice_header.dart';
 import 'sheet_host.dart';
-import 'split_pill.dart';
-
-const _gap = 8.0;
 
 class PracticeLayout extends StatelessWidget {
   const PracticeLayout({
@@ -24,6 +21,9 @@ class PracticeLayout extends StatelessWidget {
 
   static const _narrowestPanel = 340.0;
   static const _chordsOnlyWidth = 160.0;
+  static const _enoughForLists = 120.0;
+  static const _enoughForSheets = 240.0;
+  static const _comfortableTimeline = 280.0;
 
   final PracticeActions actions;
   final Widget? video;
@@ -31,67 +31,161 @@ class PracticeLayout extends StatelessWidget {
   final VoidCallback onBack;
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, constraints) {
-      final screen = constraints.biggest;
-      return screen.width > screen.height
-          ? _buildLandscape(screen)
-          : _buildPortrait(screen);
-    },
+  Widget build(BuildContext context) => ValueListenableBuilder(
+    valueListenable: actions.popupReach,
+    builder: (context, _, _) => LayoutBuilder(
+      builder: (context, constraints) {
+        final screen = constraints.biggest;
+        return screen.width > screen.height
+            ? _buildLandscape(context, screen)
+            : _buildPortrait(context, screen);
+      },
+    ),
   );
 
-  Widget _buildPortrait(Size screen) => Column(
-    children: [
-      _buildHeader(),
-      if (video case final video?)
-        _VideoBand(
-          actions: actions,
-          video: video,
-          videoMinSide: videoMinSide,
-          screen: screen,
-        )
-      else ...[
-        SizedBox(height: 56, child: _FittedChords(actions: actions)),
-        _PillRow(actions: actions),
+  Widget _buildPortrait(BuildContext context, Size screen) {
+    final available =
+        screen.height -
+        PracticeHeader.heightFor(context) -
+        _barSpace(context, screen.width);
+    final media = _MediaSizes.portrait(
+      screen,
+      available: available - _comfortableTimeline,
+      videoMinSide: video == null ? null : videoMinSide,
+    );
+    return Column(
+      children: [
+        _buildHeader(),
+        SizedBox(
+          height: media.height,
+          child: Flex(
+            direction: media.isSideBySide ? Axis.horizontal : Axis.vertical,
+            children: [
+              if (video case final video?)
+                SizedBox.fromSize(size: media.video, child: video),
+              Expanded(child: _FittedChords(actions: actions)),
+            ],
+          ),
+        ),
+        ..._buildTimelineAndBar(
+          context,
+          width: screen.width,
+          timelineHeight: available - media.height,
+        ),
       ],
-      Expanded(child: _buildTimelinePanel()),
-    ],
+    );
+  }
+
+  Widget _buildLandscape(BuildContext context, Size screen) {
+    final barSpace = _barSpace(context, screen.width);
+    final barSpansScreen =
+        ControlBar.fitsOneRow(context, screen.width) &&
+        screen.height - barSpace >= videoMinSide &&
+        actions.popupReach.value == PopupReach.aboveBar;
+    final panelWidth = screen.width - _sideColumnWidth(screen);
+    return Column(
+      children: [
+        Expanded(
+          child: Row(
+            children: [
+              _buildSideColumn(screen, clearOfNavigationBar: !barSpansScreen),
+              Expanded(
+                child: Column(
+                  children: [
+                    _buildHeader(),
+                    if (barSpansScreen)
+                      _buildHost(context, barSpace: barSpace)
+                    else
+                      ..._buildTimelineAndBar(
+                        context,
+                        width: panelWidth,
+                        timelineHeight:
+                            screen.height -
+                            PracticeHeader.heightFor(context) -
+                            _barSpace(context, panelWidth),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        if (barSpansScreen) ...[
+          ControlBar(actions: actions),
+          const _NavigationBarSpace(),
+        ],
+      ],
+    );
+  }
+
+  List<Widget> _buildTimelineAndBar(
+    BuildContext context, {
+    required double width,
+    required double timelineHeight,
+  }) {
+    final sheetsCoverBar = switch (actions.popupReach.value) {
+      PopupReach.aboveBar => timelineHeight < _enoughForLists,
+      PopupReach.overShortBar => timelineHeight < _enoughForSheets,
+      PopupReach.overBar => true,
+    };
+    return [
+      _buildHost(
+        context,
+        barSpace: sheetsCoverBar ? 0 : _barSpace(context, width),
+        barWithin: sheetsCoverBar,
+      ),
+      if (!sheetsCoverBar) ...[
+        ControlBar(actions: actions),
+        const _NavigationBarSpace(),
+      ],
+    ];
+  }
+
+  Widget _buildHost(
+    BuildContext context, {
+    required double barSpace,
+    bool barWithin = false,
+  }) => Expanded(
+    child: _AboveBar(
+      barSpace: barSpace,
+      child: SheetHost(
+        navigatorKey: actions.sheetNavigator,
+        child: Column(
+          children: [
+            Expanded(
+              child: _FillOrScroll(
+                minHeight: _Timeline.minHeight,
+                child: _Timeline(actions: actions),
+              ),
+            ),
+            if (barWithin) ControlBar(actions: actions),
+          ],
+        ),
+      ),
+    ),
   );
 
-  Widget _buildLandscape(Size screen) => Row(
-    children: [
+  Widget _buildSideColumn(Size screen, {required bool clearOfNavigationBar}) =>
       SizedBox(
         width: _sideColumnWidth(screen),
         child: SafeArea(
           top: false,
+          bottom: clearOfNavigationBar,
           child: Column(
             children: [
               if (video case final video?)
-                SizedBox(height: videoMinSide, child: video)
-              else
-                Expanded(child: _FittedChords(actions: actions)),
-              Expanded(child: _StackedPills(actions: actions)),
+                SizedBox(height: videoMinSide, child: video),
+              Expanded(child: _FittedChords(actions: actions)),
             ],
           ),
         ),
-      ),
-      Expanded(
-        child: Column(
-          children: [
-            _buildHeader(),
-            Expanded(child: _buildTimelinePanel()),
-          ],
-        ),
-      ),
-    ],
-  );
+      );
 
   Widget _buildHeader() => PracticeHeader(actions: actions, onBack: onBack);
 
-  Widget _buildTimelinePanel() => SheetHost(
-    navigatorKey: actions.sheetNavigator,
-    child: _TimelineWithToolbar(actions: actions),
-  );
+  double _barSpace(BuildContext context, double width) =>
+      ControlBar.heightFor(context, width) +
+      MediaQuery.paddingOf(context).bottom;
 
   double _sideColumnWidth(Size screen) => max(
     video == null ? _chordsOnlyWidth : videoMinSide,
@@ -99,139 +193,85 @@ class PracticeLayout extends StatelessWidget {
   );
 }
 
-class _VideoBand extends StatelessWidget {
-  const _VideoBand({
-    required this.actions,
+class _MediaSizes {
+  const _MediaSizes._({
     required this.video,
-    required this.videoMinSide,
-    required this.screen,
+    required this.height,
+    this.isSideBySide = false,
   });
 
-  static const _chordHeight = 40.0;
-
-  final PracticeActions actions;
-  final Widget video;
-  final double videoMinSide;
-  final Size screen;
-
-  @override
-  Widget build(BuildContext context) {
-    final pillsHeight = _StackedPills.heightFor(context);
-    final height = max(
-      videoMinSide,
-      min(pillsHeight + _chordHeight, screen.height * 0.4),
+  factory _MediaSizes.portrait(
+    Size screen, {
+    required double available,
+    required double? videoMinSide,
+  }) {
+    if (videoMinSide == null) {
+      final height = available >= _largeChords ? _largeChords : _smallChords;
+      return _MediaSizes._(video: Size.zero, height: height);
+    }
+    final videoHeight = min(
+      max(videoMinSide, screen.width * 9 / 16),
+      available - _chordsBelowVideo,
     );
-    return SizedBox(
-      height: height,
-      child: Row(
-        children: [
-          SizedBox(width: max(videoMinSide, screen.width * 0.54), child: video),
-          Expanded(
-            child: Column(
-              children: [
-                Expanded(child: _FittedChords(actions: actions)),
-                SizedBox(
-                  height: min(pillsHeight, height),
-                  child: _StackedPills(actions: actions),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
+    if (videoHeight >= videoMinSide) {
+      return _MediaSizes._(
+        video: Size(screen.width, videoHeight),
+        height: videoHeight + _chordsBelowVideo,
+      );
+    }
+    return _MediaSizes._(
+      video: Size(max(videoMinSide, screen.width * 0.54), videoMinSide),
+      height: videoMinSide,
+      isSideBySide: true,
     );
   }
+
+  static const _largeChords = 72.0;
+  static const _smallChords = 56.0;
+  static const _chordsBelowVideo = 44.0;
+
+  final Size video;
+  final double height;
+  final bool isSideBySide;
 }
 
-class _PillRow extends StatelessWidget {
-  const _PillRow({required this.actions});
-
-  final PracticeActions actions;
+class _NavigationBarSpace extends StatelessWidget {
+  const _NavigationBarSpace();
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: _gap, vertical: 4),
-    child: Row(
-      children: [
-        Expanded(child: MarkerPill(actions: actions)),
-        const SizedBox(width: _gap),
-        Expanded(child: LoopPill(actions: actions)),
-      ],
-    ),
-  );
+  Widget build(BuildContext context) =>
+      SizedBox(height: MediaQuery.paddingOf(context).bottom);
 }
 
-class _StackedPills extends StatelessWidget {
-  const _StackedPills({required this.actions});
+class _AboveBar extends StatelessWidget {
+  const _AboveBar({required this.barSpace, required this.child});
 
-  static double heightFor(BuildContext context) =>
-      2 * SplitPill.heightFor(context) + 3 * _gap;
-
-  final PracticeActions actions;
-
-  @override
-  Widget build(BuildContext context) => _FillOrScroll(
-    minHeight: heightFor(context),
-    child: Padding(
-      padding: const EdgeInsets.all(_gap),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          MarkerPill(actions: actions),
-          LoopPill(actions: actions),
-        ],
-      ),
-    ),
-  );
-}
-
-class _TimelineWithToolbar extends StatelessWidget {
-  const _TimelineWithToolbar({required this.actions});
-
-  static const _toolbarHeight = 60.0;
-  static const _minTimelineHeight = 160.0;
-
-  final PracticeActions actions;
+  final double barSpace;
+  final Widget child;
 
   @override
   Widget build(BuildContext context) {
-    final controller = actions.controller;
-    return Stack(
-      children: [
-        Positioned.fill(
-          bottom: _toolbarHeight,
-          child: _FillOrScroll(
-            minHeight: _minTimelineHeight,
-            child: _Timeline(actions: actions),
-          ),
+    final media = MediaQuery.of(context);
+    double above(double bottom) => max(0, bottom - barSpace);
+    return MediaQuery(
+      data: media.copyWith(
+        padding: media.padding.copyWith(bottom: above(media.padding.bottom)),
+        viewPadding: media.viewPadding.copyWith(
+          bottom: above(media.viewPadding.bottom),
         ),
-        Positioned(
-          left: 0,
-          right: PlayButton.size + 2 * _gap,
-          bottom: 0,
-          height: _toolbarHeight,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-            children: [
-              AddMarkerButton(actions: actions),
-              AddChordButton(actions: actions),
-              SkipButton(controller: controller, forward: false),
-              SkipButton(controller: controller, forward: true),
-            ],
-          ),
+        viewInsets: media.viewInsets.copyWith(
+          bottom: above(media.viewInsets.bottom),
         ),
-        Positioned(
-          right: _gap,
-          bottom: _gap,
-          child: PlayButton(controller: controller),
-        ),
-      ],
+      ),
+      child: child,
     );
   }
 }
 
 class _Timeline extends StatelessWidget {
   const _Timeline({required this.actions});
+
+  static const minHeight = 160.0;
 
   final PracticeActions actions;
 

@@ -167,6 +167,8 @@ class PracticeController extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> returnToSongStart() => seekByUser(Duration.zero);
+
   Future<void> returnToSelectedMarker() async {
     final marker = selectedMarker;
     if (marker == null) return;
