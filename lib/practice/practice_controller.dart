@@ -114,10 +114,9 @@ class PracticeController extends ChangeNotifier {
   Future<void> rehearse(LoopRegion passage) async {
     _passage = passage;
     notifyListeners();
-    if (!_isInside(passage, currentPosition)) {
-      unawaited(_seekTo(passage.start));
-    }
-    if (!isPlaying) await play();
+    final startsOutside = !_isInside(passage, currentPosition);
+    if (!isPlaying) unawaited(play());
+    if (startsOutside) await _seekTo(passage.start);
   }
 
   void stopRehearsing() {
