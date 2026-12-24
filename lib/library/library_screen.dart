@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app/popup_host.dart';
 import '../app/providers.dart';
+import '../app/toast.dart';
 import '../data/song_repository.dart';
 import '../domain/models.dart';
 import '../l10n/app_localizations.dart';
@@ -34,6 +35,7 @@ class LibraryScreen extends ConsumerStatefulWidget {
 class _LibraryScreenState extends ConsumerState<LibraryScreen> {
   late final StreamSubscription<String> _sharedText;
   final _query = TextEditingController();
+  final _toasts = ToastController();
   final _searchFocus = FocusNode();
   bool _opening = false;
   int? _folderId;
@@ -63,6 +65,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
   void dispose() {
     _sharedText.cancel();
     _query.dispose();
+    _toasts.dispose();
     _searchFocus.dispose();
     super.dispose();
   }
@@ -72,7 +75,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     if (!mounted) return;
     final videoId = parseYouTubeVideoId(text);
     if (videoId == null) {
-      _showMessage(AppLocalizations.of(context).librarySharedInvalid);
+      _toasts.show(Toast(AppLocalizations.of(context).librarySharedInvalid));
       return;
     }
     await _popups.waitForTypedInput(
@@ -184,7 +187,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     }
     if (!mounted || !_canOpenSong) return;
     _searchFocus.unfocus();
-    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+    _toasts.hide();
     unawaited(
       Navigator.of(context).push(
         MaterialPageRoute<void>(builder: (_) => PracticeScreen(song: song)),
@@ -352,12 +355,13 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
   void _finish(String message, Undo undo) {
     if (!mounted) return;
     _endSelection();
-    _showMessage(
-      message,
-      action: SnackBarAction(
-        label: AppLocalizations.of(context).libraryUndo,
-        onPressed: () => _reportingFailure(undo),
+    _toasts.show(
+      Toast(
+        message,
+        actionLabel: AppLocalizations.of(context).libraryUndo,
+        onAction: () => _reportingFailure(undo),
       ),
+      keepLonger: MediaQuery.accessibleNavigationOf(context),
     );
   }
 
@@ -409,41 +413,35 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
   }
 
   void _showActionFailed() {
-    if (mounted) _showMessage(AppLocalizations.of(context).libraryActionFailed);
+    if (!mounted) return;
+    _toasts.show(Toast(AppLocalizations.of(context).libraryActionFailed));
   }
-
-  void _showMessage(String message, {SnackBarAction? action}) =>
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(
-          SnackBar(
-            content: Text(message),
-            action: action,
-            persist: false,
-            duration: Duration(seconds: action == null ? 4 : 8),
-          ),
-        );
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final library = ref.watch(libraryProvider);
     final selection = _selection;
+    final hasAddButton = selection == null && !_isSearching;
     return PopScope(
       canPop: selection == null && !_isSearching && _currentFolderId == null,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _goBack();
       },
       child: Scaffold(
-        body: SafeArea(
-          child: switch (library) {
-            AsyncValue(value: final tree?) => _buildLibrary(tree),
-            AsyncValue(hasError: true) => _CenteredNotice(
-              icon: Icons.error_outline,
-              title: l10n.libraryLoadFailed,
-            ),
-            _ => const Center(child: CircularProgressIndicator()),
-          },
+        body: ToastArea(
+          toasts: _toasts,
+          bottomInset: hasAddButton ? 72 : 0,
+          child: SafeArea(
+            child: switch (library) {
+              AsyncValue(value: final tree?) => _buildLibrary(tree),
+              AsyncValue(hasError: true) => _CenteredNotice(
+                icon: Icons.error_outline,
+                title: l10n.libraryLoadFailed,
+              ),
+              _ => const Center(child: CircularProgressIndicator()),
+            },
+          ),
         ),
         bottomNavigationBar: selection == null
             ? null
@@ -454,7 +452,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                     : l10n.libraryEdit,
                 onAction: (action) => _perform(action, selection),
               ),
-        floatingActionButton: selection != null || _isSearching
+        floatingActionButton: !hasAddButton
             ? null
             : FloatingActionButton(
                 tooltip: l10n.libraryAdd,

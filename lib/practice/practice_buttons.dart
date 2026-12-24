@@ -204,7 +204,9 @@ class QuietButton extends StatelessWidget {
     this.highlighted = false,
   });
 
-  final IconData icon;
+  static const _narrowScreen = 360.0;
+
+  final Widget icon;
   final String label;
   final String? tooltip;
   final bool highlighted;
@@ -218,7 +220,10 @@ class QuietButton extends StatelessWidget {
         foregroundColor: highlighted
             ? theme.colorScheme.primary
             : theme.colorScheme.onSurfaceVariant,
-        fixedSize: const Size(56, 52),
+        fixedSize: Size(
+          MediaQuery.sizeOf(context).width < _narrowScreen ? 48 : 56,
+          52,
+        ),
         minimumSize: const Size(48, 48),
         padding: const EdgeInsets.symmetric(horizontal: 2),
         textStyle: theme.textTheme.labelSmall,
@@ -229,7 +234,7 @@ class QuietButton extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 24),
+            IconTheme.merge(data: const IconThemeData(size: 24), child: icon),
             const SizedBox(height: 2),
             Text(label, maxLines: 1),
           ],

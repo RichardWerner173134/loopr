@@ -1,0 +1,40 @@
+{
+  "run": "run-4",
+  "scores": {
+    "clarity": 3,
+    "playability": 4,
+    "timeline": 4,
+    "space": 5,
+    "look": 4
+  },
+  "reasons": {
+    "clarity": "Zwei Tonleitern übereinander, dazu 'Verschoben +3', 'Original E F#m', 'Original beginnt mit A | C', 'Zurücksetzen' und in der Timeline doppelte Akkorde. In Bild 01 heißt die geschriebene Fassung 'Original', in Bild 02 die verschobene. Das verstehe ich nicht auf den ersten Blick.",
+    "playability": "Die Stufen der Leiter sind schmal und dicht an dicht, die Pfeile neben '3 Halbtöne höher' sehr klein. 'A | C' und 'Fertig' sind ausreichend groß.",
+    "timeline": "Die aktuelle Zeile trägt zwei Akkorde je Stelle, die kleinen grauen geschriebenen sind aus Spielabstand kaum lesbar und lenken ab. In Bild 01 und 03 stößt die Zeitmarke 0:53 in den Knopf 'Original'. Die übrigen Zeilen sind sauber.",
+    "space": "Das Panel ist kompakter als eine Kachelwahl und lässt in Bild 02 vier Zeilen stehen. Der Knopf 'Original E F#m' belegt aber viel Breite für eine kaum brauchbare Vorschau.",
+    "look": "Die Doppelleiter läuft rechts aus dem Bild, die Beschriftungen kleben links, die Überlappung bei 0:53 wirkt unfertig. Viele verschiedene Bedienformen liegen nebeneinander."
+  },
+  "tasks": [
+    {
+      "task": "Von A nach C",
+      "success": true,
+      "hesitation": "Notensymbol, dann dreimal den kleinen Pfeil oder die Leiter ziehen, Fertig: 3 bis 5 Schritte. Ich weiß nicht, ob man die Leiter wischen oder antippen soll und welche Zeile sich bewegt."
+    },
+    {
+      "task": "In C geschrieben, ins Original (A)",
+      "success": true,
+      "hesitation": "Notensymbol, bei 'Original beginnt mit' auf A, Fertig: 3 Tipps, falls A angeboten wird. Nur zwei Möglichkeiten (C und A) sind zu sehen, woher sie kommen ist unklar. Sonst muss ich die Leiter schieben."
+    },
+    {
+      "task": "Sehe ich Originalakkorde, und wechseln",
+      "success": false,
+      "hesitation": "In Bild 03 steht 'Verschoben +3', also vermutlich nicht. Der Knopf 'Original E F#m' könnte Anzeige oder Umschalter sein. Ein Tipp darauf, aber ich bin unsicher, weil 'Original' auch die klingende Tonart meinen kann."
+    }
+  ],
+  "best": "Die gekoppelte Spalte A über C zeigt die Verschiebung anschaulich, und die Timeline bleibt dabei weitgehend sichtbar.",
+  "problems": [
+    "'Original' bezeichnet je nach Zustand verschiedene Fassungen.",
+    "Doppelte Akkordbeschriftung macht die aktuelle Zeile unruhig und das Kleine unlesbar.",
+    "Zeitmarke 0:53 überlappt den Umschaltknopf in Bild 01 und berührt ihn auch sonst zu eng."
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "run": "run-1",
+  "scores": {
+    "clarity": 6,
+    "playability": 5,
+    "timeline": 7,
+    "space": 6,
+    "look": 7
+  },
+  "reasons": {
+    "clarity": "Bild 01 ist stark: ein großes gelbes 'Am' mit Stift und 'Ändern', daneben 'Danach Bbmaj7'. Unklar bleibt: In 02 und 03 steht 'A7' blass links in der Detailspur ohne Strich und vor 'D', man weiß nicht, ob das ein Nachbar ist. In 03 gibt es zwei senkrechte Balken mit Punkt (Abspielkopf und Akkordanker) sowie ein nicht erklärtes Band 0:39–0:43. 'b' und 'B' liegen direkt übereinander nahe beieinander und können bei deutscher Schreibweise (H/B) verwirren. 'm7' steht abgetrennt in einer anderen Zeile als 'Moll', '7' und 'maj7'.",
+    "playability": "Gut sind 'Stelle hören' über die volle Breite, die großen Grundton-Tasten und die Transportleiste in 01. Für 'nur die nächsten drei lesen' ist nichts zu tippen. Schwach: Im Editor sind Rückgängig und Papierkorb kleine nackte Symbole direkt nebeneinander und neben 'Fertig', ganz oben im Blatt. Der Löschknopf liegt damit eine Daumenbreite neben Undo. Das Blatt hat rund 20 Ziele, die Tasten C bis B sind schmal. Die Lupe und das Tempo oben rechts in 01 sind mit Instrument schwer erreichbar. In der Timeline sind die Akkorde als Ziele sehr klein, 'D' und 'Am' bei 0:40 liegen fast aufeinander.",
+    "timeline": "In 01 ist die aktuelle Zeile klar vergrößert, Loop gelb markiert, 'Refrain' und '0:51' sind gut lesbar. Abzüge: Die aktuelle Zeile verschiebt 'D' und 'Bbmaj7' in eine höhere Ebene, dadurch liest sich die Folge im Zickzack (D, Am, Bbmaj7). Am nächsten Zeilenpaar ist es ebenso ('Bbmaj7' über 'D' bei 1:00, 'F#m7' bei 1:40). Die Zeile '0:40' zeigt D vor Am, aber der Abstand ist nur wenige Pixel. Das blasse 'Bm' bei 1:40 ist ohne Erklärung.",
+    "space": "01 nutzt die Höhe gut: sieben Zeilen des Songs und große aktuelle Zeile. Dafür nimmt in 03 die graue Fläche 'YouTube-Video' etwa ein Fünftel des Bildes ein, und die Songübersicht schrumpft auf eine einzige Zeile, während die Akkordtasten unten drei Zeilen belegen. Auch beim Verschieben ohne Akkordwechsel bleiben alle Akkordtasten stehen. In 02 ist kein Video zu sehen, in 03 schon: Das Layout springt.",
+    "look": "Warmes Dunkel mit einem einzigen Gelbton, ruhige Abrundungen, konsistente Schrift. Das wirkt wie aus einem Guss. Abzüge: Das Editorblatt ist eine dichte Kachelwand mit drei Formen (Kreise für b und #, Kacheln, Pillen). Die Marken und Balken an der Timeline in 01 (Loop-Linie, die über den rechten Rand hinausläuft bei 0:20, Griff bei 0:51) wirken unruhig."
+  },
+  "tasks": [
+    {
+      "task": "Bild 01: jetzigen und nächste drei Akkorde lesen und einen falschen korrigieren",
+      "success": true,
+      "hesitation": "Jetzt 'Am', danach 'Bbmaj7', 'F#m7', 'A7'. Oben steht nur der erste nächste, die anderen zwei muss ich in der Zeile 0:40 suchen. Korrektur: 1 Tipp auf 'Ändern' für den aktuellen Akkord. Für einen anderen Akkord würde ich ihn in der Timeline antippen, aber nichts zeigt, dass das geht. Während der Song läuft, kann der Akkord unter dem Finger wechseln, bevor ich 'Ändern' treffe."
+    },
+    {
+      "task": "Bild 02: Am bei 0:41 in F#m7 ändern",
+      "success": true,
+      "hesitation": "3 Tipps auf F, #, m7, dann 'Fertig' (4 Tipps). Ich zögere beim Suffix: Erst suche ich bei 'Moll' und '7', 'm7' steht allein links in der dritten Zeile. Unklar ist, ob jeder Tipp sofort gespeichert wird und ob 'Fertig' nötig ist. Bei Tippfolge F vor # entsteht kurz 'Fm'."
+    },
+    {
+      "task": "Bild 03: Akkord etwas vorziehen, Nachbarn nicht verschieben, am Klang prüfen",
+      "success": true,
+      "hesitation": "1 bis 3 Tipps auf '−0,1 s früher', die Stelle läuft schon in Schleife, dann 'Fertig'. 'Eine Spur zu spät' ist damit gut lösbar. Unsicher bin ich, ob man die gelbe Fahne auch ziehen kann (kein Griffhinweis außer dem Punkt) und ob ein Ziehen den Nachbarn 'D' mitnimmt. Dass 'D' stehen bleibt, sagt nichts ausdrücklich."
+    }
+  ],
+  "best": "'Stelle hören' mit '0:39–0:43, wiederholt' zusammen mit den beschrifteten Schritten '−0,1 s früher' und '+0,1 s später': Verschieben und am Klang prüfen geht in einem Blick und mit großen Zielen, ohne Ziehen.",
+  "problems": [
+    "Papierkorb und Rückgängig sind kleine Symbole ohne Beschriftung, dicht nebeneinander und neben 'Fertig' (02, 03). Ein Fehlgriff mit dem Daumen löscht den Akkord.",
+    "Die Akkordqualitäten sind unlogisch verteilt: 'Dur, Moll, 7, maj7' in Zeile zwei, 'm7' erst in Zeile drei. Für F#m7 muss man suchen.",
+    "Die Detailspur ist schwer zu deuten: blasses 'A7' ohne Position, zwei ähnliche Balken mit Punkt (Abspielkopf und Akkordanker) in 03 und eine große YouTube-Fläche, die in 03 die Songübersicht auf eine Zeile drückt, während sie in 02 fehlt."
+  ]
+}

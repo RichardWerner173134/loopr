@@ -3,18 +3,19 @@ import 'package:material_ui/material_ui.dart';
 import '../app/popup_host.dart';
 import '../domain/models.dart';
 import '../l10n/app_localizations.dart';
+import '../app/toast.dart';
 import '../timeline/chord_widgets.dart';
 import '../timeline/sheet_timeline.dart';
+import 'key_sheet.dart';
 import 'loop_edges.dart';
 import 'loop_sheets.dart';
 import 'marker_sheets.dart';
 import 'practice_controller.dart';
 import 'practice_format.dart';
-import 'practice_notice.dart';
 import 'practice_sheets.dart';
 import 'speed_sheet.dart';
 
-enum _PopupButton { speed, markers, loops, chord }
+enum _PopupButton { speed, key, markers, loops, chord }
 
 enum PlaceList { markers, loops }
 
@@ -23,19 +24,20 @@ enum PopupReach { aboveBar, overShortBar, overBar }
 class PracticeActions {
   PracticeActions({
     required this.controller,
-    required this.notices,
+    required this.toasts,
     required this.sheetNavigator,
     required this.popups,
     required this.timeline,
   });
 
   final PracticeController controller;
-  final PracticeNoticeController notices;
+  final ToastController toasts;
   final GlobalKey<NavigatorState> sheetNavigator;
   final PopupHost popups;
   final SheetTimelineController timeline;
   final openList = ValueNotifier<PlaceList?>(null);
   final popupReach = ValueNotifier(PopupReach.aboveBar);
+  final timelineCover = ValueNotifier<double>(0);
 
   Object? _latestPopup;
 
@@ -46,6 +48,7 @@ class PracticeActions {
   void dispose() {
     openList.dispose();
     popupReach.dispose();
+    timelineCover.dispose();
   }
 
   Future<T?> _show<T>(
@@ -61,11 +64,13 @@ class PracticeActions {
       onGone: () {
         if (_latestPopup == popup && _isOpen) {
           popupReach.value = PopupReach.aboveBar;
+          timelineCover.value = 0;
         }
       },
       open: (context) {
         _latestPopup = popup;
         popupReach.value = reach;
+        timelineCover.value = 0;
         return open(context);
       },
     );
@@ -93,10 +98,20 @@ class PracticeActions {
     reach: PopupReach.overShortBar,
   );
 
+  Future<void> chooseKey() => _show(
+    (context) => showKeySheet(
+      context,
+      controller: controller,
+      coveredHeight: timelineCover,
+    ),
+    button: _PopupButton.key,
+    reach: PopupReach.aboveBar,
+  );
+
   Future<void> addMarker() async {
     final marker = await controller.addMarker();
     if (marker == null || !_isOpen) return;
-    _showNotice(
+    _showToast(
       _l10n.practiceMarkerAdded(formatTime(_l10n, marker.position)),
       actionLabel: _l10n.practiceMarkerName,
       onAction: () => renameMarker(marker),
@@ -241,8 +256,11 @@ class PracticeActions {
 
   Future<void> addChord() async {
     final position = controller.currentPosition;
+    final version = controller.shownVersion;
     final symbol = await _pickChord(button: _PopupButton.chord);
-    if (symbol != null && _isOpen) await controller.addChord(position, symbol);
+    if (symbol != null && _isOpen) {
+      await controller.addChord(position, symbol, version: version);
+    }
   }
 
   Future<ChordSymbol?> _pickChord({
@@ -268,14 +286,20 @@ class PracticeActions {
     if (!_isOpen) return;
     switch (action) {
       case EntryAction.edit:
-        final symbol = await _pickChord(initial: chord.chord);
+        final version = controller.shownVersion;
+        final current = controller.chords
+            .where((other) => other.id == chord.id)
+            .firstOrNull;
+        final symbol = await _pickChord(initial: (current ?? chord).chord);
         if (symbol != null && _isOpen) {
-          await controller.changeChord(chord.id!, symbol);
+          await controller.changeChord(chord.id!, symbol, version: version);
         }
       case EntryAction.delete:
+        final written = controller.writtenChord(chord.id!);
+        if (written == null) return;
         _showUndo(
           _l10n.practiceChordDeleted(chord.chord.label),
-          () => controller.restoreChord(chord),
+          () => controller.restoreChord(written),
         );
         await controller.deleteChord(chord.id!);
       case null:
@@ -284,14 +308,14 @@ class PracticeActions {
   }
 
   void _showUndo(String text, VoidCallback undo) =>
-      _showNotice(text, actionLabel: _l10n.practiceUndo, onAction: undo);
+      _showToast(text, actionLabel: _l10n.practiceUndo, onAction: undo);
 
-  void _showNotice(
+  void _showToast(
     String text, {
     required String actionLabel,
     required VoidCallback onAction,
-  }) => notices.show(
-    PracticeNotice(text, actionLabel: actionLabel, onAction: onAction),
+  }) => toasts.show(
+    Toast(text, actionLabel: actionLabel, onAction: onAction),
     keepLonger: MediaQuery.accessibleNavigationOf(_context),
   );
 }

@@ -215,6 +215,14 @@ class FakeRepository implements SongRepository {
     return _storeLoop(loop);
   }
 
+  final transpositions = <Transposition>[];
+
+  @override
+  Future<void> saveTransposition(int songId, Transposition changed) async {
+    _failIfRequested();
+    transpositions.add(changed);
+  }
+
   @override
   Future<int> saveChord(ChordEvent chord) async {
     _failIfRequested();

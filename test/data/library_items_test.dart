@@ -189,4 +189,29 @@ void main() {
     expect(await places(), initial);
     expect(await practiceData(wonderwall), before);
   });
+
+  test('the key of a song is kept, copied and restored', () async {
+    const transposition = Transposition(
+      written: ChordVersion.mine,
+      shown: ChordVersion.original,
+      semitones: -3,
+    );
+    final id = await addSong('in C');
+    Future<List<Song>> both() async => [
+      ...(await songs()).where((song) => song.title.startsWith('in C')),
+    ];
+    expect((await both()).single.transposition, isNull);
+    await repository.saveTransposition(id, transposition);
+    await copy(LibraryItems(songIds: {id}), null);
+    expect((await both()).map((song) => song.transposition), [
+      transposition,
+      transposition,
+    ]);
+    final undo = await repository.deleteItems(LibraryItems(songIds: {id}));
+    await undo();
+    expect(
+      (await songs()).firstWhere((song) => song.id == id).transposition,
+      transposition,
+    );
+  });
 }

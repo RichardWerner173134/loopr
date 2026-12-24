@@ -1,0 +1,42 @@
+{
+  "run": "run-2",
+  "scores": {
+    "clarity": 6,
+    "playability": 6,
+    "timeline": 6,
+    "space": 5,
+    "look": 7
+  },
+  "reasons": {
+    "clarity": "Der jetzige Akkord (groß, gold), 'Danach Bbmaj7' und 'Ändern' sind in Bild 01 sofort klar, ebenso Name/Zeitpunkt und 'Ziehen bewegt nur F#m7'. Unklar bleiben das graue 'Bm' bei 1:40, die zwei Höhen der Akkorde (D und Bbmaj7 oben, Am tiefer) und der Umschalter 'Original D Bm G / Ich spiele C Am F'. In Bild 03 erscheint plötzlich ein Videofeld, und der senkrechte Abspielstrich im Zoom sieht wie eine Akkordmarke aus.",
+    "playability": "Gut sind die Grundtontasten, die Qualitätstasten, die vier Zeitschritt-Tasten und die sehr große Taste 'Stelle hören'. Dagegen liegt 'Ändern' oben links, am weitesten vom Daumen weg. Der Ziehgriff in Bild 03 ist ein kleiner Kreis. 'Löschen' sitzt direkt neben der meistgenutzten Hörtaste, und ein Rückgängig ist nirgends zu sehen.",
+    "timeline": "Die vergrößerte Zeile 0:40 mit Füllstand im Am, Abspielmarke und Loop-Ende 0:51 liest sich sehr gut, auch Intro, Refrain, Strophe 2 und Solo. Die übrigen Zeilen sind aber klein, die Zeitangaben links blass. Die versetzten Akkordhöhen bringen die Lesefolge durcheinander. Der Loop ist nur als dickere gelbe Linie gezeichnet, die am rechten Rand von Zeile 0:20 aus dem Raster läuft.",
+    "space": "Bild 01 nutzt den Platz ordentlich, hat aber den jetzigen Akkord doppelt (oben 'Am' und in der Zeile 'Am'). In Bild 03 belegt das leere Videofeld rund ein Fünftel der Höhe. Von der Timeline bleiben nur zwei Zeilen, und der Zoom wird auf einen schmalen Streifen gedrängt.",
+    "look": "Ruhige, warme Dunkelpalette mit einem konsequent eingesetzten Goldton, saubere Rundungen und klare Typografie. Abzüge für die gedrängte Kopfzone (Akkordkasten, 'Danach', Umschalter), für Akkordfähnchen, die mit den Marken und Strichen der Nachbarn eng zusammenstoßen, und für den harten Bruch durch den grauen Videoblock."
+  },
+  "tasks": [
+    {
+      "task": "Jetzigen und nächste drei Akkorde lesen und Korrekturweg nennen (Bild 01)",
+      "success": true,
+      "hesitation": "Gelesen: Am, dann Bbmaj7, F#m7, A7. Oben steht nur der erste Folgeakkord, die anderen muss ich aus der Zeile holen, und wegen der zwei Höhen springt das Auge. Korrektur: 1 Tipp auf 'Ändern' oben links. Ich zögere, ob das noch Am trifft, wenn der Song weiterläuft und der Akkord inzwischen gewechselt hat. Ob ich auch einen Akkord in der Timeline antippen kann, ist nicht erkennbar."
+    },
+    {
+      "task": "Am bei 0:41 zu F#m7 machen (Bild 02)",
+      "success": true,
+      "hesitation": "3 Tipps (F, #, m7) und 'Fertig', also 4. Kurzes Zögern: '#' steht abgesetzt links unter C statt bei den Grundtönen, und ich frage mich, ob 'Moll' zusätzlich zu 'm7' aktiv bleiben muss. Ob die Änderung sofort gilt oder erst mit 'Fertig', ist nicht zu sehen. 'Stelle hören' spielt nur 0:39–0:43, obwohl der Akkord bis etwa 0:46 gilt."
+    },
+    {
+      "task": "Akkord etwas vorziehen, Nachbarn nicht verschieben, am Klang prüfen (Bild 03)",
+      "success": true,
+      "hesitation": "Aus Bild 02 1 Tipp auf 'Zeitpunkt', dann 1 bis 3 Mal '−0,1 s früher', hören, 'Fertig'. Die Stelle läuft schon wiederholt, und 'Ziehen bewegt nur F#m7' beruhigt. Ich zögere, ob das auch für die Schritttasten gilt. Außerdem liest sich 'Stelle läuft' eher als Statusanzeige denn als Pausentaste, und der alte Zeitpunkt wird nicht angezeigt, also weiß ich nach mehreren Tipps nicht, wie weit ich verschoben habe."
+    }
+  ],
+  "best": "Der Zeitpunkt-Editor mit gezoomtem Ausschnitt, klar beschrifteten Schritten '−0,1 s früher' und '+0,1 s später' und der wiederholt laufenden Stelle: verschieben und sofort hören, ohne den Bildschirm zu wechseln.",
+  "problems": [
+    "Bild 03: Das Videofeld taucht nur in diesem Zustand auf, verschiebt das ganze Layout und lässt von der Timeline nur zwei Zeilen übrig.",
+    "Kein Rückgängig oder Abbrechen und kein Ausgangswert sichtbar, obwohl 'Löschen' direkt neben 'Stelle hören' liegt und Änderungen beim Tippen mit Instrument leicht danebengehen.",
+    "Die Akkorde in der Timeline stehen auf zwei Höhen (D, Am, Bbmaj7 in Zeile 0:40). Beim schnellen Blick ist die Reihenfolge nicht sofort eindeutig, und 'Danach' zeigt nur einen Folgeakkord.",
+    "'Ändern' hängt am laufenden Akkord oben links: schlecht erreichbar, und das Ziel kann unter dem Finger wechseln.",
+    "Der Hörausschnitt 0:39–0:43 passt zum Prüfen des Einsatzes, ist aber zum Prüfen des Akkordnamens zu kurz, weil er mitten im Akkord abbricht."
+  ]
+}

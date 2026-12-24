@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../data/song_repository.dart';
+import '../domain/chord_naming.dart';
 import '../domain/models.dart';
 import '../player/player_port.dart';
 import 'optimistic_list.dart';
@@ -72,6 +73,8 @@ class PracticeController extends ChangeNotifier {
   int? _selectedLoopId;
   bool _loopEnabled = false;
   Duration? _pendingLoopStart;
+  late Transposition? _transposition = song.transposition;
+  (List<ChordEvent>, Transposition?, List<ChordEvent>)? _namedChords;
 
   PlayerPort get player => _player;
   PlayerSnapshot get snapshot => _player.state.value;
@@ -82,7 +85,108 @@ class PracticeController extends ChangeNotifier {
   List<LoopRegion> get loops =>
       _loops.values.map(_resolved).toList()
         ..sort((a, b) => a.start.compareTo(b.start));
-  List<ChordEvent> get chords => _chords.values;
+  List<ChordEvent> get chords {
+    final written = _chords.values;
+    if (_namedChords case (final from, final transposition, final named)
+        when identical(from, written) && transposition == _transposition) {
+      return named;
+    }
+    final named = List<ChordEvent>.unmodifiable([
+      for (final event in written)
+        event.copyWith(chord: _nameIn(shownVersion, event.chord)),
+    ]);
+    _namedChords = (written, _transposition, named);
+    return named;
+  }
+
+  ChordEvent? writtenChord(int id) => _chords.byId(id);
+
+  Transposition? get transposition => _transposition;
+  int get semitones => _transposition?.semitones ?? 0;
+  bool get isTransposed => semitones != 0 && _chords.values.isNotEmpty;
+  ChordVersion get writtenVersion =>
+      _transposition?.written ?? ChordVersion.original;
+  ChordVersion get shownVersion =>
+      _transposition?.shown ?? ChordVersion.original;
+
+  ChordNaming get _writtenNaming =>
+      ChordNaming.fitting([for (final event in _chords.values) event.chord]);
+
+  ChordSymbol _shifted(ChordSymbol written, int semitones) => transposed(
+    written,
+    semitones,
+    naming: _writtenNaming.shiftedBy(semitones),
+  );
+
+  ChordSymbol _nameIn(ChordVersion version, ChordSymbol written) =>
+      _shifted(written, _transposition?.semitonesTo(version) ?? 0);
+
+  ChordSymbol _asWritten(ChordSymbol symbol, ChordVersion version) =>
+      transposed(
+        symbol,
+        -(_transposition?.semitonesTo(version) ?? 0),
+        naming: _writtenNaming,
+      );
+
+  ChordSymbol? get firstWrittenChord => _chords.values.firstOrNull?.chord;
+
+  ChordSymbol? firstChordShiftedBy(int semitones) {
+    final first = firstWrittenChord;
+    return first == null ? null : _shifted(first, semitones);
+  }
+
+  List<ChordSymbol> firstChordsIn(ChordVersion version) =>
+      {for (final event in _chords.values) event.chord}
+          .take(3)
+          .map((chord) => _nameIn(version, chord))
+          .toList();
+
+  void showVersion(ChordVersion version) {
+    final transposition = _transposition;
+    if (transposition == null || transposition.shown == version) return;
+    unawaited(_setTransposition(transposition.copyWith(shown: version)));
+  }
+
+  void setWrittenVersion(ChordVersion written) {
+    final wasShowingWritten = shownVersion == writtenVersion;
+    if (_transposition != null && written == writtenVersion) return;
+    unawaited(
+      _setTransposition(
+        Transposition(
+          written: written,
+          shown: wasShowingWritten ? written : written.other,
+          semitones: semitones,
+        ),
+      ),
+    );
+  }
+
+  void transposeBy(int semitones) {
+    final transposition = _transposition;
+    if (transposition == null) return;
+    unawaited(
+      _setTransposition(
+        transposition.copyWith(
+          semitones: nearestShift(semitones),
+          shown: transposition.written.other,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _setTransposition(Transposition changed) async {
+    if (changed == _transposition) return;
+    final before = _transposition;
+    _transposition = changed;
+    notifyListeners();
+    final saved = await _write(
+      () => _repository.saveTransposition(song.id!, changed),
+    );
+    if (saved || _transposition != changed) return;
+    _transposition = before;
+    _notifyUnlessDisposed();
+  }
+
   LoopRegion? get selectedLoop {
     final loop = loopById(_selectedLoopId) ?? _loops.latest;
     return loop == null ? null : _resolved(loop);
@@ -411,32 +515,52 @@ class PracticeController extends ChangeNotifier {
       loop.markerIdOf(edge) == null &&
       loop.positionOf(edge).inMilliseconds == marker.position.inMilliseconds;
 
-  Future<void> addChord(Duration position, ChordSymbol symbol) async {
+  Future<void> addChord(
+    Duration position,
+    ChordSymbol symbol, {
+    ChordVersion? version,
+  }) async {
+    final namedIn = version ?? shownVersion;
     final existing = _nearest<ChordEvent>(
       chords,
       position,
       (item) => item.position,
     );
-    if (existing != null) return changeChord(existing.id!, symbol);
+    if (existing != null) {
+      return changeChord(existing.id!, symbol, version: namedIn);
+    }
     await _insertChord(
-      ChordEvent(songId: song.id!, position: position, chord: symbol),
+      ChordEvent(
+        songId: song.id!,
+        position: position,
+        chord: _asWritten(symbol, namedIn),
+      ),
     );
   }
 
-  Future<void> moveChord(ChordEvent chord) => _update(
-    _chords,
-    chord.id!,
-    chord.copyWith(position: _clampToSong(chord.position)),
-    _repository.saveChord,
-  );
-
-  Future<void> changeChord(int id, ChordSymbol symbol) async {
-    final chord = _chords.byId(id);
+  Future<void> moveChord(ChordEvent moved) async {
+    final chord = _chords.byId(moved.id);
     if (chord == null) return;
     await _update(
       _chords,
+      chord.id!,
+      chord.copyWith(position: _clampToSong(moved.position)),
+      _repository.saveChord,
+    );
+  }
+
+  Future<void> changeChord(
+    int id,
+    ChordSymbol symbol, {
+    ChordVersion? version,
+  }) async {
+    final chord = _chords.byId(id);
+    final namedIn = version ?? shownVersion;
+    if (chord == null || _nameIn(namedIn, chord.chord) == symbol) return;
+    await _update(
+      _chords,
       id,
-      chord.copyWith(chord: symbol),
+      chord.copyWith(chord: _asWritten(symbol, namedIn)),
       _repository.saveChord,
     );
   }

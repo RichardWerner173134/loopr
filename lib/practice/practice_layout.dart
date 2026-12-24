@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../app/toast.dart';
 import '../l10n/app_localizations.dart';
 import '../timeline/chord_widgets.dart';
 import '../timeline/sheet_timeline.dart';
@@ -9,6 +10,7 @@ import 'control_bar.dart';
 import 'practice_actions.dart';
 import 'practice_header.dart';
 import 'sheet_host.dart';
+import 'version_switch.dart';
 
 class PracticeLayout extends StatelessWidget {
   const PracticeLayout({
@@ -24,6 +26,7 @@ class PracticeLayout extends StatelessWidget {
   static const _enoughForLists = 120.0;
   static const _enoughForSheets = 240.0;
   static const _comfortableTimeline = 280.0;
+  static const _chordsBelowVideo = 44.0;
 
   final PracticeActions actions;
   final Widget? video;
@@ -52,6 +55,9 @@ class PracticeLayout extends StatelessWidget {
       screen,
       available: available - _comfortableTimeline,
       videoMinSide: video == null ? null : videoMinSide,
+      chordsBelowVideo: actions.controller.isTransposed
+          ? VersionSwitch.height + 4
+          : _chordsBelowVideo,
     );
     return Column(
       children: [
@@ -63,7 +69,7 @@ class PracticeLayout extends StatelessWidget {
             children: [
               if (video case final video?)
                 SizedBox.fromSize(size: media.video, child: video),
-              Expanded(child: _FittedChords(actions: actions)),
+              Expanded(child: _ChordsAndVersion(actions: actions)),
             ],
           ),
         ),
@@ -132,7 +138,9 @@ class PracticeLayout extends StatelessWidget {
       _buildHost(
         context,
         barSpace: sheetsCoverBar ? 0 : _barSpace(context, width),
-        barWithin: sheetsCoverBar,
+        barHeightWithin: sheetsCoverBar
+            ? ControlBar.heightFor(context, width)
+            : 0,
       ),
       if (!sheetsCoverBar) ...[
         ControlBar(actions: actions),
@@ -144,22 +152,26 @@ class PracticeLayout extends StatelessWidget {
   Widget _buildHost(
     BuildContext context, {
     required double barSpace,
-    bool barWithin = false,
+    double barHeightWithin = 0,
   }) => Expanded(
     child: _AboveBar(
       barSpace: barSpace,
-      child: SheetHost(
-        navigatorKey: actions.sheetNavigator,
-        child: Column(
-          children: [
-            Expanded(
-              child: _FillOrScroll(
-                minHeight: _Timeline.minHeight,
-                child: _Timeline(actions: actions),
+      child: ToastArea(
+        toasts: actions.toasts,
+        bottomInset: barHeightWithin,
+        child: SheetHost(
+          navigatorKey: actions.sheetNavigator,
+          child: Column(
+            children: [
+              Expanded(
+                child: _FillOrScroll(
+                  minHeight: _Timeline.minHeight,
+                  child: _Timeline(actions: actions),
+                ),
               ),
-            ),
-            if (barWithin) ControlBar(actions: actions),
-          ],
+              if (barHeightWithin > 0) ControlBar(actions: actions),
+            ],
+          ),
         ),
       ),
     ),
@@ -175,7 +187,7 @@ class PracticeLayout extends StatelessWidget {
             children: [
               if (video case final video?)
                 SizedBox(height: videoMinSide, child: video),
-              Expanded(child: _FittedChords(actions: actions)),
+              Expanded(child: _ChordsAndVersion(actions: actions)),
             ],
           ),
         ),
@@ -204,6 +216,7 @@ class _MediaSizes {
     Size screen, {
     required double available,
     required double? videoMinSide,
+    required double chordsBelowVideo,
   }) {
     if (videoMinSide == null) {
       final height = available >= _largeChords ? _largeChords : _smallChords;
@@ -211,12 +224,12 @@ class _MediaSizes {
     }
     final videoHeight = min(
       max(videoMinSide, screen.width * 9 / 16),
-      available - _chordsBelowVideo,
+      available - chordsBelowVideo,
     );
     if (videoHeight >= videoMinSide) {
       return _MediaSizes._(
         video: Size(screen.width, videoHeight),
-        height: videoHeight + _chordsBelowVideo,
+        height: videoHeight + chordsBelowVideo,
       );
     }
     return _MediaSizes._(
@@ -228,7 +241,6 @@ class _MediaSizes {
 
   static const _largeChords = 72.0;
   static const _smallChords = 56.0;
-  static const _chordsBelowVideo = 44.0;
 
   final Size video;
   final double height;
@@ -272,6 +284,7 @@ class _Timeline extends StatelessWidget {
   const _Timeline({required this.actions});
 
   static const minHeight = 160.0;
+  static const _leastUncovered = 100.0;
 
   final PracticeActions actions;
 
@@ -279,21 +292,32 @@ class _Timeline extends StatelessWidget {
   Widget build(BuildContext context) {
     final controller = actions.controller;
     if (controller.isLoading) return const _Loading();
-    return SheetTimeline(
-      controller: actions.timeline,
-      duration: controller.duration,
-      position: controller.player.position,
-      isPlaying: controller.wantsToPlay,
-      markers: controller.markers,
-      chords: controller.chords,
-      activeLoop: controller.activeLoop,
-      pendingLoopStart: controller.pendingLoopStart,
-      onSeek: controller.seekByUser,
-      onMarkerMoved: controller.moveMarker,
-      onMarkerLongPress: actions.editMarker,
-      onLoopChanged: controller.moveLoopEdges,
-      onChordMoved: controller.moveChord,
-      onChordLongPress: actions.editChord,
+    return ValueListenableBuilder(
+      valueListenable: actions.timelineCover,
+      builder: (context, cover, timeline) => LayoutBuilder(
+        builder: (context, constraints) => Padding(
+          padding: EdgeInsets.only(
+            bottom: min(cover, max(0, constraints.maxHeight - _leastUncovered)),
+          ),
+          child: timeline,
+        ),
+      ),
+      child: SheetTimeline(
+        controller: actions.timeline,
+        duration: controller.duration,
+        position: controller.player.position,
+        isPlaying: controller.wantsToPlay,
+        markers: controller.markers,
+        chords: controller.chords,
+        activeLoop: controller.activeLoop,
+        pendingLoopStart: controller.pendingLoopStart,
+        onSeek: controller.seekByUser,
+        onMarkerMoved: controller.moveMarker,
+        onMarkerLongPress: actions.editMarker,
+        onLoopChanged: controller.moveLoopEdges,
+        onChordMoved: controller.moveChord,
+        onChordLongPress: actions.editChord,
+      ),
     );
   }
 }
@@ -312,6 +336,38 @@ class _FillOrScroll extends StatelessWidget {
             child: SizedBox(height: minHeight, child: child),
           ),
   );
+}
+
+class _ChordsAndVersion extends StatelessWidget {
+  const _ChordsAndVersion({required this.actions});
+
+  static const _enoughForBothInOneRow = 300.0;
+
+  final PracticeActions actions;
+
+  @override
+  Widget build(BuildContext context) {
+    final chords = _FittedChords(actions: actions);
+    if (!actions.controller.isTransposed) return chords;
+    final versions = VersionSwitch(controller: actions.controller);
+    return LayoutBuilder(
+      builder: (context, constraints) =>
+          constraints.maxWidth >= _enoughForBothInOneRow
+          ? Row(
+              children: [
+                Expanded(child: chords),
+                versions,
+                const SizedBox(width: 8),
+              ],
+            )
+          : Column(
+              children: [
+                Expanded(child: chords),
+                Padding(padding: const EdgeInsets.all(4), child: versions),
+              ],
+            ),
+    );
+  }
 }
 
 class _FittedChords extends StatelessWidget {

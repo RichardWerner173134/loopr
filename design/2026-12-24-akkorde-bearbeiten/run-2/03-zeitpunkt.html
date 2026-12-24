@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=412"><title>Loopr – Zeitpunkt ändern</title>
+<style>
+html,body{margin:0;background:#17130c}
+body{width:412px;height:915px;overflow:hidden}
+svg{display:block;font-family:Roboto,"Segoe UI",system-ui,sans-serif}
+.t{fill:#ece3d4}.m{fill:#b5aa98}.g{fill:#ebc06a}.b{font-weight:700}.s{font-weight:500}.h{font-weight:600}.mid{text-anchor:middle}
+.i{fill:none;stroke:#d8cebd;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.key{fill:#3b3326}.sel{fill:#f8dc9a}.hit{fill:transparent}
+.time{fill:#a89d8b;font-size:13px;text-anchor:end}
+.now{fill:#fff8ea;font-size:15px;font-weight:700;text-anchor:end}
+.c{fill:#ece3d4;font-size:20px;font-weight:600}
+.big{fill:#ece3d4;font-size:30px;font-weight:600}
+.kl{fill:#ebc06a;font-size:17px;font-weight:700}
+.ln{fill:#6b614f}.d{fill:#2c2004}
+.ch{fill:none;stroke:#2c2004;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.tk{fill:#b5aa98;font-size:13px;text-anchor:middle}
+.on{fill:#2c2004;font-weight:700}
+</style></head><body>
+<svg width="412" height="915" viewBox="0 0 412 915">
+<defs><path id="line" d="M52 0h345v2H52zM223.500 2h2v4h-2z"/></defs>
+<rect width="412" height="915" fill="#17130c"/>
+<!-- Statusleiste -->
+<text x="14" y="17" class="t s" font-size="13">19:44</text>
+<path d="M348 17h2v-3h-2zM352 17h2v-6h-2zM356 17h2v-9h-2z" class="t"/><rect x="368" y="8" width="20" height="10" rx="3" class="t"/><rect x="389" y="11" width="2" height="4" class="t"/>
+<!-- Kopf -->
+<path class="i" d="M32 52H17M24 45l-7 7 7 7"/>
+<text x="56" y="48" class="t s" font-size="18">Nachtbus nach Köln</text>
+<text x="56" y="70" class="t s" font-size="16">0:40 <tspan class="m" font-weight="400">/ 2:40</tspan></text>
+<path class="i" transform="translate(-116 -166)" d="M392 228l-6-6M382 211a7 7 0 1 0 .01 0zM382 215v6M379 218h6"/>
+<g role="button" aria-expanded="false" aria-label="Tonart einstellen"><rect class="hit" x="298" y="29" width="52" height="49"/>
+ <ellipse cx="315" cy="52" rx="4.500" ry="3.700" fill="#d8cebd"/><path class="i" d="M318.500 52V38M331 38v15M327.500 41.500l3.500-3.500 3.500 3.500M327.500 49.500l3.500 3.500 3.500-3.500"/>
+ <text x="324" y="72" class="m mid" font-size="12">Tonart</text>
+</g>
+<path class="i" d="M371 55a10 10 0 1 1 18 0zM380 50l4-5"/><text x="380" y="72" class="m mid" font-size="12">0,8×</text>
+<!-- Video 412 x 200 -->
+<rect y="80" width="412" height="200" fill="#3a3a3a"/><text x="206" y="186" class="mid" font-size="16" fill="#ededed">YouTube-Video</text>
+
+<!-- Akkordzeile -->
+<text x="71" y="322" class="g b mid" font-size="38">D</text>
+<text x="144" y="300" class="m" font-size="13">Danach</text><text x="144" y="323" class="t" font-size="20">F#m7</text>
+<g transform="translate(220 285)">
+ <rect width="184" height="46" rx="23" fill="#282319"/><rect width="92" height="46" rx="23" fill="#54482f"/>
+ <g role="radio" aria-checked="true" aria-label="Original, sichtbar"><rect class="hit" y="-1" width="92" height="48"/>
+  <text x="46" y="19" class="g b mid" font-size="13">Original</text><text x="46" y="37" class="t h mid" font-size="14" word-spacing="2">D Bm G</text>
+ </g>
+ <g role="radio" aria-checked="false" aria-label="Ich spiele anzeigen"><rect class="hit" x="92" y="-1" width="92" height="48"/>
+  <text x="138" y="19" class="m mid" font-size="13">Ich spiele</text><text x="138" y="37" class="m mid" font-size="14" word-spacing="2">C Am F</text>
+ </g>
+</g>
+
+<!-- Timeline: grosse Zeile und die nächste -->
+<g transform="translate(0 334)">
+ <text x="42" y="103" class="now">0:40</text>
+ <use href="#line" y="98" class="ln"/>
+ <rect x="46" y="96.500" width="196" height="5" class="g"/>
+ <path d="M55.500 34h2v63h-2zM164 38h2v59h-2zM241.750 78h2v19h-2zM336.600 78h2v19h-2z" class="t"/>
+ <path d="M69 60h3v38h-3z" class="sel"/><rect x="69" y="38" width="91" height="43" rx="10" class="sel"/>
+ <text x="55.500" y="28" class="big">D</text><text x="164" y="28" class="big">Bbmaj7</text>
+ <text x="76" y="71" font-size="30" class="on">F#m7</text>
+ <text x="241.750" y="71" class="big">F#m7</text><text x="336.600" y="71" class="big">A7</text>
+ <rect x="60.400" y="84" width="4" height="25" rx="2" fill="#fff8ea"/><circle cx="62.400" cy="111" r="6" fill="#fff8ea"/>
+ <path d="M241.750 99h13a13 13 0 1 1-13 13z" class="g"/><path class="ch" d="M251.750 108l-4 4 4 4M257.750 108l4 4-4 4"/><text x="275" y="118" class="kl">0:51</text>
+</g>
+<g transform="translate(0 470)">
+ <text x="42" y="58" class="time">1:00</text><use href="#line" y="53" class="ln"/>
+ <path d="M52 47h2v6h-2zM138.250 26h2v27h-2zM198.600 47h2v6h-2zM293.500 47h2v6h-2z" class="t"/>
+ <text x="52" y="43" class="c">D</text><text x="138.250" y="20" class="c">Bbmaj7</text><text x="198.600" y="43" class="c">F#m7</text><text x="293.500" y="43" class="c">G</text>
+</g>
+
+<!-- Bearbeitungsfeld -->
+<path d="M0 571a20 20 0 0 1 20-20H392a20 20 0 0 1 20 20V867H0z" fill="#262117"/>
+<!-- Nachbarn | Name oder Zeitpunkt | Fertig -->
+<rect x="8" y="559" width="100" height="52" rx="16" class="key"/><rect x="57.500" y="573" width="1" height="24" fill="#6b614f"/>
+<g role="button" aria-label="Vorheriger Akkord"><rect class="hit" x="8" y="559" width="50" height="52"/><path class="i" d="M36 578l-7 7 7 7"/></g>
+<g role="button" aria-label="Nächster Akkord"><rect class="hit" x="58" y="559" width="50" height="52"/><path class="i" d="M80 578l7 7-7 7"/></g>
+<rect x="116" y="559" width="192" height="52" rx="26" fill="#17130c"/><rect x="212" y="559" width="96" height="52" rx="26" fill="#54482f"/>
+<g role="tab" aria-selected="false" aria-label="Name, F#m7"><rect class="hit" x="116" y="559" width="96" height="52"/><text x="164" y="578" class="m mid" font-size="13">Name</text><text x="164" y="601" class="t h mid" font-size="20">F#m7</text></g>
+<g role="tab" aria-selected="true" aria-label="Zeitpunkt, 0:41,0"><rect class="hit" x="212" y="559" width="96" height="52"/><text x="260" y="578" class="t mid" font-size="13">Zeitpunkt</text><text x="260" y="601" class="g b mid" font-size="20">0:41,0</text></g>
+<g role="button" aria-label="Fertig"><rect x="317" y="560" width="86" height="50" rx="25" fill="none" stroke="#ebc06a" stroke-width="2"/><text x="360" y="591" class="g h mid" font-size="17">Fertig</text></g>
+
+<!-- Lupe: 6 Sekunden, 57,5 px je Sekunde. Helle Fläche = schon gespielt -->
+<g role="slider" aria-label="F#m7 verschieben" aria-valuetext="0:41,0">
+<rect x="109.500" y="619" width="230" height="69" fill="#332c1e"/>
+<rect x="109.500" y="619" width="92" height="69" fill="#51472f"/><rect x="200.500" y="619" width="2" height="69" fill="#fff8ea"/>
+<path d="M52 688h345v2H52z" class="ln"/>
+<path d="M52 690h2v6h-2zM109.500 690h2v6h-2zM167 690h2v6h-2zM282 690h2v6h-2zM339.500 690h2v6h-2zM395 690h2v6h-2z" class="ln"/>
+<text x="110.500" y="718" class="tk">0:39</text><text x="168" y="718" class="tk">0:40</text><text x="225.500" y="718" class="tk">0:41</text><text x="283" y="718" class="tk">0:42</text><text x="340.500" y="718" class="tk">0:43</text>
+<path d="M178.500 641h2v47h-2z" class="t"/><text x="178.500" y="636" class="c">D</text>
+<text x="224.500" y="634" class="t" font-size="13">Ziehen bewegt nur F#m7</text>
+<path d="M224 655h3v34h-3z" class="sel"/><rect x="224" y="640" width="88" height="34" rx="8" class="sel"/><text x="232" y="666" class="on" font-size="26">F#m7</text>
+<circle cx="225.500" cy="689" r="14" class="sel"/><path class="ch" d="M222.500 685l-4 4 4 4M228.500 685l4 4-4 4"/>
+</g>
+
+<!-- Schritte -->
+<g role="button" aria-label="Eine halbe Sekunde früher"><rect x="8" y="731" width="68" height="56" rx="14" class="key"/><text x="42" y="756" class="t h mid" font-size="17">−0,5 s</text><text x="42" y="775" class="m mid" font-size="13">früher</text></g>
+<g role="button" aria-label="Eine Zehntelsekunde früher"><rect x="82" y="731" width="68" height="56" rx="14" class="key"/><text x="116" y="756" class="t h mid" font-size="17">−0,1 s</text><text x="116" y="775" class="m mid" font-size="13">früher</text></g>
+<text x="206" y="768" class="t b mid" font-size="26">0:41,0</text>
+<g role="button" aria-label="Eine Zehntelsekunde später"><rect x="262" y="731" width="68" height="56" rx="14" class="key"/><text x="296" y="756" class="t h mid" font-size="17">+0,1 s</text><text x="296" y="775" class="m mid" font-size="13">später</text></g>
+<g role="button" aria-label="Eine halbe Sekunde später"><rect x="336" y="731" width="68" height="56" rx="14" class="key"/><text x="370" y="756" class="t h mid" font-size="17">+0,5 s</text><text x="370" y="775" class="m mid" font-size="13">später</text></g>
+
+<!-- Löschen | Stelle läuft -->
+<g role="button" aria-label="Akkord löschen"><rect class="hit" x="8" y="795" width="100" height="64"/><path class="i" transform="translate(-224 407)" d="M273 397h18M279 397v-3h6v3M275.500 397l1 17h11l1-17M280 402v7M284 402v7"/><text x="58" y="844" class="t s mid" font-size="15">Löschen</text></g>
+<g role="button" aria-label="Stelle anhalten"><rect x="124" y="795" width="280" height="64" rx="32" class="g"/><rect x="160" y="814" width="8" height="26" rx="3" class="d"/><rect x="175" y="814" width="8" height="26" rx="3" class="d"/><text x="202" y="824" class="d b" font-size="19">Stelle läuft</text><text x="202" y="845" font-size="14" fill="#3d2c06">0:39–0:43, wiederholt</text></g>
+<!-- Navigationsleiste -->
+<rect y="867" width="412" height="48" fill="#0f0c07"/><path d="M95 883v16l-14-8z" class="m"/><circle cx="206" cy="891" r="8" class="m"/><rect x="317" y="883" width="15" height="15" rx="2" class="m"/>
+</svg></body></html>

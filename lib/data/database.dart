@@ -32,6 +32,9 @@ class Songs extends Table {
     #id,
     onDelete: KeyAction.cascade,
   )();
+  TextColumn get writtenVersion => textEnum<ChordVersion>().nullable()();
+  TextColumn get shownVersion => textEnum<ChordVersion>().nullable()();
+  IntColumn get transposeSemitones => integer().nullable()();
 }
 
 @DataClassName('MarkerRow')
@@ -83,13 +86,13 @@ class LooprDatabase extends _$LooprDatabase {
   LooprDatabase(super.executor);
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onUpgrade: (migrator, from, _) async {
       if (from < 2) await _letLoopsReferenceMarkers(migrator);
-      if (from < 3) await _addFoldersAndSongDetails(migrator);
+      if (from < 4) await _addFoldersAndSongDetails(migrator);
     },
     beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),
   );
@@ -105,6 +108,9 @@ class LooprDatabase extends _$LooprDatabase {
       songs.artist,
       songs.note,
       songs.folderId,
+      songs.writtenVersion,
+      songs.shownVersion,
+      songs.transposeSemitones,
     ]);
   }
 

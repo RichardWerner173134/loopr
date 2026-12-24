@@ -1,0 +1,7 @@
+Idee: Ein Feld für Name und Zeitpunkt, oben mit einer Lupe (6 s breit, 0,1 s = 6 px). Alles wirkt sofort, Rückgängig und Löschen stehen im Feld. Es ersetzt die Bedienleiste, bis „Fertig“.
+Wählen: Tipp auf einen Akkord springt wie bisher. „Ändern“ am großen Akkord öffnet den jetzigen, langes Drücken jeden anderen. Bei offenem Feld wählt ein Tipp auf einen Akkord ihn aus, ‹ › gehen zum Nachbarn, auch wenn er zu dicht zum Treffen ist. Ein Tipp auf freie Stellen springt dorthin und schließt das Feld.
+Lesen: Stoßen Namen aneinander, rückt der frühere eine Stufe hoch, sein Strich zeigt weiter auf die genaue Zeit. Kleine Zeilen 20 statt 17 px. Der Cursor läuft unter den Namen, nie hindurch. Mehr als zwei Stufen: offen.
+Name: 7 Töne plus b und # statt Umschalter. Am zu F#m7 sind drei Tipps: F, #, m7. Ein neuer Ton löscht das Vorzeichen.
+Zeit: Schritte 0,1 und 0,5 s oder Wischen über die Lupe. Der Akkord stoppt 0,1 s vor dem Nachbarn, der sich nie bewegt. Läuft die Stelle, beginnt sie nach jedem Schritt neu. Der eigene Loop bleibt unberührt.
+Transponieren, Platz: Der Schalter braucht x 236 bis 404 in der Akkordzeile. Dann schrumpfen „Ändern“-Feld und „Danach“ (Bbmaj7 wird kleiner). Ein Knopf neben Tempo passt nur, wenn Lupe und Titel zusammenrücken.
+Transponieren, Bedeutung: Bearbeitet wird die sichtbare Fassung, die andere rechnet mit. Der Schalter fehlt im offenen Feld, die Fassung müsste dort stehen. Der Stift in run-3 heißt „hier geschrieben“, meiner „ändern“: einer muss weichen. Tonwahl und Feld nie zugleich offen.

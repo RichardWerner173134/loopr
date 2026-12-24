@@ -14,6 +14,7 @@ abstract interface class SongRepository {
     String? note,
   });
   Future<void> markOpened(int id);
+  Future<void> saveTransposition(int songId, Transposition transposition);
 
   Future<int> createFolder(String name, {int? parentId});
   Future<void> renameFolder(int id, String name);

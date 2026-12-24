@@ -1,0 +1,8 @@
+Idee: Ein Feld mit zwei gleich hohen Seiten, „Name“ und „Zeitpunkt“. Jeder Tipp wirkt sofort, „Fertig“ schließt nur. Bild 1 und 2 sind derselbe Song ohne Video, Bild 3 ist ein anderer Song von YouTube.
+Wählen: Tipp auf einen Namen springt wie bisher. Der klingende Akkord trägt in der großen Zeile einen Stift, der ihn öffnet: hinspringen, dann Stift. Tippfläche 48 px, der Stift hat Vorrang vor dem Namen. Reicht der Platz im Block nicht, steht er darüber. Langes Drücken öffnet jeden Akkord direkt, bei offenem Feld wählt ein Tipp aus.
+„Ändern“ nimmt den Akkord, der beim Berühren zu sehen war, auch wenn der Song beim Loslassen schon weiter ist.
+Lesen: Alle Namen einer Zeile stehen auf einer Höhe. Nur bei echtem Zusammenstoß rückt der frühere hoch, der klingende oder gewählte nie. Der Abspielstrich ist orange, in der Lupe dünn und ohne Kopf.
+Zurück: „vorher F#m7, 0:41,2“ holt Name und Zeit vom Öffnen zurück und erscheint erst nach einer Änderung (Bild 3, in Bild 2 noch nicht). Löschen steht klein links, danach schließt das Feld und der Toast „Am gelöscht · Rückgängig“ kommt.
+Hören: „Name“ wiederholt den ganzen Akkord, „Zeitpunkt“ nur 1 s vor bis 1 s nach dem Einsatz. Die Lupe zeigt dafür 4 statt 6 s, 0,1 s sind fast 9 px.
+Transponieren: „Tonart“ und Schalter unverändert. Bearbeitet wird die Fassung, die der Schalter zeigt, die andere rechnet mit. „Tonart“ schließt das Feld. Mit Schalter schrumpfen lange Namen oben (Bbmaj7 etwa 31 px).
+Offen: Drei sehr dichte lange Namen brauchen eine dritte Stufe. Das Feld ist wegen „vorher“ 44 px höher als in run-2, mit Video bleiben trotzdem zwei Zeilen.

@@ -506,5 +506,38 @@
   "practiceLoopSecondMarker": "Ende: Marke wählen",
   "practiceLoopEdgeFree": "Freier Punkt",
   "practiceLoopStartReference": "Anfang A festlegen",
-  "practiceLoopEndReference": "Ende B festlegen"
+  "practiceLoopEndReference": "Ende B festlegen",
+  "practiceKey": "Tonart",
+  "practiceKeyHint": "Nur die Namen ändern sich, nicht der Klang",
+  "practiceKeyQuestion": "Wie hast du mitgeschrieben?",
+  "practiceKeyQuestionHint": "Danach stellst du die andere Tonart ein",
+  "practiceKeyWroteOriginal": "Im Original",
+  "practiceKeyWroteMine": "In meiner Tonart",
+  "practiceKeyChangeWritten": "Ändern, wie du mitgeschrieben hast",
+  "practiceKeyPickTone": "Ton direkt wählen",
+  "practiceKeyToneTitle": "Aus {chord} wird …",
+  "@practiceKeyToneTitle": {
+    "placeholders": {
+      "chord": {
+        "type": "String"
+      }
+    }
+  },
+  "practiceKeyLower": "Einen Halbton tiefer",
+  "practiceKeyHigher": "Einen Halbton höher",
+  "practiceKeySame": "Noch gleich",
+  "practiceKeySemitones": "{signed} {count, plural, =1{Halbton} other{Halbtöne}}",
+  "@practiceKeySemitones": {
+    "placeholders": {
+      "signed": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "practiceKeyDone": "Fertig",
+  "practiceVersionOriginal": "Original",
+  "practiceVersionMine": "Ich spiele"
 }

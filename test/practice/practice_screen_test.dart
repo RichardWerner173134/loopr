@@ -509,7 +509,29 @@ void main() {
     await open(tester);
     await tapText(tester, l10n.practiceMarker);
     await tester.pump(const Duration(seconds: 7));
+    await tester.pumpAndSettle();
     expect(find.text(l10n.practiceMarkerName), findsNothing);
+  });
+
+  testWidgets('a toast floats between the video and the control bar', (
+    tester,
+  ) async {
+    await open(tester);
+    await tapText(tester, l10n.practiceMarker);
+    final toast = tester.getRect(
+      find
+          .ancestor(
+            of: find.text(l10n.practiceMarkerName),
+            matching: find.byType(Material),
+          )
+          .first,
+    );
+    expect(find.text(youTubeSong().title), findsOneWidget);
+    expect(
+      tester.getRect(find.byKey(FakePlayer.viewKey)).overlaps(toast),
+      isFalse,
+    );
+    expect(tester.getRect(find.byType(ControlBar)).overlaps(toast), isFalse);
   });
 
   group('speed slider', () {

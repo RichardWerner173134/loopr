@@ -1,0 +1,40 @@
+{
+  "run": "run-1",
+  "scores": {
+    "clarity": 4,
+    "playability": 6,
+    "timeline": 6,
+    "space": 5,
+    "look": 5
+  },
+  "reasons": {
+    "clarity": "Das Panel 'Akkorde verschieben' mit 'Nur die Namen. Der Klang bleibt gleich.' ist verständlich. Es rechnet aber nur in Halbtönen (+3, -3), eine Zieltonart lässt sich nicht wählen. Das Wort 'Original' kommt nirgends vor. Oben steht 'Geschrieben E' direkt neben dem großen G, das liest sich wie der vorige Akkord.",
+    "playability": "Minus und Plus sind sehr groß, 'Fertig' und die beiden Vergleichskarten auch. Für drei Halbtöne braucht es aber drei Tipps. Der Einstieg '+3' und der Rückweg liegen ganz oben in der Kopfzeile.",
+    "timeline": "Beim Üben (Bild 03) sind alle Zeilen, die Marken und der Loop bis 1:12 gut lesbar. In Bild 01 bleiben neben dem Video und dem Panel nur anderthalb Zeilen übrig.",
+    "space": "Das Panel nimmt rund ein Viertel der Höhe, vor allem für Minus, die große Zahl und Plus. Die Akkordkarten mit dem eigentlichen Ergebnis sind klein. In Bild 01 sind Marken- und Loop-Leiste verdrängt.",
+    "look": "Ruhig und einheitlich. Die Kopfzeile wird durch den gelben Block '+3' unausgewogen, und in Bild 01 stehen die drei Elemente der Akkordzeile (Geschrieben E, G, Danach Am) lose und ungleich hoch nebeneinander."
+  },
+  "tasks": [
+    {
+      "task": "Von A nach C",
+      "success": true,
+      "hesitation": "Notensymbol oben antippen, dreimal Plus, Fertig: 5 Tipps. Ich muss die Halbtöne abzählen oder probieren, bis in der Karte 'C G Am F' steht."
+    },
+    {
+      "task": "In C geschrieben, ins Original (A)",
+      "success": true,
+      "hesitation": "Notensymbol, dreimal Minus, Fertig: 5 Tipps. Nichts führt von 'klingt wie ein A' zur Zahl -3, und ich frage mich, ob Plus oder Minus richtig ist."
+    },
+    {
+      "task": "Sehe ich Originalakkorde, und wechseln",
+      "success": false,
+      "hesitation": "In Bild 03 sehe ich nur '-3' und 'Geschrieben G'. Dass das angezeigte E das Original ist, muss ich raten. Wechsel: '-3' antippen, dann die Karte 'Zurück auf 0', also 2 Tipps. Die Beschriftung klingt nach Löschen der Einstellung, nicht nach Umschalten."
+    }
+  ],
+  "best": "Die Karten 'Geschrieben' und 'Verschoben' mit dem Haken 'Siehst du gerade' zeigen im geöffneten Panel eindeutig, welche Fassung gilt.",
+  "problems": [
+    "Beim Üben ist nicht erkennbar, ob die Originalakkorde angezeigt werden.",
+    "Nur schrittweise Halbtöne, keine Wahl der Zieltonart oder des gehörten Akkords.",
+    "'Geschrieben G' neben dem großen Akkord ist leicht mit dem vorigen Akkord zu verwechseln."
+  ]
+}

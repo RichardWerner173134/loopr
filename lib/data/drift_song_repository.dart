@@ -95,6 +95,17 @@ class DriftSongRepository implements SongRepository {
     SongsCompanion(lastOpenedAtMs: Value(_now().millisecondsSinceEpoch)),
   );
 
+  @override
+  Future<void> saveTransposition(int songId, Transposition transposition) =>
+      _updateSong(
+        songId,
+        SongsCompanion(
+          writtenVersion: Value(transposition.written),
+          shownVersion: Value(transposition.shown),
+          transposeSemitones: Value(transposition.semitones),
+        ),
+      );
+
   Future<void> _updateSong(int id, SongsCompanion changes) =>
       (_db.update(_db.songs)..where((s) => s.id.equals(id))).write(changes);
 
@@ -464,7 +475,18 @@ class DriftSongRepository implements SongRepository {
     artist: row.artist,
     note: row.note,
     folderId: row.folderId,
+    transposition: _toTransposition(row),
   );
+
+  static Transposition? _toTransposition(SongRow row) =>
+      switch ((row.writtenVersion, row.shownVersion, row.transposeSemitones)) {
+        (final written?, final shown?, final semitones?) => Transposition(
+          written: written,
+          shown: shown,
+          semitones: semitones,
+        ),
+        _ => null,
+      };
 
   static Marker _toMarker(MarkerRow row) => Marker(
     id: row.id,

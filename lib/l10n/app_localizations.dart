@@ -1116,6 +1116,102 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Ende B festlegen'**
   String get practiceLoopEndReference;
+
+  /// No description provided for @practiceKey.
+  ///
+  /// In de, this message translates to:
+  /// **'Tonart'**
+  String get practiceKey;
+
+  /// No description provided for @practiceKeyHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Nur die Namen ändern sich, nicht der Klang'**
+  String get practiceKeyHint;
+
+  /// No description provided for @practiceKeyQuestion.
+  ///
+  /// In de, this message translates to:
+  /// **'Wie hast du mitgeschrieben?'**
+  String get practiceKeyQuestion;
+
+  /// No description provided for @practiceKeyQuestionHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Danach stellst du die andere Tonart ein'**
+  String get practiceKeyQuestionHint;
+
+  /// No description provided for @practiceKeyWroteOriginal.
+  ///
+  /// In de, this message translates to:
+  /// **'Im Original'**
+  String get practiceKeyWroteOriginal;
+
+  /// No description provided for @practiceKeyWroteMine.
+  ///
+  /// In de, this message translates to:
+  /// **'In meiner Tonart'**
+  String get practiceKeyWroteMine;
+
+  /// No description provided for @practiceKeyChangeWritten.
+  ///
+  /// In de, this message translates to:
+  /// **'Ändern, wie du mitgeschrieben hast'**
+  String get practiceKeyChangeWritten;
+
+  /// No description provided for @practiceKeyPickTone.
+  ///
+  /// In de, this message translates to:
+  /// **'Ton direkt wählen'**
+  String get practiceKeyPickTone;
+
+  /// No description provided for @practiceKeyToneTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Aus {chord} wird …'**
+  String practiceKeyToneTitle(String chord);
+
+  /// No description provided for @practiceKeyLower.
+  ///
+  /// In de, this message translates to:
+  /// **'Einen Halbton tiefer'**
+  String get practiceKeyLower;
+
+  /// No description provided for @practiceKeyHigher.
+  ///
+  /// In de, this message translates to:
+  /// **'Einen Halbton höher'**
+  String get practiceKeyHigher;
+
+  /// No description provided for @practiceKeySame.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch gleich'**
+  String get practiceKeySame;
+
+  /// No description provided for @practiceKeySemitones.
+  ///
+  /// In de, this message translates to:
+  /// **'{signed} {count, plural, =1{Halbton} other{Halbtöne}}'**
+  String practiceKeySemitones(String signed, int count);
+
+  /// No description provided for @practiceKeyDone.
+  ///
+  /// In de, this message translates to:
+  /// **'Fertig'**
+  String get practiceKeyDone;
+
+  /// No description provided for @practiceVersionOriginal.
+  ///
+  /// In de, this message translates to:
+  /// **'Original'**
+  String get practiceVersionOriginal;
+
+  /// No description provided for @practiceVersionMine.
+  ///
+  /// In de, this message translates to:
+  /// **'Ich spiele'**
+  String get practiceVersionMine;
 }
 
 class _AppLocalizationsDelegate

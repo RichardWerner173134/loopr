@@ -1,0 +1,40 @@
+{
+  "run": "run-2",
+  "scores": {
+    "clarity": 6,
+    "playability": 7,
+    "timeline": 5,
+    "space": 5,
+    "look": 6
+  },
+  "reasons": {
+    "clarity": "Die Sätze 'A soll C sein' und 'A ist in echt ein C' treffen die beiden Anliegen, und die Pfeile A nach C, E nach G zeigen das Ergebnis. Die zwei Sätze sehen sich aber sehr ähnlich. 'Deine geschriebenen Akkorde bleiben erhalten' widerspricht scheinbar dem Knopf 'Alle Akkorde ändern'.",
+    "playability": "Die Tonkacheln sind groß, 'Alle Akkorde ändern' ist sehr groß und unten gut erreichbar. Der Schalter Original/Verschoben in Bild 03 ist mit einem Tipp bedienbar.",
+    "timeline": "In Bild 01 ist die Timeline komplett weg. In Bild 02 bleibt eine Zeile als 'Vorschau'. In Bild 03 sind die Zeilen klar, der breite Schalter drängt aber den aktuellen Akkord an den linken Rand.",
+    "space": "Das Video behält in Bild 01 seine volle Höhe, während die Timeline verschwindet. Der Erklärtext braucht zwei Zeilen. In Bild 03 sitzt der Umschalter dagegen platzsparend in der Akkordzeile.",
+    "look": "Das Panel ist sauber gerastert und wertig. Es ist aber dicht: Schalter, zwölf Kacheln, Zuordnung, Text und zwei Knöpfe stapeln sich über der unveränderten Bedienleiste."
+  },
+  "tasks": [
+    {
+      "task": "Von A nach C",
+      "success": true,
+      "hesitation": "Im offenen Panel: C antippen, 'Alle Akkorde ändern', 2 Tipps. Wie ich das Panel öffne, ist vorher nicht zu sehen, in der Kopfzeile von Bild 01 und 02 fehlt jedes Symbol dafür."
+    },
+    {
+      "task": "In C geschrieben, ins Original (A)",
+      "success": true,
+      "hesitation": "'C ist in echt ein A', A, 'Alle Akkorde ändern': 3 Tipps. Ich lese beide Schalterhälften zweimal, bevor ich wähle."
+    },
+    {
+      "task": "Sehe ich Originalakkorde, und wechseln",
+      "success": true,
+      "hesitation": "'Verschoben' ist gelb hinterlegt, also nicht das Original. Ein Tipp auf 'Original'. 'Original' meint hier aber die geschriebene Fassung in A, während Bild 02 damit die klingende Tonart meint."
+    }
+  ],
+  "best": "Die Zuordnung 'Geschrieben' zu 'Neu' bzw. 'Original' mit Pfeilen zeigt vor dem Bestätigen genau, was passiert.",
+  "problems": [
+    "Kein sichtbarer Einstieg in die Funktion, solange noch nichts verschoben ist.",
+    "Das Panel verdrängt in Bild 01 die ganze Timeline.",
+    "'Original' hat zwischen den Zuständen zwei Bedeutungen (geschriebene Fassung oder klingende Tonart)."
+  ]
+}

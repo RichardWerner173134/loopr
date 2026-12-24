@@ -1,0 +1,40 @@
+{
+  "run": "run-3",
+  "scores": {
+    "clarity": 7,
+    "playability": 6,
+    "timeline": 7,
+    "space": 6,
+    "look": 7
+  },
+  "reasons": {
+    "clarity": "'Ich spiele in C' und 'Welchen Akkord hast du geprüft?' mit 'Dein C klingt in echt wie A' sind in Alltagssprache und sofort klar. Der Schalter 'Original A / Ich spiele C' zeigt beide Fassungen dauerhaft. 'A' dort kann man aber für einen Akkord halten, weil direkt links groß ein Akkord steht.",
+    "playability": "Die zwölf Kacheln sind groß und die Zieltonart ist ein Tipp. Die Schalterhälften oben sind eher klein, und Stift und Pfeil darin sind winzige Zeichen mit unklarer eigener Funktion.",
+    "timeline": "In Bild 03 sind alle Zeilen, Marken und der Loop sehr gut lesbar, mit Originalakkorden ohne Doppelbeschriftung. Auch mit offenem Panel bleibt die aktuelle Zeile groß, in Bild 02 sogar drei Zeilen.",
+    "space": "Der aktuelle Akkord steht groß links und der Umschalter in derselben Zeile. Die Panels sind hoch, besonders 'Original finden' mit Frage, Akkordwahl und zwölf Kacheln.",
+    "look": "Stimmig: ein klar abgesetztes Panel, ein gelber 'Fertig'-Knopf, sauber ausgerichtete Zuordnung. Bild 02 wirkt durch drei Ebenen ähnlicher Kästen überladen."
+  },
+  "tasks": [
+    {
+      "task": "Von A nach C",
+      "success": true,
+      "hesitation": "'Ich spiele' öffnen, C antippen, Fertig: 3 Tipps. Kaum Zögern, nur ob ein Tipp auf 'Ich spiele' umschaltet oder die Auswahl öffnet."
+    },
+    {
+      "task": "In C geschrieben, ins Original (A)",
+      "success": true,
+      "hesitation": "Stift bei 'Original', Akkord C (schon markiert), A, Fertig: 3 bis 4 Tipps. Zögern nur beim Finden des kleinen Stifts."
+    },
+    {
+      "task": "Sehe ich Originalakkorde, und wechseln",
+      "success": true,
+      "hesitation": "'Original' ist hervorgehoben, also ja. Ein Tipp auf 'Ich spiele C'. Der Stift dort lässt kurz befürchten, dass sich eine Bearbeitung öffnet statt umzuschalten."
+    }
+  ],
+  "best": "'Original finden' fragt nach dem geprüften Akkord und bestätigt mit 'Dein C klingt in echt wie A', ohne dass man Halbtöne rechnen muss.",
+  "problems": [
+    "Stift und Pfeil im Umschalter wechseln je nach aktiver Seite, ihre Wirkung ist nicht vorhersehbar.",
+    "Das Panel 'Original finden' ist sehr hoch und textreich für die Bedienung mit Instrument.",
+    "Die Tonartbuchstaben im Umschalter sehen aus wie Akkorde."
+  ]
+}

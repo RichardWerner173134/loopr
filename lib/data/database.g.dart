@@ -356,6 +356,34 @@ class $SongsTable extends Songs with TableInfo<$SongsTable, SongRow> {
     ),
   );
   @override
+  late final GeneratedColumnWithTypeConverter<ChordVersion?, String>
+  writtenVersion = GeneratedColumn<String>(
+    'written_version',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  ).withConverter<ChordVersion?>($SongsTable.$converterwrittenVersionn);
+  @override
+  late final GeneratedColumnWithTypeConverter<ChordVersion?, String>
+  shownVersion = GeneratedColumn<String>(
+    'shown_version',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  ).withConverter<ChordVersion?>($SongsTable.$convertershownVersionn);
+  static const VerificationMeta _transposeSemitonesMeta =
+      const VerificationMeta('transposeSemitones');
+  @override
+  late final GeneratedColumn<int> transposeSemitones = GeneratedColumn<int>(
+    'transpose_semitones',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
   List<GeneratedColumn> get $columns => [
     id,
     title,
@@ -366,6 +394,9 @@ class $SongsTable extends Songs with TableInfo<$SongsTable, SongRow> {
     artist,
     note,
     folderId,
+    writtenVersion,
+    shownVersion,
+    transposeSemitones,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -436,6 +467,15 @@ class $SongsTable extends Songs with TableInfo<$SongsTable, SongRow> {
         folderId.isAcceptableOrUnknown(data['folder_id']!, _folderIdMeta),
       );
     }
+    if (data.containsKey('transpose_semitones')) {
+      context.handle(
+        _transposeSemitonesMeta,
+        transposeSemitones.isAcceptableOrUnknown(
+          data['transpose_semitones']!,
+          _transposeSemitonesMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -483,6 +523,22 @@ class $SongsTable extends Songs with TableInfo<$SongsTable, SongRow> {
         DriftSqlType.int,
         data['${effectivePrefix}folder_id'],
       ),
+      writtenVersion: $SongsTable.$converterwrittenVersionn.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}written_version'],
+        ),
+      ),
+      shownVersion: $SongsTable.$convertershownVersionn.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}shown_version'],
+        ),
+      ),
+      transposeSemitones: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}transpose_semitones'],
+      ),
     );
   }
 
@@ -493,6 +549,22 @@ class $SongsTable extends Songs with TableInfo<$SongsTable, SongRow> {
 
   static JsonTypeConverter2<SourceKind, String, String> $convertersourceKind =
       const EnumNameConverter<SourceKind>(SourceKind.values);
+  static JsonTypeConverter2<ChordVersion, String, String>
+  $converterwrittenVersion = const EnumNameConverter<ChordVersion>(
+    ChordVersion.values,
+  );
+  static JsonTypeConverter2<ChordVersion?, String?, String?>
+  $converterwrittenVersionn = JsonTypeConverter2.asNullable(
+    $converterwrittenVersion,
+  );
+  static JsonTypeConverter2<ChordVersion, String, String>
+  $convertershownVersion = const EnumNameConverter<ChordVersion>(
+    ChordVersion.values,
+  );
+  static JsonTypeConverter2<ChordVersion?, String?, String?>
+  $convertershownVersionn = JsonTypeConverter2.asNullable(
+    $convertershownVersion,
+  );
 }
 
 class SongRow extends DataClass implements Insertable<SongRow> {
@@ -505,6 +577,9 @@ class SongRow extends DataClass implements Insertable<SongRow> {
   final String? artist;
   final String? note;
   final int? folderId;
+  final ChordVersion? writtenVersion;
+  final ChordVersion? shownVersion;
+  final int? transposeSemitones;
   const SongRow({
     required this.id,
     required this.title,
@@ -515,6 +590,9 @@ class SongRow extends DataClass implements Insertable<SongRow> {
     this.artist,
     this.note,
     this.folderId,
+    this.writtenVersion,
+    this.shownVersion,
+    this.transposeSemitones,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -540,6 +618,19 @@ class SongRow extends DataClass implements Insertable<SongRow> {
     if (!nullToAbsent || folderId != null) {
       map['folder_id'] = Variable<int>(folderId);
     }
+    if (!nullToAbsent || writtenVersion != null) {
+      map['written_version'] = Variable<String>(
+        $SongsTable.$converterwrittenVersionn.toSql(writtenVersion),
+      );
+    }
+    if (!nullToAbsent || shownVersion != null) {
+      map['shown_version'] = Variable<String>(
+        $SongsTable.$convertershownVersionn.toSql(shownVersion),
+      );
+    }
+    if (!nullToAbsent || transposeSemitones != null) {
+      map['transpose_semitones'] = Variable<int>(transposeSemitones);
+    }
     return map;
   }
 
@@ -560,6 +651,15 @@ class SongRow extends DataClass implements Insertable<SongRow> {
       folderId: folderId == null && nullToAbsent
           ? const Value.absent()
           : Value(folderId),
+      writtenVersion: writtenVersion == null && nullToAbsent
+          ? const Value.absent()
+          : Value(writtenVersion),
+      shownVersion: shownVersion == null && nullToAbsent
+          ? const Value.absent()
+          : Value(shownVersion),
+      transposeSemitones: transposeSemitones == null && nullToAbsent
+          ? const Value.absent()
+          : Value(transposeSemitones),
     );
   }
 
@@ -580,6 +680,13 @@ class SongRow extends DataClass implements Insertable<SongRow> {
       artist: serializer.fromJson<String?>(json['artist']),
       note: serializer.fromJson<String?>(json['note']),
       folderId: serializer.fromJson<int?>(json['folderId']),
+      writtenVersion: $SongsTable.$converterwrittenVersionn.fromJson(
+        serializer.fromJson<String?>(json['writtenVersion']),
+      ),
+      shownVersion: $SongsTable.$convertershownVersionn.fromJson(
+        serializer.fromJson<String?>(json['shownVersion']),
+      ),
+      transposeSemitones: serializer.fromJson<int?>(json['transposeSemitones']),
     );
   }
   @override
@@ -597,6 +704,13 @@ class SongRow extends DataClass implements Insertable<SongRow> {
       'artist': serializer.toJson<String?>(artist),
       'note': serializer.toJson<String?>(note),
       'folderId': serializer.toJson<int?>(folderId),
+      'writtenVersion': serializer.toJson<String?>(
+        $SongsTable.$converterwrittenVersionn.toJson(writtenVersion),
+      ),
+      'shownVersion': serializer.toJson<String?>(
+        $SongsTable.$convertershownVersionn.toJson(shownVersion),
+      ),
+      'transposeSemitones': serializer.toJson<int?>(transposeSemitones),
     };
   }
 
@@ -610,6 +724,9 @@ class SongRow extends DataClass implements Insertable<SongRow> {
     Value<String?> artist = const Value.absent(),
     Value<String?> note = const Value.absent(),
     Value<int?> folderId = const Value.absent(),
+    Value<ChordVersion?> writtenVersion = const Value.absent(),
+    Value<ChordVersion?> shownVersion = const Value.absent(),
+    Value<int?> transposeSemitones = const Value.absent(),
   }) => SongRow(
     id: id ?? this.id,
     title: title ?? this.title,
@@ -622,6 +739,13 @@ class SongRow extends DataClass implements Insertable<SongRow> {
     artist: artist.present ? artist.value : this.artist,
     note: note.present ? note.value : this.note,
     folderId: folderId.present ? folderId.value : this.folderId,
+    writtenVersion: writtenVersion.present
+        ? writtenVersion.value
+        : this.writtenVersion,
+    shownVersion: shownVersion.present ? shownVersion.value : this.shownVersion,
+    transposeSemitones: transposeSemitones.present
+        ? transposeSemitones.value
+        : this.transposeSemitones,
   );
   SongRow copyWithCompanion(SongsCompanion data) {
     return SongRow(
@@ -640,6 +764,15 @@ class SongRow extends DataClass implements Insertable<SongRow> {
       artist: data.artist.present ? data.artist.value : this.artist,
       note: data.note.present ? data.note.value : this.note,
       folderId: data.folderId.present ? data.folderId.value : this.folderId,
+      writtenVersion: data.writtenVersion.present
+          ? data.writtenVersion.value
+          : this.writtenVersion,
+      shownVersion: data.shownVersion.present
+          ? data.shownVersion.value
+          : this.shownVersion,
+      transposeSemitones: data.transposeSemitones.present
+          ? data.transposeSemitones.value
+          : this.transposeSemitones,
     );
   }
 
@@ -654,7 +787,10 @@ class SongRow extends DataClass implements Insertable<SongRow> {
           ..write('lastOpenedAtMs: $lastOpenedAtMs, ')
           ..write('artist: $artist, ')
           ..write('note: $note, ')
-          ..write('folderId: $folderId')
+          ..write('folderId: $folderId, ')
+          ..write('writtenVersion: $writtenVersion, ')
+          ..write('shownVersion: $shownVersion, ')
+          ..write('transposeSemitones: $transposeSemitones')
           ..write(')'))
         .toString();
   }
@@ -670,6 +806,9 @@ class SongRow extends DataClass implements Insertable<SongRow> {
     artist,
     note,
     folderId,
+    writtenVersion,
+    shownVersion,
+    transposeSemitones,
   );
   @override
   bool operator ==(Object other) =>
@@ -683,7 +822,10 @@ class SongRow extends DataClass implements Insertable<SongRow> {
           other.lastOpenedAtMs == this.lastOpenedAtMs &&
           other.artist == this.artist &&
           other.note == this.note &&
-          other.folderId == this.folderId);
+          other.folderId == this.folderId &&
+          other.writtenVersion == this.writtenVersion &&
+          other.shownVersion == this.shownVersion &&
+          other.transposeSemitones == this.transposeSemitones);
 }
 
 class SongsCompanion extends UpdateCompanion<SongRow> {
@@ -696,6 +838,9 @@ class SongsCompanion extends UpdateCompanion<SongRow> {
   final Value<String?> artist;
   final Value<String?> note;
   final Value<int?> folderId;
+  final Value<ChordVersion?> writtenVersion;
+  final Value<ChordVersion?> shownVersion;
+  final Value<int?> transposeSemitones;
   const SongsCompanion({
     this.id = const Value.absent(),
     this.title = const Value.absent(),
@@ -706,6 +851,9 @@ class SongsCompanion extends UpdateCompanion<SongRow> {
     this.artist = const Value.absent(),
     this.note = const Value.absent(),
     this.folderId = const Value.absent(),
+    this.writtenVersion = const Value.absent(),
+    this.shownVersion = const Value.absent(),
+    this.transposeSemitones = const Value.absent(),
   });
   SongsCompanion.insert({
     this.id = const Value.absent(),
@@ -717,6 +865,9 @@ class SongsCompanion extends UpdateCompanion<SongRow> {
     this.artist = const Value.absent(),
     this.note = const Value.absent(),
     this.folderId = const Value.absent(),
+    this.writtenVersion = const Value.absent(),
+    this.shownVersion = const Value.absent(),
+    this.transposeSemitones = const Value.absent(),
   }) : title = Value(title),
        sourceKind = Value(sourceKind),
        uriOrVideoId = Value(uriOrVideoId),
@@ -731,6 +882,9 @@ class SongsCompanion extends UpdateCompanion<SongRow> {
     Expression<String>? artist,
     Expression<String>? note,
     Expression<int>? folderId,
+    Expression<String>? writtenVersion,
+    Expression<String>? shownVersion,
+    Expression<int>? transposeSemitones,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -742,6 +896,9 @@ class SongsCompanion extends UpdateCompanion<SongRow> {
       if (artist != null) 'artist': artist,
       if (note != null) 'note': note,
       if (folderId != null) 'folder_id': folderId,
+      if (writtenVersion != null) 'written_version': writtenVersion,
+      if (shownVersion != null) 'shown_version': shownVersion,
+      if (transposeSemitones != null) 'transpose_semitones': transposeSemitones,
     });
   }
 
@@ -755,6 +912,9 @@ class SongsCompanion extends UpdateCompanion<SongRow> {
     Value<String?>? artist,
     Value<String?>? note,
     Value<int?>? folderId,
+    Value<ChordVersion?>? writtenVersion,
+    Value<ChordVersion?>? shownVersion,
+    Value<int?>? transposeSemitones,
   }) {
     return SongsCompanion(
       id: id ?? this.id,
@@ -766,6 +926,9 @@ class SongsCompanion extends UpdateCompanion<SongRow> {
       artist: artist ?? this.artist,
       note: note ?? this.note,
       folderId: folderId ?? this.folderId,
+      writtenVersion: writtenVersion ?? this.writtenVersion,
+      shownVersion: shownVersion ?? this.shownVersion,
+      transposeSemitones: transposeSemitones ?? this.transposeSemitones,
     );
   }
 
@@ -801,6 +964,19 @@ class SongsCompanion extends UpdateCompanion<SongRow> {
     if (folderId.present) {
       map['folder_id'] = Variable<int>(folderId.value);
     }
+    if (writtenVersion.present) {
+      map['written_version'] = Variable<String>(
+        $SongsTable.$converterwrittenVersionn.toSql(writtenVersion.value),
+      );
+    }
+    if (shownVersion.present) {
+      map['shown_version'] = Variable<String>(
+        $SongsTable.$convertershownVersionn.toSql(shownVersion.value),
+      );
+    }
+    if (transposeSemitones.present) {
+      map['transpose_semitones'] = Variable<int>(transposeSemitones.value);
+    }
     return map;
   }
 
@@ -815,7 +991,10 @@ class SongsCompanion extends UpdateCompanion<SongRow> {
           ..write('lastOpenedAtMs: $lastOpenedAtMs, ')
           ..write('artist: $artist, ')
           ..write('note: $note, ')
-          ..write('folderId: $folderId')
+          ..write('folderId: $folderId, ')
+          ..write('writtenVersion: $writtenVersion, ')
+          ..write('shownVersion: $shownVersion, ')
+          ..write('transposeSemitones: $transposeSemitones')
           ..write(')'))
         .toString();
   }
@@ -2377,6 +2556,9 @@ typedef $$SongsTableCreateCompanionBuilder = SongsCompanion Function({
   Value<String?> artist,
   Value<String?> note,
   Value<int?> folderId,
+  Value<ChordVersion?> writtenVersion,
+  Value<ChordVersion?> shownVersion,
+  Value<int?> transposeSemitones,
 });
 typedef $$SongsTableUpdateCompanionBuilder = SongsCompanion Function({
   Value<int> id,
@@ -2388,6 +2570,9 @@ typedef $$SongsTableUpdateCompanionBuilder = SongsCompanion Function({
   Value<String?> artist,
   Value<String?> note,
   Value<int?> folderId,
+  Value<ChordVersion?> writtenVersion,
+  Value<ChordVersion?> shownVersion,
+  Value<int?> transposeSemitones,
 });
 
 final class $$SongsTableReferences
@@ -2516,6 +2701,23 @@ class $$SongsTableFilterComposer
 
   ColumnFilters<String> get note => $composableBuilder(
     column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<ChordVersion?, ChordVersion, String>
+  get writtenVersion => $composableBuilder(
+    column: $table.writtenVersion,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<ChordVersion?, ChordVersion, String>
+  get shownVersion => $composableBuilder(
+    column: $table.shownVersion,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<int> get transposeSemitones => $composableBuilder(
+    column: $table.transposeSemitones,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -2667,6 +2869,21 @@ class $$SongsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get writtenVersion => $composableBuilder(
+    column: $table.writtenVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get shownVersion => $composableBuilder(
+    column: $table.shownVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get transposeSemitones => $composableBuilder(
+    column: $table.transposeSemitones,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$FoldersTableOrderingComposer get folderId {
     final $$FoldersTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -2730,6 +2947,23 @@ class $$SongsTableAnnotationComposer
 
   GeneratedColumn<String> get note =>
       $composableBuilder(column: $table.note, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<ChordVersion?, String> get writtenVersion =>
+      $composableBuilder(
+        column: $table.writtenVersion,
+        builder: (column) => column,
+      );
+
+  GeneratedColumnWithTypeConverter<ChordVersion?, String> get shownVersion =>
+      $composableBuilder(
+        column: $table.shownVersion,
+        builder: (column) => column,
+      );
+
+  GeneratedColumn<int> get transposeSemitones => $composableBuilder(
+    column: $table.transposeSemitones,
+    builder: (column) => column,
+  );
 
   $$FoldersTableAnnotationComposer get folderId {
     final $$FoldersTableAnnotationComposer composer = $composerBuilder(
@@ -2872,6 +3106,9 @@ class $$SongsTableTableManager
                 Value<String?> artist = const Value.absent(),
                 Value<String?> note = const Value.absent(),
                 Value<int?> folderId = const Value.absent(),
+                Value<ChordVersion?> writtenVersion = const Value.absent(),
+                Value<ChordVersion?> shownVersion = const Value.absent(),
+                Value<int?> transposeSemitones = const Value.absent(),
               }) => SongsCompanion(
                 id: id,
                 title: title,
@@ -2882,6 +3119,9 @@ class $$SongsTableTableManager
                 artist: artist,
                 note: note,
                 folderId: folderId,
+                writtenVersion: writtenVersion,
+                shownVersion: shownVersion,
+                transposeSemitones: transposeSemitones,
               ),
           createCompanionCallback:
               ({
@@ -2894,6 +3134,9 @@ class $$SongsTableTableManager
                 Value<String?> artist = const Value.absent(),
                 Value<String?> note = const Value.absent(),
                 Value<int?> folderId = const Value.absent(),
+                Value<ChordVersion?> writtenVersion = const Value.absent(),
+                Value<ChordVersion?> shownVersion = const Value.absent(),
+                Value<int?> transposeSemitones = const Value.absent(),
               }) => SongsCompanion.insert(
                 id: id,
                 title: title,
@@ -2904,6 +3147,9 @@ class $$SongsTableTableManager
                 artist: artist,
                 note: note,
                 folderId: folderId,
+                writtenVersion: writtenVersion,
+                shownVersion: shownVersion,
+                transposeSemitones: transposeSemitones,
               ),
           withReferenceMapper: (p0) => p0
               .map(

@@ -199,6 +199,8 @@ class FakeSongRepository implements SongRepository {
   @override
   Stream<List<ChordEvent>> watchChords(int songId) => Stream.value(const []);
   @override
+  Future<void> saveTransposition(int songId, Transposition changed) async {}
+  @override
   Future<int> saveChord(ChordEvent chord) async => 1;
   @override
   Future<void> deleteChord(int id) async {}

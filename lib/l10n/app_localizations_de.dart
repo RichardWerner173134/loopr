@@ -666,4 +666,63 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get practiceLoopEndReference => 'Ende B festlegen';
+
+  @override
+  String get practiceKey => 'Tonart';
+
+  @override
+  String get practiceKeyHint => 'Nur die Namen ändern sich, nicht der Klang';
+
+  @override
+  String get practiceKeyQuestion => 'Wie hast du mitgeschrieben?';
+
+  @override
+  String get practiceKeyQuestionHint =>
+      'Danach stellst du die andere Tonart ein';
+
+  @override
+  String get practiceKeyWroteOriginal => 'Im Original';
+
+  @override
+  String get practiceKeyWroteMine => 'In meiner Tonart';
+
+  @override
+  String get practiceKeyChangeWritten => 'Ändern, wie du mitgeschrieben hast';
+
+  @override
+  String get practiceKeyPickTone => 'Ton direkt wählen';
+
+  @override
+  String practiceKeyToneTitle(String chord) {
+    return 'Aus $chord wird …';
+  }
+
+  @override
+  String get practiceKeyLower => 'Einen Halbton tiefer';
+
+  @override
+  String get practiceKeyHigher => 'Einen Halbton höher';
+
+  @override
+  String get practiceKeySame => 'Noch gleich';
+
+  @override
+  String practiceKeySemitones(String signed, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Halbtöne',
+      one: 'Halbton',
+    );
+    return '$signed $_temp0';
+  }
+
+  @override
+  String get practiceKeyDone => 'Fertig';
+
+  @override
+  String get practiceVersionOriginal => 'Original';
+
+  @override
+  String get practiceVersionMine => 'Ich spiele';
 }

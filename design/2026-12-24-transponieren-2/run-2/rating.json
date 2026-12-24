@@ -1,0 +1,40 @@
+{
+  "run": "run-2",
+  "scores": {
+    "clarity": 5,
+    "playability": 5,
+    "timeline": 7,
+    "space": 5,
+    "look": 5
+  },
+  "reasons": {
+    "clarity": "Die Sätze 'Statt A spiele ich C' und 'Dein C ist in echt ein A' samt beiden Akkordreihen erklären das Umrechnen anschaulich. Das Feld ist aber voll: zwei Auswahlpunkte, acht Akkordkacheln, Satz, Hinweis, Tonartleiste, Minus, Plus, Fertig. Die Kacheln sehen antippbar aus, ohne dass klar ist, was sie tun. Der Kopfknopf heißt je nach Zustand 'Tonart', 'Original' oder 'Ich spiele' und liest sich mal als Funktion, mal als Status.",
+    "playability": "Die Tonartleiste erlaubt Direktwahl, doch Minus, Plus und die Felder darin sind klein und dicht gereiht. Die gesuchte Tonart liegt drei Schritte entfernt und ist nicht sichtbar (01 zeigt nur bis D, 02 nur ab G), also wischen oder dreimal tippen. In 03 fehlt ein sichtbarer Umschalter, es bleibt der Knopf ganz oben.",
+    "timeline": "Beim Üben (03) sehr gut: aktueller Akkord groß und mittig, Zeilen ungestört, Loop und Marken klar. Beim Einrichten mit Video (01) fällt die 0:00-Zeile weg, es bleibt nur eine Zeile.",
+    "space": "03 nutzt die Fläche so gut wie 04, ohne Zusatzelement. Das Einrichtungsfeld ist dagegen sehr hoch, zeigt die Fassungen doppelt (Kacheln und Sätze) und lässt in 01 trotzdem eine leere Lücke zwischen 'Danach Am' und der aktiven Zeile.",
+    "look": "Viel Gelb in konkurrierenden Stufen: gewählte Reihe, gewählte Tonart, Loop-Knopf, Pause und Kopfknopf. In der Tonartleiste sind Buchstaben mitten durchgeschnitten ('E' rechts in 01, '#' links in 02), das wirkt fehlerhaft. Gefüllter und umrandeter Kopfknopf passen nicht zu den übrigen Kopfsymbolen."
+  },
+  "tasks": [
+    {
+      "task": "1: In A mitgeschrieben, in C spielen",
+      "success": true,
+      "hesitation": "Tonart, Reihe 'Ich spiele' prüfen, dreimal Plus oder wischen und C antippen, Fertig: 4 bis 6 Tipps. Ich zögere, ob ich erst die Reihe wählen muss und ob die C-Kachel oder die Leiste die Tonart setzt."
+    },
+    {
+      "task": "2: In C geschrieben, ins Original A bringen",
+      "success": true,
+      "hesitation": "Tonart, 'Original' wählen, dreimal Minus oder wischen auf A, Fertig: 5 bis 6 Tipps. Der Satz 'Dein C ist in echt ein A' bestätigt das Ergebnis gut. Zögern, weil der Auswahlpunkt zugleich die angezeigte Fassung und die Richtung der Einstellung zu bestimmen scheint."
+    },
+    {
+      "task": "3: Fassung erkennen, wechseln, Einrichtung in Bild 04 finden",
+      "success": true,
+      "hesitation": "Oben steht 'Original', das erkenne ich, aber der Knopf ist weit weg von den Akkorden. Zum Wechseln tippe ich ihn an und weiß nicht, ob er direkt umschaltet oder das Feld öffnet. Im zweiten Fall sind es 3 Tipps. In Bild 04 führt 'Tonart' oben zur Einrichtung."
+    }
+  ],
+  "best": "Beide Fassungen als Akkordreihen untereinander mit dem Satz 'Dein C ist in echt ein A': Man prüft das Ergebnis am ersten Akkord, bevor man 'Fertig' tippt.",
+  "problems": [
+    "Kein direkter Umschalter beim Üben. Der Wechsel läuft über den Kopfknopf ganz oben, dessen Wirkung (umschalten oder öffnen) nicht erkennbar ist.",
+    "Die Tonartleiste schneidet Buchstaben ab und zeigt die naheliegende Zieltonart nicht. Die Ziele darin sind klein.",
+    "Das Einrichtungsfeld ist überladen und hoch. Kacheln ohne erkennbare Funktion und doppelte Aussagen kosten Platz, den die Timeline in 01 verliert."
+  ]
+}

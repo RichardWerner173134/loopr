@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app/popup_host.dart';
 import '../app/providers.dart';
+import '../app/toast.dart';
 import '../domain/models.dart';
 import '../l10n/app_localizations.dart';
 import '../timeline/sheet_timeline.dart';
@@ -10,7 +11,6 @@ import 'practice_actions.dart';
 import 'practice_controller.dart';
 import 'practice_error_view.dart';
 import 'practice_layout.dart';
-import 'practice_notice.dart';
 
 class PracticeScreen extends ConsumerStatefulWidget {
   const PracticeScreen({super.key, required this.song});
@@ -21,7 +21,7 @@ class PracticeScreen extends ConsumerStatefulWidget {
 }
 
 class _PracticeScreenState extends ConsumerState<PracticeScreen> {
-  final _notices = PracticeNoticeController();
+  final _toasts = ToastController();
   final _timeline = SheetTimelineController();
   final _sheetNavigator = GlobalKey<NavigatorState>();
   late final PopupHost _popups;
@@ -42,7 +42,7 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
     );
     _actions = PracticeActions(
       controller: _controller,
-      notices: _notices,
+      toasts: _toasts,
       sheetNavigator: _sheetNavigator,
       popups: _popups,
       timeline: _timeline,
@@ -56,15 +56,15 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
     _actions.dispose();
     _timeline.dispose();
     _controller.dispose();
-    _notices.dispose();
+    _toasts.dispose();
     super.dispose();
   }
 
   void _showStorageFailure(StorageFailure failure) {
     if (!mounted) return;
     final l10n = AppLocalizations.of(context);
-    _notices.show(
-      PracticeNotice(switch (failure) {
+    _toasts.show(
+      Toast(switch (failure) {
         StorageFailure.load => l10n.practiceLoadFailed,
         StorageFailure.save => l10n.practiceSaveFailed,
       }),
@@ -73,8 +73,8 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
 
   void _showLoopTooShort() {
     if (!mounted) return;
-    _notices.show(
-      PracticeNotice(AppLocalizations.of(context).practiceLoopTooShortNotice),
+    _toasts.show(
+      Toast(AppLocalizations.of(context).practiceLoopTooShortNotice),
     );
   }
 

@@ -1,0 +1,40 @@
+{
+  "run": "run-3",
+  "scores": {
+    "clarity": 6,
+    "playability": 6,
+    "timeline": 7,
+    "space": 6,
+    "look": 7
+  },
+  "reasons": {
+    "clarity": "Gut: 'Am / Ändern', 'Danach Bbmaj7', 'Name | Zeitpunkt', 'Ziehen bewegt nur F#m7' und 'nur der Einsatz 0:40–0:42, wiederholt' erklären sich selbst. Unklar: In 01 und 02 hängt das D bei 0:40 eine Etage über den anderen Akkorden, in 01 ist das Bm bei 1:40 ohne Erklärung grau. 'Original D Bm G / Ich spiele C Am F' muss man erst entschlüsseln. In 03 steht oben groß D, hervorgehoben und bearbeitet wird aber F#m7. Die Pfeile < > sagen nicht, dass sie (vermutlich) zum Nachbarakkord springen.",
+    "playability": "Grundtöne, Akkordtypen, die vier Zeitschritt-Tasten, 'Stelle hören', Pause und 'Fertig' sind groß und liegen unten. Schwächer: 'Löschen' ist klein, blass und ohne Fläche. Der Ziehgriff unter F#m7 ist ein kleiner Kreis mitten auf einer feinen Skala. Die Loop-Griffe '<>' in der Timeline sind klein. Tonart, Tempo und Lupe sitzen ganz oben, mit Instrument schlecht erreichbar. Die Aufklapp-Pfeile neben 'Refrain' und 'Loop an' sind schmale Nebenziele.",
+    "timeline": "Die aktive Zeile ist in 01 sehr gut: große Akkorde, orangefarbener Positionszeiger, gelber Loop bis 0:53, Marken 'Intro', 'Refrain', 'Solo' klar. Abzug für das hochgesetzte D, dessen Zeitstrich links neben dem Am-Fähnchen leicht falsch zugeordnet wird, und für die blassen kleinen Zeitangaben links. In 03 bleiben nur anderthalb Zeilen, und die Zeile ab 0:20 mit dem Loop-Anfang fehlt.",
+    "space": "01 nutzt die Höhe gut: acht Zeilen und eine große aktive Zeile. In 02 liegt 'Löschen' allein in einer sonst leeren Zeile. In 03 belegt das Video rund ein Fünftel der Höhe, die Timeline wird gequetscht, und '0:41,0' steht zweimal groß da (Reiter und zwischen den Schritt-Tasten).",
+    "look": "Warmes, einheitliches Dunkel mit einem Goldton, ruhige Rundungen, saubere Tastatur. Unruhig: In 03 überlagern sich in der Lupe zwei Schattierungen, orange Linie, Hinweistext, D und großes F#m7-Fähnchen. Es gibt viele verschiedene Pillenformen (Segmente, Umrissknopf 'Fertig', Umriss-Tasten # und b)."
+  },
+  "tasks": [
+    {
+      "task": "Jetzigen und nächste drei Akkorde lesen, falschen korrigieren (01): Am, dann Bbmaj7, F#m7, A7. Korrektur durch Tippen auf 'Am Ändern' oben oder auf das Am mit Stift in der Timeline, 1 Tipp bis zum Editor.",
+      "success": true,
+      "hesitation": "Jetziger und nächster Akkord sind sofort da, den zweiten und dritten muss ich in der Timeline rechts vom Am suchen. Das D darüber irritiert kurz. Wie ich einen Akkord korrigiere, der weder läuft noch markiert ist, sagt das Bild nicht; vermutlich direkt antippen."
+    },
+    {
+      "task": "Am bei 0:41 zu F#m7 machen (02): F, dann #, dann m7, dann 'Fertig'. 4 Tipps, optional 'Stelle hören' zum Prüfen.",
+      "success": true,
+      "hesitation": "Kurz unsicher, ob # vor oder nach dem Grundton getippt wird und ob beim Wechsel auf F das 'Moll' erhalten bleibt. 'Moll' und 'm7' nebeneinander sind verständlich. Ob die Änderung sofort gespeichert ist oder erst mit 'Fertig', ist nicht zu sehen."
+    },
+    {
+      "task": "F#m7 etwas vorziehen ohne den Nachbarn zu verschieben und am Klang prüfen (03): '−0,1 s früher' ein- bis zweimal (oder Griff ziehen), dabei läuft die Stelle schon in Schleife, dann 'Fertig'. 2 bis 3 Tipps.",
+      "success": true,
+      "hesitation": "Kaum: 'Ziehen bewegt nur F#m7' und 'vorher F#m7, 0:41,2' geben Sicherheit. Ich frage mich, ob der Hinweis auch für die Schritt-Tasten gilt. Die große Pause-Taste 'Stelle läuft' beschreibt den Zustand, nicht die Aktion."
+    }
+  ],
+  "best": "Die Zeitpunkt-Ansicht: gezoomte Skala, große Schritte von 0,1 und 0,5 s mit 'früher/später', Rückweg 'vorher F#m7, 0:41,2' und der wiederholt laufende Einsatz. Korrigieren und Hören geschehen ohne Umweg.",
+  "problems": [
+    "Das hochgesetzte D bei 0:40 (01, 02, 03) sieht wie ein Fehler oder ein Akkord einer anderen Zeile aus; sein Strich steht dicht neben dem Fähnchen des nächsten Akkords.",
+    "In 03 drängen sich Video, Kopfzeile und Editor: Die Timeline schrumpft auf anderthalb Zeilen, und die Lupe ist mit Schattierungen, Linie, Hinweis und Fähnchen überladen; der Ziehgriff ist klein.",
+    "Im Editor sind Nebenfunktionen schwach gestaltet: < > ohne Beschriftung, 'Löschen' klein und blass in einer fast leeren Zeile, und oben steht in 03 groß D, während F#m7 bearbeitet wird."
+  ]
+}

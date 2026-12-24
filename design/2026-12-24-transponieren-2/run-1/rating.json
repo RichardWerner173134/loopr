@@ -1,0 +1,40 @@
+{
+  "run": "run-1",
+  "scores": {
+    "clarity": 6,
+    "playability": 7,
+    "timeline": 7,
+    "space": 6,
+    "look": 7
+  },
+  "reasons": {
+    "clarity": "'Original A -> Ich spiele C' mit '+3 Halbtöne' (Bild 01) ist sofort lesbar, und der Umschalter in Bild 03 zeigt, welche Fassung gilt. Unklar bleibt, warum das Feld einmal 'Andere Tonart spielen' (01) und einmal 'Original finden' (02) heißt, mit vertauschten Seiten. Was zwischen beiden wechselt, ist nicht zu sehen.",
+    "playability": "Minus und Plus im Feld sind sehr groß und nennen die Zieltonart (B/C#, Ab/Bb), 'Fertig' ist deutlich. Der Umschalter in 03 ist ein einzelnes, breites Ziel. Er sitzt aber über der Timeline in der oberen Mitte, der Einstieg 'Tonart' ganz oben. Drei Halbtöne heißen drei Tipps, eine Direktwahl gibt es nicht.",
+    "timeline": "Die aktive Zeile mit großen Akkorden, Cursor, 'Refrain' und gelbem Loop ist sehr gut lesbar, die 0:00-Zeile bleibt auch in 01 neben dem Video stehen. Die Griffe 0:02 und 0:09 in 02 drängen sich eng unter den aktiven Akkord.",
+    "space": "Der Umschalter nutzt die freie Fläche neben dem aktuellen Akkord gut, drückt aber G bzw. E an den linken Rand, während der Akkord in 04 mittig steht. Das Tonartfeld belegt rund ein Sechstel der Höhe für im Grunde nur einen Wert. In 02 bleibt darüber eine leere Lücke.",
+    "look": "Ruhig und einheitlich: warme Flächen, ein Gelbton, gleiche Rundungen bei Feld, Umschalter und Transportleiste. Die Akkordproben 'A E F#m' und 'C G Am' im Umschalter sind klein und auf der inaktiven Seite blass."
+  },
+  "tasks": [
+    {
+      "task": "1: In A mitgeschrieben, in C spielen",
+      "success": true,
+      "hesitation": "Tonart, dreimal Plus, Fertig: 5 Tipps. Ich zähle Halbtöne mit, weil C nicht direkt wählbar ist. Unter dem Plus steht nur der nächste Schritt."
+    },
+    {
+      "task": "2: In C geschrieben, ins Original A bringen",
+      "success": true,
+      "hesitation": "Tonart, dreimal Minus, Fertig: 5 Tipps. Deutliches Zögern davor: Ich weiß nicht, wie ich zu 'Original finden' komme statt zu 'Andere Tonart spielen'. Vermutlich muss vorher der Umschalter auf 'Original' stehen, sichtbar ist das nicht."
+    },
+    {
+      "task": "3: Fassung erkennen, wechseln, Einrichtung in Bild 04 finden",
+      "success": true,
+      "hesitation": "Bild 03 zeigt 'Original' hinterlegt, ein Tipp auf 'Ich spiele' wechselt. In Bild 04 gibt es keinen Umschalter, also tippe ich oben auf 'Tonart'. Kaum Zögern."
+    }
+  ],
+  "best": "Der Umschalter 'Original / Ich spiele' mit Akkordproben: Zustand und Wechsel in einem Element, ein Tipp ohne Umweg.",
+  "problems": [
+    "Die Richtung (umrechnen oder Original finden) wechselt scheinbar von selbst. Titel und Seiten tauschen ohne sichtbare Bedienung dafür.",
+    "Keine Direktwahl der Tonart, nur halbtonweises Minus und Plus. Weiter entfernte Tonarten brauchen viele Tipps.",
+    "Mit eingerichteter Tonart rückt der aktuelle Akkord an den linken Rand und teilt sich die Zeile mit dem Umschalter. Er verliert gegenüber Bild 04 an Ruhe und Blickfang."
+  ]
+}

@@ -1,0 +1,8 @@
+Idee: Ein Feld mit zwei Seiten, „Name“ und „Zeitpunkt“. Beide sind gleich hoch (316 statt 495 px), beim Wechsel springt nichts. Mit Video bleiben die große und die nächste Zeile sichtbar, ohne Video steht die Timeline wie beim Üben.
+Wählen: Tipp auf einen Akkord springt wie bisher. „Ändern“ öffnet den Akkord, der beim Berühren klingt, langes Drücken jeden anderen. Im offenen Feld wählt ein Tipp aus, ‹ › gehen zum Nachbarn. Ein Tipp auf freie Stellen springt hin und schließt das Feld.
+Name: Dur, Moll, m7, 7, maj7 in einer Zeile, # und b links daneben. Am zu F#m7: F, #, m7. Jeder Tipp wirkt sofort, „Fertig“ schließt nur.
+Zeitpunkt: Schritte oder ziehen. Der Griff trägt die Pfeile der Loop-Griffe, daneben steht „Ziehen bewegt nur F#m7“. Der Akkord stoppt 0,1 s vor dem Nachbarn. Der Cursor ist nur eine dünne Linie am Rand der gespielten Fläche.
+Löschen: unten links mit Wort, „Fertig“ oben rechts. Danach schließt das Feld, und der Toast „Am gelöscht · Rückgängig“ schwebt über der Bedienleiste (nicht gezeichnet). Der Rückgängig-Knopf im Feld ist weg.
+Transponieren: „Tonart“ und Schalter unverändert übernommen. Der Schalter bleibt beim Bearbeiten sichtbar und zeigt so die bearbeitete Fassung, die andere rechnet mit. „Tonart“ schließt das Feld, nie zwei Blätter zugleich.
+Preis des Schalters: „Ändern“ steht unter dem Akkord, der Akkord ist 42 px groß, Bbmaj7 etwa 31 px, „Danach“ 20 px. Ohne Schalter ist Platz für die Größen aus run-1.
+Offen: Drei sehr dichte lange Namen brauchen eine dritte Stufe. Liegt ein Nachbar kurz hinter dem Akkord, braucht der Ziehen-Hinweis einen anderen Platz.

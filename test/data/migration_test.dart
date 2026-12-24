@@ -118,7 +118,7 @@ void main() {
     createVersionOne();
     await withRepository((r) => r.watchSongs().first);
     final upgraded = schema();
-    expect(onDatabase((d) => d.userVersion), 3);
+    expect(onDatabase((d) => d.userVersion), 4);
     expect(onDatabase((d) => d.select('PRAGMA foreign_key_check')), isEmpty);
     file.deleteSync();
     await withRepository((r) => r.watchSongs().first);
@@ -149,7 +149,7 @@ void main() {
   test('opening a file from a newer app version keeps its data', () async {
     createVersionOne();
     await withRepository((r) => r.watchSongs().first);
-    onDatabase((database) => database.userVersion = 4);
+    onDatabase((database) => database.userVersion = 5);
     await withRepository(expectVersionOneData);
   });
 }

@@ -25,6 +25,43 @@ final class YouTubeSource extends MediaSource {
   int get hashCode => videoId.hashCode;
 }
 
+enum ChordVersion {
+  original,
+  mine;
+
+  ChordVersion get other => this == original ? mine : original;
+}
+
+class Transposition {
+  const Transposition({
+    required this.written,
+    required this.shown,
+    required this.semitones,
+  });
+
+  final ChordVersion written;
+  final ChordVersion shown;
+  final int semitones;
+
+  int semitonesTo(ChordVersion version) => version == written ? 0 : semitones;
+
+  Transposition copyWith({ChordVersion? shown, int? semitones}) =>
+      Transposition(
+        written: written,
+        shown: shown ?? this.shown,
+        semitones: semitones ?? this.semitones,
+      );
+
+  @override
+  bool operator ==(Object other) =>
+      other is Transposition &&
+      other.written == written &&
+      other.shown == shown &&
+      other.semitones == semitones;
+  @override
+  int get hashCode => Object.hash(written, shown, semitones);
+}
+
 class Song {
   const Song({
     this.id,
@@ -35,6 +72,7 @@ class Song {
     this.artist,
     this.note,
     this.folderId,
+    this.transposition,
   });
 
   final int? id;
@@ -45,6 +83,7 @@ class Song {
   final String? artist;
   final String? note;
   final int? folderId;
+  final Transposition? transposition;
 }
 
 class Folder {

@@ -1,0 +1,6 @@
+- Idee: ein Knopf neben dem Tempo, ein Blatt mit − und +. Jeder Tipp verschiebt alle Akkorde live um einen Halbton, der Song läuft weiter.
+- Das Blatt verdeckt nur untere Zeilen und „Zurück zu/Loop“. Video, aktuelle Zeile und Play bleiben frei.
+- Zwei Karten zeigen die ersten vier Akkorde vorher und nachher und sind zugleich der Umschalter: Knopf, Karte = zwei Tipps. Der letzte Wert bleibt gemerkt, auch wenn man auf 0 zurückgeht.
+- Original finden: − oder + tippen, bis der erste Akkord rechts der gehörte ist (C wird A bei −3).
+- Beim Üben: Knopf gelb gefüllt mit Wert, links neben dem großen Akkord leise der geschriebene. Bei 0 ist der Knopf nur ein graues Symbol, „Geschrieben“ entfällt.
+- Grenze: Die App weiß nicht, welche Fassung das Original ist. Sie sagt deshalb „Geschrieben“ und „Verschoben“, nie „Original“.

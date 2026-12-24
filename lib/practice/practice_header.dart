@@ -5,7 +5,6 @@ import '../timeline/sheet_timeline.dart';
 import 'practice_actions.dart';
 import 'practice_buttons.dart';
 import 'practice_format.dart';
-import 'practice_notice.dart';
 
 class PracticeHeader extends StatelessWidget {
   const PracticeHeader({
@@ -32,14 +31,7 @@ class PracticeHeader extends StatelessWidget {
           icon: const BackButtonIcon(),
         ),
         const SizedBox(width: 4),
-        Expanded(
-          child: ValueListenableBuilder(
-            valueListenable: actions.notices,
-            builder: (context, notice, _) => notice == null
-                ? _buildTitle(context)
-                : _NoticeRow(notice: notice, notices: actions.notices),
-          ),
-        ),
+        Expanded(child: _buildTitle(context)),
       ],
     ),
   );
@@ -83,7 +75,15 @@ class PracticeHeader extends StatelessWidget {
         ),
         TimelineZoomButton(controller: actions.timeline),
         QuietButton(
-          icon: Icons.speed,
+          icon: const _KeyIcon(),
+          label: l10n.practiceKey,
+          highlighted: controller.isTransposed,
+          onPressed: controller.isLoading || controller.chords.isEmpty
+              ? null
+              : actions.chooseKey,
+        ),
+        QuietButton(
+          icon: const Icon(Icons.speed),
           label: formatSpeed(l10n, snapshot.speed),
           tooltip: l10n.practiceSpeed,
           highlighted: snapshot.speed != 1,
@@ -95,45 +95,23 @@ class PracticeHeader extends StatelessWidget {
   }
 }
 
-class _NoticeRow extends StatelessWidget {
-  const _NoticeRow({required this.notice, required this.notices});
-
-  final PracticeNotice notice;
-  final PracticeNoticeController notices;
-
-  void _runAction() {
-    notices.hide();
-    notice.onAction?.call();
-  }
+class _KeyIcon extends StatelessWidget {
+  const _KeyIcon();
 
   @override
-  Widget build(BuildContext context) {
-    final actionLabel = notice.actionLabel;
-    return Row(
+  Widget build(BuildContext context) => const SizedBox(
+    width: 28,
+    height: 24,
+    child: Stack(
+      clipBehavior: Clip.none,
       children: [
-        Expanded(
-          child: Semantics(
-            liveRegion: true,
-            child: MediaQuery.withClampedTextScaling(
-              maxScaleFactor: 1.6,
-              child: Text(
-                notice.text,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-          ),
+        Positioned(left: -3, top: 1, child: Icon(Icons.music_note_rounded)),
+        Positioned(
+          left: 10,
+          top: 1,
+          child: Icon(Icons.height_rounded, size: 22),
         ),
-        if (actionLabel != null)
-          Flexible(
-            child: TextButton(
-              style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
-              onPressed: _runAction,
-              child: FittedBox(fit: BoxFit.scaleDown, child: Text(actionLabel)),
-            ),
-          ),
-        const SizedBox(width: 4),
       ],
-    );
-  }
+    ),
+  );
 }

@@ -1,0 +1,6 @@
+- Idee: Ein Akkord gibt die Verschiebung vor. Akkord antippen, einen von zwölf Grundtönen wählen, alle anderen ziehen mit.
+- Zugang: der große aktuelle Akkord (kleines Pfeilpaar daneben) oder „Dieser Akkord ist eigentlich …“ im Menü eines Timeline-Akkords. Ohne Transponieren bleibt der Akkord mittig, nur das Pfeilpaar kommt dazu.
+- Zwei Sätze oben, gleicher Handgriff: „A soll C sein“ (Geschriebenes ist das Original) oder „C ist in echt ein A“ (Neues ist das Original). Der Satz legt nur fest, welche Fassung später „Original“ heißt.
+- Das Feld sitzt unter dem Video und über der Bedienleiste; Wiedergabe läuft weiter. Alt gegen neu steht untereinander, die Timeline zeigt die neuen Namen als Vorschau.
+- Beim Üben: Umschalter „Original A E … / Verschoben C G …“, ein Tipp. In Fall 2 heißt die zweite Fassung „Geschrieben“. „jetzt“ antippen und bestätigen hebt das Verschieben auf, dann verschwindet der Umschalter.
+- Zwölf Töne decken alle Namen von −11 bis +11 ab; angezeigt wird der kürzere Weg (+3 statt −9). Mollakkord als Ausgang: die Tasten zeigen Am, Bbm usw.

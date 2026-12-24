@@ -1,0 +1,6 @@
+- Idee: ein Knopf im Kopf, ein Blatt. Der Knopf nennt die sichtbare Fassung: „Ich spiele“ gefüllt, „Original“ umrandet, nie transponiert nur grau „Tonart“.
+- Zwei Karten übereinander, gleiche Akkorde stehen untereinander. Links der Punkt mit Namen schaltet um, die Akkordfelder rechts stellen ein. Üben: Knopf, Karte = zwei Tipps.
+- Einstellen: Akkordfeld antippen, dann Ton in der Reihe wählen oder − und +. Der Satz darüber sagt das Ergebnis: „Dein C ist in echt ein A“.
+- Die Tonreihe ist wischbar und läuft im Kreis: Plus und Minus führen beide zum Ziel, eine falsche Richtung gibt es nicht. Bei Am stehen dort Mollakkorde.
+- Wer in einer Karte einstellt, sieht diese Fassung sofort in der Timeline. Die andere bleibt unverändert, beim ersten Öffnen sind beide gleich.
+- Blatt 202 statt 239 px, die ganze Bedienleiste bleibt frei. Mit Video rückt die große Zeile dafür nach oben.
