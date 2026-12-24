@@ -49,3 +49,9 @@ In Claude Code:
 ## Aufbau
 
 Bereiche und Schnittstellen: [docs/architecture.md](docs/architecture.md). Installierte Werkzeuge: [docs/tooling.md](docs/tooling.md). Texte: `lib/l10n/app_de.arb`.
+
+## Songs auf ein anderes Gerät bringen
+
+In der Bibliothek oben rechts auf ⋮: „Alle Songs exportieren“ schreibt eine Datei mit Ordnern, Marken, Loops und Akkorden, „Songs importieren“ liest sie ein. Schon vorhandene Songs bleiben unberührt. Audiodateien selbst sind nicht enthalten, sie lassen sich beim Öffnen des Songs neu auswählen.
+
+Zum Ausprobieren: `beispiele/loopr-beispiele.json`.
