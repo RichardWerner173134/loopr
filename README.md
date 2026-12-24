@@ -54,4 +54,6 @@ Bereiche und Schnittstellen: [docs/architecture.md](docs/architecture.md). Insta
 
 In der Bibliothek oben rechts auf ⋮: „Alle Songs exportieren“ schreibt eine Datei mit Ordnern, Marken, Loops und Akkorden, „Songs importieren“ liest sie ein. Schon vorhandene Songs bleiben unberührt. Audiodateien selbst sind nicht enthalten, sie lassen sich beim Öffnen des Songs neu auswählen.
 
-Zum Ausprobieren: `beispiele/loopr-beispiele.json`.
+Zum Ausprobieren: `beispiele/loopr-beispiele.json` mit zehn deutschen Weihnachtsliedern.
+
+Einen Beispielsong aus einem YouTube-Link am PC erzeugen: [tools/akkorde](tools/akkorde/README.md).

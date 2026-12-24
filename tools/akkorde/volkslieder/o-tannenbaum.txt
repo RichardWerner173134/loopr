@@ -1,0 +1,8 @@
+Titel: O Tannenbaum
+Takt: 3
+Ablauf: frei
+
+[Strophe]
+F | F | C7 | F
+F | C7 | C7 | F
+F | F | C7 | F

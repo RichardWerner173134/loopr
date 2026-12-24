@@ -1,0 +1,7 @@
+Titel: Leise rieselt der Schnee
+Takt: 6
+Ablauf: frei
+
+[Strophe]
+G | G | C | G
+D7 | G | D7 | G

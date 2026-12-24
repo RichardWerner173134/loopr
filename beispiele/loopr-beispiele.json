@@ -4,685 +4,2250 @@
  "folders": [],
  "songs": [
   {
-   "title": "Last Christmas",
-   "artist": "Wham!",
-   "note": "D-Dur. Akkorde nach Standard-Schema, Zeiten abgeleitet. Bitte beim Hören prüfen.",
-   "youtube": "E8gmARGvPlI",
+   "title": "Alle Jahre wieder",
+   "note": "Bitte nachhören: 0:20, 0:44, 1:08",
+   "youtube": "PT1zQBloK40",
    "markers": [
     {
-     "at": 170,
-     "name": "Vorspiel"
-    },
-    {
-     "at": 18000,
-     "name": "Refrain"
-    },
-    {
-     "at": 53660,
-     "name": "Zwischenspiel"
-    },
-    {
-     "at": 71490,
-     "name": "Strophe 1"
-    },
-    {
-     "at": 107150,
-     "name": "Refrain 2"
-    },
-    {
-     "at": 142810,
-     "name": "Zwischenspiel 2"
-    },
-    {
-     "at": 160640,
-     "name": "Strophe 2"
-    },
-    {
-     "at": 196300,
-     "name": "Refrain 3"
-    },
-    {
-     "at": 231960,
-     "name": "Ausklang"
+     "at": 1422,
+     "name": "Strophe"
     }
    ],
-   "loops": [
-    {
-     "from": 18000,
-     "to": 53660,
-     "fromMarker": 1,
-     "toMarker": 2,
-     "name": "Refrain"
-    }
-   ],
+   "loops": [],
    "chords": [
     {
-     "at": 170,
+     "at": 1422,
      "root": "D",
      "quality": "major"
     },
     {
-     "at": 4628,
-     "root": "B",
-     "quality": "minor"
-    },
-    {
-     "at": 9085,
-     "root": "E",
-     "quality": "minor"
-    },
-    {
-     "at": 13543,
+     "at": 12010,
      "root": "A",
      "quality": "major"
     },
     {
-     "at": 18000,
+     "at": 13403,
      "root": "D",
      "quality": "major"
     },
     {
-     "at": 22458,
+     "at": 16329,
+     "root": "A",
+     "quality": "dominant7"
+    },
+    {
+     "at": 17769,
+     "root": "D",
+     "quality": "major"
+    },
+    {
+     "at": 19440,
      "root": "B",
      "quality": "minor"
     },
     {
-     "at": 26915,
-     "root": "E",
-     "quality": "minor"
+     "at": 20927,
+     "root": "A",
+     "quality": "dominant7"
     },
     {
-     "at": 31373,
+     "at": 22320,
+     "root": "D",
+     "quality": "major"
+    },
+    {
+     "at": 35694,
      "root": "A",
      "quality": "major"
     },
     {
-     "at": 35830,
+     "at": 36995,
      "root": "D",
      "quality": "major"
     },
     {
-     "at": 40287,
+     "at": 40013,
+     "root": "A",
+     "quality": "dominant7"
+    },
+    {
+     "at": 41639,
+     "root": "D",
+     "quality": "major"
+    },
+    {
+     "at": 43264,
      "root": "B",
      "quality": "minor"
     },
     {
-     "at": 44745,
-     "root": "E",
-     "quality": "minor"
+     "at": 44797,
+     "root": "A",
+     "quality": "dominant7"
     },
     {
-     "at": 49203,
+     "at": 46236,
+     "root": "D",
+     "quality": "major"
+    },
+    {
+     "at": 59750,
      "root": "A",
      "quality": "major"
     },
     {
-     "at": 53660,
+     "at": 61051,
      "root": "D",
      "quality": "major"
     },
     {
-     "at": 58117,
+     "at": 64069,
+     "root": "A",
+     "quality": "dominant7"
+    },
+    {
+     "at": 65509,
+     "root": "D",
+     "quality": "major"
+    },
+    {
+     "at": 67134,
      "root": "B",
      "quality": "minor"
     },
     {
-     "at": 62575,
+     "at": 68713,
+     "root": "A",
+     "quality": "dominant7"
+    },
+    {
+     "at": 70014,
+     "root": "D",
+     "quality": "major"
+    }
+   ]
+  },
+  {
+   "title": "Ihr Kinderlein kommet",
+   "note": "Bitte nachhören: 0:34, 0:50, 1:01, 1:05, 1:07, 1:09, 1:13, 1:32, 1:36, 1:38, 1:48, 1:52, 1:59, 2:03, 2:07, 2:54",
+   "youtube": "hQE7M3CR3LU",
+   "markers": [
+    {
+     "at": 15400,
+     "name": "Strophe"
+    }
+   ],
+   "loops": [],
+   "chords": [
+    {
+     "at": 15400,
+     "root": "D",
+     "quality": "major"
+    },
+    {
+     "at": 19255,
+     "root": "A",
+     "quality": "dominant7"
+    },
+    {
+     "at": 21205,
+     "root": "D",
+     "quality": "major"
+    },
+    {
+     "at": 27057,
+     "root": "A",
+     "quality": "dominant7"
+    },
+    {
+     "at": 28961,
+     "root": "D",
+     "quality": "major"
+    },
+    {
+     "at": 30911,
+     "root": "A",
+     "quality": "dominant7"
+    },
+    {
+     "at": 34766,
+     "root": "D",
+     "quality": "major"
+    },
+    {
+     "at": 36716,
+     "root": "G",
+     "quality": "major"
+    },
+    {
+     "at": 38620,
+     "root": "D",
+     "quality": "major"
+    },
+    {
+     "at": 42521,
+     "root": "A",
+     "quality": "dominant7"
+    },
+    {
+     "at": 44472,
+     "root": "D",
+     "quality": "major"
+    },
+    {
+     "at": 50277,
+     "root": "A",
+     "quality": "dominant7"
+    },
+    {
+     "at": 52227,
+     "root": "D",
+     "quality": "major"
+    },
+    {
+     "at": 57986,
+     "root": "A",
+     "quality": "dominant7"
+    },
+    {
+     "at": 59890,
+     "root": "D",
+     "quality": "major"
+    },
+    {
+     "at": 61887,
+     "root": "A",
+     "quality": "dominant7"
+    },
+    {
+     "at": 65741,
+     "root": "D",
+     "quality": "major"
+    },
+    {
+     "at": 67692,
+     "root": "G",
+     "quality": "major"
+    },
+    {
+     "at": 69596,
+     "root": "D",
+     "quality": "major"
+    },
+    {
+     "at": 73496,
+     "root": "A",
+     "quality": "dominant7"
+    },
+    {
+     "at": 75401,
+     "root": "D",
+     "quality": "major"
+    },
+    {
+     "at": 81252,
+     "root": "A",
+     "quality": "dominant7"
+    },
+    {
+     "at": 83156,
+     "root": "D",
+     "quality": "major"
+    },
+    {
+     "at": 89007,
+     "root": "A",
+     "quality": "dominant7"
+    },
+    {
+     "at": 90911,
+     "root": "D",
+     "quality": "major"
+    },
+    {
+     "at": 92862,
+     "root": "A",
+     "quality": "dominant7"
+    },
+    {
+     "at": 96716,
+     "root": "D",
+     "quality": "major"
+    },
+    {
+     "at": 98667,
+     "root": "G",
+     "quality": "major"
+    },
+    {
+     "at": 100617,
+     "root": "D",
+     "quality": "major"
+    },
+    {
+     "at": 104472,
+     "root": "A",
+     "quality": "dominant7"
+    },
+    {
+     "at": 106376,
+     "root": "D",
+     "quality": "major"
+    },
+    {
+     "at": 112181,
+     "root": "A",
+     "quality": "dominant7"
+    },
+    {
+     "at": 114131,
+     "root": "D",
+     "quality": "major"
+    },
+    {
+     "at": 119936,
+     "root": "A",
+     "quality": "dominant7"
+    },
+    {
+     "at": 121887,
+     "root": "D",
+     "quality": "major"
+    },
+    {
+     "at": 123837,
+     "root": "A",
+     "quality": "dominant7"
+    },
+    {
+     "at": 127692,
+     "root": "D",
+     "quality": "major"
+    },
+    {
+     "at": 129596,
+     "root": "G",
+     "quality": "major"
+    },
+    {
+     "at": 131546,
+     "root": "D",
+     "quality": "major"
+    },
+    {
+     "at": 135401,
+     "root": "A",
+     "quality": "dominant7"
+    },
+    {
+     "at": 137351,
+     "root": "D",
+     "quality": "major"
+    },
+    {
+     "at": 143156,
+     "root": "A",
+     "quality": "dominant7"
+    },
+    {
+     "at": 145107,
+     "root": "D",
+     "quality": "major"
+    },
+    {
+     "at": 150912,
+     "root": "A",
+     "quality": "dominant7"
+    },
+    {
+     "at": 152862,
+     "root": "D",
+     "quality": "major"
+    },
+    {
+     "at": 154813,
+     "root": "A",
+     "quality": "dominant7"
+    },
+    {
+     "at": 158667,
+     "root": "D",
+     "quality": "major"
+    },
+    {
+     "at": 160525,
+     "root": "G",
+     "quality": "major"
+    },
+    {
+     "at": 162522,
+     "root": "D",
+     "quality": "major"
+    },
+    {
+     "at": 166376,
+     "root": "A",
+     "quality": "dominant7"
+    },
+    {
+     "at": 168327,
+     "root": "D",
+     "quality": "major"
+    },
+    {
+     "at": 174735,
+     "root": "A",
+     "quality": "dominant7"
+    },
+    {
+     "at": 176872,
+     "root": "D",
+     "quality": "major"
+    }
+   ]
+  },
+  {
+   "title": "Kling, Glöckchen, klingelingeling",
+   "note": "Bitte nachhören: 0:08, 0:56",
+   "youtube": "U17BhmYj62o",
+   "markers": [
+    {
+     "at": 4719,
+     "name": "Refrain"
+    },
+    {
+     "at": 28728,
+     "name": "Strophe"
+    },
+    {
+     "at": 44704,
+     "name": "Refrain"
+    },
+    {
+     "at": 68713,
+     "name": "Strophe"
+    },
+    {
+     "at": 84735,
+     "name": "Refrain"
+    }
+   ],
+   "loops": [],
+   "chords": [
+    {
+     "at": 4719,
+     "root": "D",
+     "quality": "major"
+    },
+    {
+     "at": 8713,
+     "root": "A",
+     "quality": "dominant7"
+    },
+    {
+     "at": 10756,
+     "root": "D",
+     "quality": "major"
+    },
+    {
+     "at": 16700,
+     "root": "A",
+     "quality": "dominant7"
+    },
+    {
+     "at": 18697,
+     "root": "D",
+     "quality": "major"
+    },
+    {
+     "at": 24688,
+     "root": "A",
+     "quality": "dominant7"
+    },
+    {
+     "at": 26685,
+     "root": "D",
+     "quality": "major"
+    },
+    {
+     "at": 28728,
+     "root": "A",
+     "quality": "dominant7"
+    },
+    {
+     "at": 34719,
+     "root": "D",
+     "quality": "major"
+    },
+    {
+     "at": 36716,
      "root": "E",
+     "quality": "dominant7"
+    },
+    {
+     "at": 38713,
+     "root": "A",
+     "quality": "dominant7"
+    },
+    {
+     "at": 40710,
+     "root": "B",
      "quality": "minor"
     },
     {
-     "at": 67033,
+     "at": 41732,
+     "root": "E",
+     "quality": "dominant7"
+    },
+    {
+     "at": 42707,
      "root": "A",
      "quality": "major"
     },
     {
-     "at": 71490,
+     "at": 44704,
      "root": "D",
      "quality": "major"
     },
     {
-     "at": 75947,
+     "at": 48698,
+     "root": "A",
+     "quality": "dominant7"
+    },
+    {
+     "at": 50695,
+     "root": "D",
+     "quality": "major"
+    },
+    {
+     "at": 56732,
+     "root": "A",
+     "quality": "dominant7"
+    },
+    {
+     "at": 58729,
+     "root": "D",
+     "quality": "major"
+    },
+    {
+     "at": 64719,
+     "root": "A",
+     "quality": "dominant7"
+    },
+    {
+     "at": 66716,
+     "root": "D",
+     "quality": "major"
+    },
+    {
+     "at": 68713,
+     "root": "A",
+     "quality": "dominant7"
+    },
+    {
+     "at": 74704,
+     "root": "D",
+     "quality": "major"
+    },
+    {
+     "at": 76701,
+     "root": "E",
+     "quality": "dominant7"
+    },
+    {
+     "at": 78698,
+     "root": "A",
+     "quality": "dominant7"
+    },
+    {
+     "at": 80741,
      "root": "B",
      "quality": "minor"
     },
     {
-     "at": 80405,
+     "at": 81716,
      "root": "E",
-     "quality": "minor"
+     "quality": "dominant7"
     },
     {
-     "at": 84863,
+     "at": 82692,
      "root": "A",
      "quality": "major"
     },
     {
-     "at": 89320,
+     "at": 84735,
      "root": "D",
      "quality": "major"
     },
     {
-     "at": 93777,
-     "root": "B",
-     "quality": "minor"
+     "at": 88729,
+     "root": "A",
+     "quality": "dominant7"
     },
     {
-     "at": 98235,
+     "at": 90679,
+     "root": "D",
+     "quality": "major"
+    }
+   ]
+  },
+  {
+   "title": "Lasst uns froh und munter sein",
+   "note": "Bitte nachhören: 0:25, 0:31, 0:37, 0:39, 0:49, 0:59, 1:02, 1:11, 1:32, 1:37, 2:11, 2:17",
+   "youtube": "OkvXugiij3U",
+   "markers": [
+    {
+     "at": 9131,
+     "name": "Strophe"
+    }
+   ],
+   "loops": [],
+   "chords": [
+    {
+     "at": 9131,
+     "root": "C",
+     "quality": "major"
+    },
+    {
+     "at": 15957,
+     "root": "G",
+     "quality": "dominant7"
+    },
+    {
+     "at": 19301,
+     "root": "C",
+     "quality": "major"
+    },
+    {
+     "at": 25803,
+     "root": "G",
+     "quality": "dominant7"
+    },
+    {
+     "at": 29239,
+     "root": "C",
+     "quality": "major"
+    },
+    {
+     "at": 31004,
+     "root": "G",
+     "quality": "dominant7"
+    },
+    {
+     "at": 32722,
+     "root": "C",
+     "quality": "major"
+    },
+    {
+     "at": 37877,
+     "root": "G",
+     "quality": "dominant7"
+    },
+    {
+     "at": 39549,
+     "root": "C",
+     "quality": "major"
+    },
+    {
+     "at": 49394,
+     "root": "G",
+     "quality": "dominant7"
+    },
+    {
+     "at": 52831,
+     "root": "C",
+     "quality": "major"
+    },
+    {
+     "at": 59379,
+     "root": "G",
+     "quality": "dominant7"
+    },
+    {
+     "at": 62676,
+     "root": "C",
+     "quality": "major"
+    },
+    {
+     "at": 64394,
+     "root": "G",
+     "quality": "dominant7"
+    },
+    {
+     "at": 66113,
+     "root": "C",
+     "quality": "major"
+    },
+    {
+     "at": 71035,
+     "root": "G",
+     "quality": "dominant7"
+    },
+    {
+     "at": 72568,
+     "root": "C",
+     "quality": "major"
+    },
+    {
+     "at": 82413,
+     "root": "G",
+     "quality": "dominant7"
+    },
+    {
+     "at": 85803,
+     "root": "C",
+     "quality": "major"
+    },
+    {
+     "at": 92676,
+     "root": "G",
+     "quality": "dominant7"
+    },
+    {
+     "at": 95973,
+     "root": "C",
+     "quality": "major"
+    },
+    {
+     "at": 97599,
+     "root": "G",
+     "quality": "dominant7"
+    },
+    {
+     "at": 99085,
+     "root": "C",
+     "quality": "major"
+    },
+    {
+     "at": 104054,
+     "root": "G",
+     "quality": "dominant7"
+    },
+    {
+     "at": 105772,
+     "root": "C",
+     "quality": "major"
+    },
+    {
+     "at": 115339,
+     "root": "G",
+     "quality": "dominant7"
+    },
+    {
+     "at": 118775,
+     "root": "C",
+     "quality": "major"
+    },
+    {
+     "at": 125695,
+     "root": "G",
+     "quality": "dominant7"
+    },
+    {
+     "at": 129364,
+     "root": "C",
+     "quality": "major"
+    },
+    {
+     "at": 131036,
+     "root": "G",
+     "quality": "dominant7"
+    },
+    {
+     "at": 132707,
+     "root": "C",
+     "quality": "major"
+    },
+    {
+     "at": 137909,
+     "root": "G",
+     "quality": "dominant7"
+    },
+    {
+     "at": 139441,
+     "root": "C",
+     "quality": "major"
+    }
+   ]
+  },
+  {
+   "title": "Leise rieselt der Schnee",
+   "youtube": "XTDU44DRgQ8",
+   "markers": [
+    {
+     "at": 1282,
+     "name": "Strophe"
+    }
+   ],
+   "loops": [],
+   "chords": [
+    {
+     "at": 1282,
+     "root": "F",
+     "quality": "major"
+    },
+    {
+     "at": 9363,
+     "root": "Bb",
+     "quality": "major"
+    },
+    {
+     "at": 13357,
+     "root": "F",
+     "quality": "major"
+    },
+    {
+     "at": 17397,
+     "root": "C",
+     "quality": "dominant7"
+    },
+    {
+     "at": 21484,
+     "root": "F",
+     "quality": "major"
+    },
+    {
+     "at": 25478,
+     "root": "C",
+     "quality": "dominant7"
+    },
+    {
+     "at": 29471,
+     "root": "F",
+     "quality": "major"
+    },
+    {
+     "at": 41592,
+     "root": "Bb",
+     "quality": "major"
+    },
+    {
+     "at": 45633,
+     "root": "F",
+     "quality": "major"
+    },
+    {
+     "at": 49673,
+     "root": "C",
+     "quality": "dominant7"
+    },
+    {
+     "at": 53713,
+     "root": "F",
+     "quality": "major"
+    },
+    {
+     "at": 57707,
+     "root": "C",
+     "quality": "dominant7"
+    },
+    {
+     "at": 61747,
+     "root": "F",
+     "quality": "major"
+    },
+    {
+     "at": 73822,
+     "root": "Bb",
+     "quality": "major"
+    },
+    {
+     "at": 77862,
+     "root": "F",
+     "quality": "major"
+    },
+    {
+     "at": 81902,
+     "root": "C",
+     "quality": "dominant7"
+    },
+    {
+     "at": 85942,
+     "root": "F",
+     "quality": "major"
+    },
+    {
+     "at": 89936,
+     "root": "C",
+     "quality": "dominant7"
+    },
+    {
+     "at": 93976,
+     "root": "F",
+     "quality": "major"
+    },
+    {
+     "at": 106051,
+     "root": "Bb",
+     "quality": "major"
+    },
+    {
+     "at": 110091,
+     "root": "F",
+     "quality": "major"
+    },
+    {
+     "at": 114131,
+     "root": "C",
+     "quality": "dominant7"
+    },
+    {
+     "at": 118172,
+     "root": "F",
+     "quality": "major"
+    },
+    {
+     "at": 122166,
+     "root": "C",
+     "quality": "dominant7"
+    },
+    {
+     "at": 126159,
+     "root": "F",
+     "quality": "major"
+    },
+    {
+     "at": 138280,
+     "root": "Bb",
+     "quality": "major"
+    },
+    {
+     "at": 142367,
+     "root": "F",
+     "quality": "major"
+    },
+    {
+     "at": 146361,
+     "root": "C",
+     "quality": "dominant7"
+    },
+    {
+     "at": 150401,
+     "root": "F",
+     "quality": "major"
+    },
+    {
+     "at": 154395,
+     "root": "C",
+     "quality": "dominant7"
+    },
+    {
+     "at": 158435,
+     "root": "F",
+     "quality": "major"
+    }
+   ]
+  },
+  {
+   "title": "Morgen kommt der Weihnachtsmann",
+   "note": "Bitte nachhören: 0:05, 0:11, 0:13, 0:15, 0:19, 0:20, 0:27, 0:32, 0:33, 0:37, 0:40, 0:41, 0:48, 0:54, 0:54, 1:00, 1:02, 1:10, 1:15, 1:16, 1:18, 1:19, 1:21, 1:24, 1:29, 1:31",
+   "youtube": "rK6nYlk4_hw",
+   "markers": [
+    {
+     "at": 3930,
+     "name": "Strophe"
+    }
+   ],
+   "loops": [],
+   "chords": [
+    {
+     "at": 3930,
+     "root": "C",
+     "quality": "major"
+    },
+    {
+     "at": 5787,
+     "root": "F",
+     "quality": "major"
+    },
+    {
+     "at": 6716,
+     "root": "C",
+     "quality": "major"
+    },
+    {
+     "at": 7691,
+     "root": "F",
+     "quality": "major"
+    },
+    {
+     "at": 8481,
+     "root": "C",
+     "quality": "major"
+    },
+    {
+     "at": 9270,
+     "root": "G",
+     "quality": "dominant7"
+    },
+    {
+     "at": 10060,
+     "root": "C",
+     "quality": "major"
+    },
+    {
+     "at": 11964,
+     "root": "F",
+     "quality": "major"
+    },
+    {
+     "at": 12846,
+     "root": "C",
+     "quality": "major"
+    },
+    {
+     "at": 13775,
+     "root": "G",
+     "quality": "dominant7"
+    },
+    {
+     "at": 14564,
+     "root": "C",
+     "quality": "major"
+    },
+    {
+     "at": 15354,
+     "root": "F",
+     "quality": "major"
+    },
+    {
+     "at": 16097,
+     "root": "C",
+     "quality": "major"
+    },
+    {
+     "at": 16840,
+     "root": "G",
+     "quality": "dominant7"
+    },
+    {
+     "at": 17583,
+     "root": "C",
+     "quality": "major"
+    },
+    {
+     "at": 19162,
+     "root": "F",
+     "quality": "major"
+    },
+    {
+     "at": 19905,
+     "root": "C",
+     "quality": "major"
+    },
+    {
+     "at": 20648,
+     "root": "F",
+     "quality": "major"
+    },
+    {
+     "at": 21391,
+     "root": "C",
+     "quality": "major"
+    },
+    {
+     "at": 22180,
+     "root": "G",
+     "quality": "dominant7"
+    },
+    {
+     "at": 22970,
+     "root": "C",
+     "quality": "major"
+    },
+    {
+     "at": 25942,
+     "root": "F",
+     "quality": "major"
+    },
+    {
+     "at": 26732,
+     "root": "C",
+     "quality": "major"
+    },
+    {
+     "at": 27475,
+     "root": "F",
+     "quality": "major"
+    },
+    {
+     "at": 28264,
+     "root": "C",
+     "quality": "major"
+    },
+    {
+     "at": 29054,
+     "root": "G",
+     "quality": "dominant7"
+    },
+    {
+     "at": 29982,
+     "root": "C",
+     "quality": "major"
+    },
+    {
+     "at": 31979,
+     "root": "F",
+     "quality": "major"
+    },
+    {
+     "at": 32769,
+     "root": "C",
+     "quality": "major"
+    },
+    {
+     "at": 33558,
+     "root": "G",
+     "quality": "dominant7"
+    },
+    {
+     "at": 34301,
+     "root": "C",
+     "quality": "major"
+    },
+    {
+     "at": 35091,
+     "root": "F",
+     "quality": "major"
+    },
+    {
+     "at": 36019,
+     "root": "C",
+     "quality": "major"
+    },
+    {
+     "at": 37041,
+     "root": "G",
+     "quality": "dominant7"
+    },
+    {
+     "at": 38109,
+     "root": "C",
+     "quality": "major"
+    },
+    {
+     "at": 40013,
+     "root": "F",
+     "quality": "major"
+    },
+    {
+     "at": 40942,
+     "root": "C",
+     "quality": "major"
+    },
+    {
+     "at": 41871,
+     "root": "F",
+     "quality": "major"
+    },
+    {
+     "at": 42660,
+     "root": "C",
+     "quality": "major"
+    },
+    {
+     "at": 43450,
+     "root": "G",
+     "quality": "dominant7"
+    },
+    {
+     "at": 44239,
+     "root": "C",
+     "quality": "major"
+    },
+    {
+     "at": 47212,
+     "root": "F",
+     "quality": "major"
+    },
+    {
+     "at": 48001,
+     "root": "C",
+     "quality": "major"
+    },
+    {
+     "at": 48744,
+     "root": "F",
+     "quality": "major"
+    },
+    {
+     "at": 49487,
+     "root": "C",
+     "quality": "major"
+    },
+    {
+     "at": 50277,
+     "root": "G",
+     "quality": "dominant7"
+    },
+    {
+     "at": 51066,
+     "root": "C",
+     "quality": "major"
+    },
+    {
+     "at": 53109,
+     "root": "F",
+     "quality": "major"
+    },
+    {
+     "at": 54038,
+     "root": "C",
+     "quality": "major"
+    },
+    {
+     "at": 54828,
+     "root": "G",
+     "quality": "dominant7"
+    },
+    {
+     "at": 55571,
+     "root": "C",
+     "quality": "major"
+    },
+    {
+     "at": 56360,
+     "root": "F",
+     "quality": "major"
+    },
+    {
+     "at": 57103,
+     "root": "C",
+     "quality": "major"
+    },
+    {
+     "at": 57893,
+     "root": "G",
+     "quality": "dominant7"
+    },
+    {
+     "at": 58821,
+     "root": "C",
+     "quality": "major"
+    },
+    {
+     "at": 60865,
+     "root": "F",
+     "quality": "major"
+    },
+    {
+     "at": 61840,
+     "root": "C",
+     "quality": "major"
+    },
+    {
+     "at": 62815,
+     "root": "F",
+     "quality": "major"
+    },
+    {
+     "at": 63744,
+     "root": "C",
+     "quality": "major"
+    },
+    {
+     "at": 64673,
+     "root": "G",
+     "quality": "dominant7"
+    },
+    {
+     "at": 65509,
+     "root": "C",
+     "quality": "major"
+    },
+    {
+     "at": 68481,
+     "root": "F",
+     "quality": "major"
+    },
+    {
+     "at": 69270,
+     "root": "C",
+     "quality": "major"
+    },
+    {
+     "at": 70014,
+     "root": "F",
+     "quality": "major"
+    },
+    {
+     "at": 70757,
+     "root": "C",
+     "quality": "major"
+    },
+    {
+     "at": 71546,
+     "root": "G",
+     "quality": "dominant7"
+    },
+    {
+     "at": 72335,
+     "root": "C",
+     "quality": "major"
+    },
+    {
+     "at": 74332,
+     "root": "F",
+     "quality": "major"
+    },
+    {
+     "at": 75308,
+     "root": "C",
+     "quality": "major"
+    },
+    {
+     "at": 76097,
+     "root": "G",
+     "quality": "dominant7"
+    },
+    {
+     "at": 76840,
+     "root": "C",
+     "quality": "major"
+    },
+    {
+     "at": 77630,
+     "root": "F",
+     "quality": "major"
+    },
+    {
+     "at": 78373,
+     "root": "C",
+     "quality": "major"
+    },
+    {
+     "at": 79162,
+     "root": "G",
+     "quality": "dominant7"
+    },
+    {
+     "at": 79905,
+     "root": "C",
+     "quality": "major"
+    },
+    {
+     "at": 81763,
+     "root": "F",
+     "quality": "major"
+    },
+    {
+     "at": 82692,
+     "root": "C",
+     "quality": "major"
+    },
+    {
+     "at": 83667,
+     "root": "F",
+     "quality": "major"
+    },
+    {
+     "at": 84456,
+     "root": "C",
+     "quality": "major"
+    },
+    {
+     "at": 85432,
+     "root": "G",
+     "quality": "dominant7"
+    },
+    {
+     "at": 86407,
+     "root": "C",
+     "quality": "major"
+    },
+    {
+     "at": 89518,
+     "root": "F",
+     "quality": "major"
+    },
+    {
+     "at": 90540,
+     "root": "C",
+     "quality": "major"
+    },
+    {
+     "at": 91515,
+     "root": "F",
+     "quality": "major"
+    },
+    {
+     "at": 92490,
+     "root": "C",
+     "quality": "major"
+    }
+   ]
+  },
+  {
+   "title": "O du fröhliche",
+   "note": "Bitte nachhören: 0:34, 0:35, 0:59, 1:05, 1:11, 1:23, 1:25, 1:47, 2:00, 2:06, 2:13, 2:15, 2:37, 2:38, 2:54, 3:06, 3:26",
+   "youtube": "u3wcfsBMu3A",
+   "markers": [
+    {
+     "at": 21066,
+     "name": "Strophe"
+    }
+   ],
+   "loops": [],
+   "chords": [
+    {
+     "at": 21066,
+     "root": "D",
+     "quality": "major"
+    },
+    {
+     "at": 22645,
+     "root": "G",
+     "quality": "major"
+    },
+    {
+     "at": 24131,
+     "root": "D",
+     "quality": "major"
+    },
+    {
+     "at": 28543,
+     "root": "G",
+     "quality": "major"
+    },
+    {
+     "at": 29797,
+     "root": "D",
+     "quality": "major"
+    },
+    {
+     "at": 34162,
      "root": "E",
-     "quality": "minor"
+     "quality": "dominant7"
     },
     {
-     "at": 102693,
+     "at": 35648,
      "root": "A",
      "quality": "major"
     },
     {
-     "at": 107150,
+     "at": 37041,
      "root": "D",
      "quality": "major"
     },
     {
-     "at": 111607,
-     "root": "B",
-     "quality": "minor"
-    },
-    {
-     "at": 116065,
-     "root": "E",
-     "quality": "minor"
-    },
-    {
-     "at": 120523,
+     "at": 38527,
      "root": "A",
      "quality": "major"
     },
     {
-     "at": 124980,
-     "root": "D",
-     "quality": "major"
-    },
-    {
-     "at": 129438,
-     "root": "B",
-     "quality": "minor"
-    },
-    {
-     "at": 133895,
+     "at": 40013,
      "root": "E",
-     "quality": "minor"
+     "quality": "dominant7"
     },
     {
-     "at": 138353,
+     "at": 41639,
      "root": "A",
      "quality": "major"
     },
     {
-     "at": 142810,
+     "at": 48140,
+     "root": "A",
+     "quality": "dominant7"
+    },
+    {
+     "at": 51391,
      "root": "D",
      "quality": "major"
     },
     {
-     "at": 147268,
-     "root": "B",
-     "quality": "minor"
-    },
-    {
-     "at": 151725,
-     "root": "E",
-     "quality": "minor"
-    },
-    {
-     "at": 156183,
+     "at": 59147,
      "root": "A",
      "quality": "major"
     },
     {
-     "at": 160640,
+     "at": 60633,
+     "root": "G",
+     "quality": "major"
+    },
+    {
+     "at": 62258,
      "root": "D",
      "quality": "major"
     },
     {
-     "at": 165098,
-     "root": "B",
-     "quality": "minor"
+     "at": 65416,
+     "root": "A",
+     "quality": "dominant7"
     },
     {
-     "at": 169555,
+     "at": 66856,
+     "root": "D",
+     "quality": "major"
+    },
+    {
+     "at": 71407,
+     "root": "G",
+     "quality": "major"
+    },
+    {
+     "at": 72939,
+     "root": "D",
+     "quality": "major"
+    },
+    {
+     "at": 77630,
+     "root": "G",
+     "quality": "major"
+    },
+    {
+     "at": 79162,
+     "root": "D",
+     "quality": "major"
+    },
+    {
+     "at": 83528,
      "root": "E",
-     "quality": "minor"
+     "quality": "dominant7"
     },
     {
-     "at": 174013,
+     "at": 85060,
      "root": "A",
      "quality": "major"
     },
     {
-     "at": 178470,
+     "at": 86639,
      "root": "D",
      "quality": "major"
     },
     {
-     "at": 182927,
-     "root": "B",
-     "quality": "minor"
-    },
-    {
-     "at": 187385,
-     "root": "E",
-     "quality": "minor"
-    },
-    {
-     "at": 191842,
+     "at": 88218,
      "root": "A",
      "quality": "major"
     },
     {
-     "at": 196300,
-     "root": "D",
-     "quality": "major"
-    },
-    {
-     "at": 200758,
-     "root": "B",
-     "quality": "minor"
-    },
-    {
-     "at": 205215,
+     "at": 89704,
      "root": "E",
-     "quality": "minor"
+     "quality": "dominant7"
     },
     {
-     "at": 209673,
+     "at": 91051,
      "root": "A",
      "quality": "major"
     },
     {
-     "at": 214130,
+     "at": 97274,
+     "root": "A",
+     "quality": "dominant7"
+    },
+    {
+     "at": 100664,
      "root": "D",
      "quality": "major"
     },
     {
-     "at": 218588,
-     "root": "B",
-     "quality": "minor"
-    },
-    {
-     "at": 223045,
-     "root": "E",
-     "quality": "minor"
-    },
-    {
-     "at": 227503,
+     "at": 107955,
      "root": "A",
      "quality": "major"
     },
     {
-     "at": 231960,
+     "at": 109534,
+     "root": "G",
+     "quality": "major"
+    },
+    {
+     "at": 111020,
      "root": "D",
      "quality": "major"
     },
     {
-     "at": 236418,
-     "root": "B",
-     "quality": "minor"
+     "at": 114131,
+     "root": "A",
+     "quality": "dominant7"
     },
     {
-     "at": 240875,
+     "at": 115710,
+     "root": "D",
+     "quality": "major"
+    },
+    {
+     "at": 120726,
+     "root": "G",
+     "quality": "major"
+    },
+    {
+     "at": 122258,
+     "root": "D",
+     "quality": "major"
+    },
+    {
+     "at": 126949,
+     "root": "G",
+     "quality": "major"
+    },
+    {
+     "at": 128528,
+     "root": "D",
+     "quality": "major"
+    },
+    {
+     "at": 133497,
      "root": "E",
-     "quality": "minor"
+     "quality": "dominant7"
     },
     {
-     "at": 245332,
+     "at": 135029,
      "root": "A",
      "quality": "major"
     },
     {
-     "at": 249790,
+     "at": 136655,
      "root": "D",
      "quality": "major"
     },
     {
-     "at": 254247,
-     "root": "B",
-     "quality": "minor"
+     "at": 138187,
+     "root": "A",
+     "quality": "major"
     },
     {
-     "at": 258705,
+     "at": 139720,
      "root": "E",
-     "quality": "minor"
+     "quality": "dominant7"
     },
     {
-     "at": 263162,
+     "at": 141020,
+     "root": "A",
+     "quality": "major"
+    },
+    {
+     "at": 146686,
+     "root": "A",
+     "quality": "dominant7"
+    },
+    {
+     "at": 149751,
+     "root": "D",
+     "quality": "major"
+    },
+    {
+     "at": 157042,
+     "root": "A",
+     "quality": "major"
+    },
+    {
+     "at": 158528,
+     "root": "G",
+     "quality": "major"
+    },
+    {
+     "at": 159782,
+     "root": "D",
+     "quality": "major"
+    },
+    {
+     "at": 162708,
+     "root": "A",
+     "quality": "dominant7"
+    },
+    {
+     "at": 164147,
+     "root": "D",
+     "quality": "major"
+    },
+    {
+     "at": 168513,
+     "root": "G",
+     "quality": "major"
+    },
+    {
+     "at": 169813,
+     "root": "D",
+     "quality": "major"
+    },
+    {
+     "at": 174178,
+     "root": "G",
+     "quality": "major"
+    },
+    {
+     "at": 175711,
+     "root": "D",
+     "quality": "major"
+    },
+    {
+     "at": 180123,
+     "root": "E",
+     "quality": "dominant7"
+    },
+    {
+     "at": 181655,
+     "root": "A",
+     "quality": "major"
+    },
+    {
+     "at": 183234,
+     "root": "D",
+     "quality": "major"
+    },
+    {
+     "at": 184767,
+     "root": "A",
+     "quality": "major"
+    },
+    {
+     "at": 186345,
+     "root": "E",
+     "quality": "dominant7"
+    },
+    {
+     "at": 187924,
+     "root": "A",
+     "quality": "major"
+    },
+    {
+     "at": 194147,
+     "root": "A",
+     "quality": "dominant7"
+    },
+    {
+     "at": 197305,
+     "root": "D",
+     "quality": "major"
+    },
+    {
+     "at": 204689,
+     "root": "A",
+     "quality": "major"
+    },
+    {
+     "at": 206268,
+     "root": "G",
+     "quality": "major"
+    },
+    {
+     "at": 207801,
+     "root": "D",
+     "quality": "major"
+    },
+    {
+     "at": 211005,
+     "root": "A",
+     "quality": "dominant7"
+    }
+   ]
+  },
+  {
+   "title": "O Tannenbaum",
+   "youtube": "bwpRy1rqxl8",
+   "markers": [
+    {
+     "at": 3744,
+     "name": "Strophe"
+    }
+   ],
+   "loops": [],
+   "chords": [
+    {
+     "at": 3744,
+     "root": "A",
+     "quality": "major"
+    },
+    {
+     "at": 7598,
+     "root": "E",
+     "quality": "dominant7"
+    },
+    {
+     "at": 9363,
+     "root": "A",
+     "quality": "major"
+    },
+    {
+     "at": 12753,
+     "root": "E",
+     "quality": "dominant7"
+    },
+    {
+     "at": 16143,
+     "root": "A",
+     "quality": "major"
+    },
+    {
+     "at": 21391,
+     "root": "E",
+     "quality": "dominant7"
+    },
+    {
+     "at": 23249,
+     "root": "A",
+     "quality": "major"
+    },
+    {
+     "at": 28961,
+     "root": "E",
+     "quality": "dominant7"
+    },
+    {
+     "at": 30679,
+     "root": "A",
+     "quality": "major"
+    },
+    {
+     "at": 34069,
+     "root": "E",
+     "quality": "dominant7"
+    },
+    {
+     "at": 37738,
+     "root": "A",
+     "quality": "major"
+    },
+    {
+     "at": 42800,
+     "root": "E",
+     "quality": "dominant7"
+    },
+    {
+     "at": 44611,
+     "root": "A",
+     "quality": "major"
+    },
+    {
+     "at": 49859,
+     "root": "E",
+     "quality": "dominant7"
+    },
+    {
+     "at": 51623,
+     "root": "A",
+     "quality": "major"
+    },
+    {
+     "at": 55292,
+     "root": "E",
+     "quality": "dominant7"
+    },
+    {
+     "at": 59147,
+     "root": "A",
+     "quality": "major"
+    },
+    {
+     "at": 64394,
+     "root": "E",
+     "quality": "dominant7"
+    },
+    {
+     "at": 66159,
+     "root": "A",
+     "quality": "major"
+    },
+    {
+     "at": 71592,
+     "root": "E",
+     "quality": "dominant7"
+    },
+    {
+     "at": 73357,
+     "root": "A",
+     "quality": "major"
+    },
+    {
+     "at": 77026,
+     "root": "E",
+     "quality": "dominant7"
+    },
+    {
+     "at": 80880,
+     "root": "A",
+     "quality": "major"
+    },
+    {
+     "at": 87011,
+     "root": "E",
+     "quality": "dominant7"
+    },
+    {
+     "at": 89054,
+     "root": "A",
+     "quality": "major"
+    },
+    {
+     "at": 94905,
+     "root": "E",
+     "quality": "dominant7"
+    },
+    {
+     "at": 96670,
      "root": "A",
      "quality": "major"
     }
    ]
   },
   {
-   "title": "Misty",
-   "artist": "Ella Fitzgerald",
-   "note": "B-Dur (Bb), Schluss frei. Akkorde nach Standard-Schema, Zeiten abgeleitet. Bitte beim Hören prüfen.",
-   "youtube": "nevO8YwaPho",
+   "title": "Schneeflöckchen, Weißröckchen",
+   "note": "Bitte nachhören: 0:02, 0:15, 0:29, 0:49, 1:03",
+   "youtube": "rUsFOADxYAo",
    "markers": [
     {
-     "at": 1425,
-     "name": "Vorspiel"
-    },
-    {
-     "at": 13800,
-     "name": "A1"
-    },
-    {
-     "at": 46800,
-     "name": "A2"
-    },
-    {
-     "at": 79800,
-     "name": "Mittelteil"
-    },
-    {
-     "at": 112800,
-     "name": "A3"
-    },
-    {
-     "at": 147000,
-     "name": "Schluss"
+     "at": 354,
+     "name": "Strophe"
     }
    ],
-   "loops": [
-    {
-     "from": 13800,
-     "to": 46800,
-     "fromMarker": 1,
-     "toMarker": 2,
-     "name": "A1"
-    }
-   ],
+   "loops": [],
    "chords": [
     {
-     "at": 1425,
-     "root": "Bb",
-     "quality": "major7"
-    },
-    {
-     "at": 3488,
+     "at": 354,
      "root": "G",
-     "quality": "minor7"
-    },
-    {
-     "at": 5550,
-     "root": "D",
-     "quality": "minor7"
-    },
-    {
-     "at": 7613,
-     "root": "G",
-     "quality": "dominant7"
-    },
-    {
-     "at": 9675,
-     "root": "C",
-     "quality": "minor7"
-    },
-    {
-     "at": 11738,
-     "root": "F",
-     "quality": "dominant7"
-    },
-    {
-     "at": 13800,
-     "root": "Bb",
-     "quality": "major7"
-    },
-    {
-     "at": 17925,
-     "root": "F",
-     "quality": "minor7"
-    },
-    {
-     "at": 19988,
-     "root": "Bb",
-     "quality": "dominant7"
-    },
-    {
-     "at": 22050,
-     "root": "Eb",
-     "quality": "major7"
-    },
-    {
-     "at": 26175,
-     "root": "Eb",
-     "quality": "minor7"
-    },
-    {
-     "at": 28238,
-     "root": "Ab",
-     "quality": "dominant7"
-    },
-    {
-     "at": 30300,
-     "root": "Bb",
-     "quality": "major7"
-    },
-    {
-     "at": 32362,
-     "root": "G",
-     "quality": "minor7"
-    },
-    {
-     "at": 34425,
-     "root": "C",
-     "quality": "minor7"
-    },
-    {
-     "at": 36488,
-     "root": "F",
-     "quality": "dominant7"
-    },
-    {
-     "at": 38550,
-     "root": "D",
-     "quality": "minor7"
-    },
-    {
-     "at": 40613,
-     "root": "G",
-     "quality": "dominant7"
-    },
-    {
-     "at": 42675,
-     "root": "C",
-     "quality": "minor7"
-    },
-    {
-     "at": 44738,
-     "root": "F",
-     "quality": "dominant7"
-    },
-    {
-     "at": 46800,
-     "root": "Bb",
-     "quality": "major7"
-    },
-    {
-     "at": 50925,
-     "root": "F",
-     "quality": "minor7"
-    },
-    {
-     "at": 52988,
-     "root": "Bb",
-     "quality": "dominant7"
-    },
-    {
-     "at": 55050,
-     "root": "Eb",
-     "quality": "major7"
-    },
-    {
-     "at": 59175,
-     "root": "Eb",
-     "quality": "minor7"
-    },
-    {
-     "at": 61238,
-     "root": "Ab",
-     "quality": "dominant7"
-    },
-    {
-     "at": 63300,
-     "root": "Bb",
-     "quality": "major7"
-    },
-    {
-     "at": 65363,
-     "root": "G",
-     "quality": "minor7"
-    },
-    {
-     "at": 67425,
-     "root": "C",
-     "quality": "minor7"
-    },
-    {
-     "at": 69488,
-     "root": "F",
-     "quality": "dominant7"
-    },
-    {
-     "at": 71550,
-     "root": "Bb",
      "quality": "major"
     },
     {
-     "at": 79800,
-     "root": "F",
-     "quality": "minor7"
-    },
-    {
-     "at": 83925,
-     "root": "Bb",
-     "quality": "dominant7"
-    },
-    {
-     "at": 88050,
-     "root": "Eb",
-     "quality": "major7"
-    },
-    {
-     "at": 92175,
-     "root": "Eb",
-     "quality": "major7"
-    },
-    {
-     "at": 96300,
-     "root": "E",
-     "quality": "minor7"
-    },
-    {
-     "at": 100425,
-     "root": "A",
-     "quality": "dominant7"
-    },
-    {
-     "at": 102488,
+     "at": 2072,
      "root": "C",
-     "quality": "dominant7"
+     "quality": "major"
     },
     {
-     "at": 104550,
+     "at": 3744,
      "root": "D",
-     "quality": "minor7"
+     "quality": "dominant7"
     },
     {
-     "at": 106613,
+     "at": 5462,
      "root": "G",
-     "quality": "dominant7"
+     "quality": "major"
     },
     {
-     "at": 108675,
+     "at": 8852,
      "root": "C",
-     "quality": "minor7"
+     "quality": "major"
     },
     {
-     "at": 110738,
-     "root": "F",
-     "quality": "dominant7"
-    },
-    {
-     "at": 112800,
-     "root": "Bb",
-     "quality": "major7"
-    },
-    {
-     "at": 116925,
-     "root": "F",
-     "quality": "minor7"
-    },
-    {
-     "at": 118988,
-     "root": "Bb",
-     "quality": "dominant7"
-    },
-    {
-     "at": 121050,
-     "root": "Eb",
-     "quality": "major7"
-    },
-    {
-     "at": 125175,
-     "root": "Eb",
-     "quality": "minor7"
-    },
-    {
-     "at": 127238,
-     "root": "Ab",
-     "quality": "dominant7"
-    },
-    {
-     "at": 129300,
-     "root": "Bb",
-     "quality": "major7"
-    },
-    {
-     "at": 131363,
-     "root": "G",
-     "quality": "minor7"
-    },
-    {
-     "at": 133425,
-     "root": "C",
-     "quality": "minor7"
-    },
-    {
-     "at": 135488,
-     "root": "F",
-     "quality": "dominant7"
-    },
-    {
-     "at": 137550,
+     "at": 10570,
      "root": "D",
-     "quality": "minor7"
+     "quality": "dominant7"
     },
     {
-     "at": 139613,
+     "at": 12242,
+     "root": "G",
+     "quality": "major"
+    },
+    {
+     "at": 15679,
+     "root": "C",
+     "quality": "major"
+    },
+    {
+     "at": 17351,
+     "root": "D",
+     "quality": "dominant7"
+    },
+    {
+     "at": 19069,
+     "root": "G",
+     "quality": "major"
+    },
+    {
+     "at": 22459,
+     "root": "C",
+     "quality": "major"
+    },
+    {
+     "at": 24131,
+     "root": "D",
+     "quality": "dominant7"
+    },
+    {
+     "at": 25849,
+     "root": "G",
+     "quality": "major"
+    },
+    {
+     "at": 29239,
+     "root": "C",
+     "quality": "major"
+    },
+    {
+     "at": 30911,
+     "root": "D",
+     "quality": "dominant7"
+    },
+    {
+     "at": 32629,
+     "root": "G",
+     "quality": "major"
+    },
+    {
+     "at": 36019,
+     "root": "C",
+     "quality": "major"
+    },
+    {
+     "at": 37738,
+     "root": "D",
+     "quality": "dominant7"
+    },
+    {
+     "at": 39410,
+     "root": "G",
+     "quality": "major"
+    },
+    {
+     "at": 42846,
+     "root": "C",
+     "quality": "major"
+    },
+    {
+     "at": 44518,
+     "root": "D",
+     "quality": "dominant7"
+    },
+    {
+     "at": 46236,
+     "root": "G",
+     "quality": "major"
+    },
+    {
+     "at": 49626,
+     "root": "C",
+     "quality": "major"
+    },
+    {
+     "at": 51298,
+     "root": "D",
+     "quality": "dominant7"
+    },
+    {
+     "at": 53016,
+     "root": "G",
+     "quality": "major"
+    },
+    {
+     "at": 56407,
+     "root": "C",
+     "quality": "major"
+    },
+    {
+     "at": 58125,
+     "root": "D",
+     "quality": "dominant7"
+    },
+    {
+     "at": 59797,
+     "root": "G",
+     "quality": "major"
+    },
+    {
+     "at": 63187,
+     "root": "C",
+     "quality": "major"
+    },
+    {
+     "at": 64905,
+     "root": "D",
+     "quality": "dominant7"
+    },
+    {
+     "at": 66577,
+     "root": "G",
+     "quality": "major"
+    },
+    {
+     "at": 70014,
+     "root": "C",
+     "quality": "major"
+    },
+    {
+     "at": 71685,
+     "root": "D",
+     "quality": "dominant7"
+    },
+    {
+     "at": 73357,
+     "root": "G",
+     "quality": "major"
+    },
+    {
+     "at": 76794,
+     "root": "C",
+     "quality": "major"
+    },
+    {
+     "at": 78512,
+     "root": "D",
+     "quality": "dominant7"
+    },
+    {
+     "at": 80416,
+     "root": "G",
+     "quality": "major"
+    }
+   ]
+  },
+  {
+   "title": "Stille Nacht",
+   "youtube": "9p97sxREC00",
+   "markers": [
+    {
+     "at": 3976,
+     "name": "Strophe"
+    }
+   ],
+   "loops": [],
+   "chords": [
+    {
+     "at": 3976,
+     "root": "C",
+     "quality": "major"
+    },
+    {
+     "at": 12707,
      "root": "G",
      "quality": "dominant7"
     },
     {
-     "at": 141675,
+     "at": 16933,
      "root": "C",
-     "quality": "minor7"
+     "quality": "major"
     },
     {
-     "at": 149000,
+     "at": 20927,
      "root": "F",
+     "quality": "major"
+    },
+    {
+     "at": 24874,
+     "root": "C",
+     "quality": "major"
+    },
+    {
+     "at": 28868,
+     "root": "F",
+     "quality": "major"
+    },
+    {
+     "at": 32815,
+     "root": "C",
+     "quality": "major"
+    },
+    {
+     "at": 36809,
+     "root": "G",
      "quality": "dominant7"
     },
     {
-     "at": 153000,
-     "root": "Bb",
-     "quality": "major7"
+     "at": 40896,
+     "root": "C",
+     "quality": "major"
+    },
+    {
+     "at": 47165,
+     "root": "G",
+     "quality": "dominant7"
+    },
+    {
+     "at": 49301,
+     "root": "C",
+     "quality": "major"
+    },
+    {
+     "at": 61701,
+     "root": "G",
+     "quality": "dominant7"
+    },
+    {
+     "at": 65741,
+     "root": "C",
+     "quality": "major"
+    },
+    {
+     "at": 69874,
+     "root": "F",
+     "quality": "major"
+    },
+    {
+     "at": 74100,
+     "root": "C",
+     "quality": "major"
+    },
+    {
+     "at": 78187,
+     "root": "F",
+     "quality": "major"
+    },
+    {
+     "at": 82413,
+     "root": "C",
+     "quality": "major"
+    },
+    {
+     "at": 86871,
+     "root": "G",
+     "quality": "dominant7"
+    },
+    {
+     "at": 91190,
+     "root": "C",
+     "quality": "major"
+    },
+    {
+     "at": 97877,
+     "root": "G",
+     "quality": "dominant7"
+    },
+    {
+     "at": 100060,
+     "root": "C",
+     "quality": "major"
+    },
+    {
+     "at": 114689,
+     "root": "G",
+     "quality": "dominant7"
+    },
+    {
+     "at": 119472,
+     "root": "C",
+     "quality": "major"
+    },
+    {
+     "at": 123698,
+     "root": "F",
+     "quality": "major"
+    },
+    {
+     "at": 127878,
+     "root": "C",
+     "quality": "major"
+    },
+    {
+     "at": 131918,
+     "root": "F",
+     "quality": "major"
+    },
+    {
+     "at": 136005,
+     "root": "C",
+     "quality": "major"
+    },
+    {
+     "at": 140138,
+     "root": "G",
+     "quality": "dominant7"
+    },
+    {
+     "at": 144364,
+     "root": "C",
+     "quality": "major"
+    },
+    {
+     "at": 151005,
+     "root": "G",
+     "quality": "dominant7"
+    },
+    {
+     "at": 153234,
+     "root": "C",
+     "quality": "major"
+    },
+    {
+     "at": 166330,
+     "root": "G",
+     "quality": "dominant7"
     }
    ]
   }

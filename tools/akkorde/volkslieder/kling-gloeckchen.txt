@@ -1,0 +1,9 @@
+Titel: Kling, Glöckchen, klingelingeling
+Takt: 4
+Ablauf: frei
+
+[Refrain]
+C | C | G7 | C
+[Strophe]
+G7 | G7 | G7 | C
+D7 | G7 | Am D7 | G

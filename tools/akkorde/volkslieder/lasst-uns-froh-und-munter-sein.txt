@@ -1,0 +1,8 @@
+Titel: Lasst uns froh und munter sein
+Takt: 4
+Ablauf: frei
+
+[Strophe]
+C | C | G7 | C
+C | G7 | C G7 | C
+C G7 | C

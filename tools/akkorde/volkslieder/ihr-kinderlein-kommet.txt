@@ -1,0 +1,9 @@
+Titel: Ihr Kinderlein kommet
+Takt: 2
+Ablauf: frei
+
+[Strophe]
+C | C | G7 | C
+C | C | G7 | C
+G7 | G7 | C | F
+C | C | G7 | C

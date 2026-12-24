@@ -1,0 +1,7 @@
+Titel: Schneeflöckchen, Weißröckchen
+Takt: 3
+Ablauf: frei
+
+[Strophe]
+C | F | G7 | C
+C | F | G7 | C

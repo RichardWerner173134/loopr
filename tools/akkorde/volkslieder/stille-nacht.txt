@@ -1,0 +1,8 @@
+Titel: Stille Nacht
+Takt: 6
+Ablauf: frei
+
+[Strophe]
+C | C | G7 | C
+F | C | F | C
+G7 | C | C G7 | C

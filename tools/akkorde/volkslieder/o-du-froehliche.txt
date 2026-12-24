@@ -1,0 +1,9 @@
+Titel: O du fröhliche
+Takt: 4
+Ablauf: frei
+
+[Strophe]
+C F | C | C F | C
+C D7 | G C | G D7 | G
+G | G7 | C | C
+C G | F C | C G7 | C

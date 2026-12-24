@@ -1,0 +1,8 @@
+Titel: Morgen kommt der Weihnachtsmann
+Takt: 4
+Ablauf: frei
+
+[Strophe]
+C | F C | F C | G7 C
+C F | C G7 | C F | C G7
+C | F C | F C | G7 C

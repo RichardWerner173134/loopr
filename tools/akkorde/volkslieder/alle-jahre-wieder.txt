@@ -1,0 +1,7 @@
+Titel: Alle Jahre wieder
+Takt: 4
+Ablauf: frei
+
+[Strophe]
+C | C | C | C G
+C | G7 C | Am G7 | C
