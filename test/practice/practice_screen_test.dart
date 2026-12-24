@@ -12,6 +12,7 @@ import 'package:loopr/practice/practice_buttons.dart';
 import 'package:loopr/practice/practice_format.dart';
 import 'package:loopr/practice/practice_screen.dart';
 import 'package:loopr/practice/split_pill.dart';
+import 'package:loopr/timeline/chord_keys.dart';
 import 'package:loopr/timeline/sheet_timeline.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -478,9 +479,10 @@ void main() {
     expect(repository.chords.rows.values.single.chord.label, 'G');
     timeline(tester).onChordLongPress(timeline(tester).chords.single);
     await tester.pumpAndSettle();
-    await tapText(tester, l10n.practiceChordEdit);
-    await tapText(tester, 'A');
-    await tapText(tester, l10n.timelineChordApply);
+    await tester.tap(
+      find.descendant(of: find.byType(ChordKeys), matching: find.text('A')),
+    );
+    await tester.pumpAndSettle();
     expect(repository.chords.rows.values.single.chord.label, 'A');
   });
 
@@ -1149,6 +1151,14 @@ void main() {
         expect(find.byType(PracticeScreen), findsNothing);
       });
     }
+
+    testWidgets('a lost file can be chosen again', (tester) async {
+      await open(tester, song: localSong());
+      player.emit(PlayerStatus.error, error: PlayerErrorKind.accessLost);
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.practiceRetry), findsNothing);
+      expect(find.text(l10n.practiceChooseFile), findsOneWidget);
+    });
 
     testWidgets('retry opens a new player', (tester) async {
       await open(tester);

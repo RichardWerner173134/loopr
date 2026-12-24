@@ -22,6 +22,7 @@ class TimelinePainter extends CustomPainter {
     required this.onSeek,
     required this.onLongPress,
     required this.onLoopChanged,
+    this.areChordsTappable = false,
   }) : super(repaint: view);
 
   final TimelineScene content;
@@ -32,6 +33,7 @@ class TimelinePainter extends CustomPainter {
   final ValueChanged<Duration> onSeek;
   final ValueChanged<TimelineTarget> onLongPress;
   final ValueChanged<LoopRegion> onLoopChanged;
+  final bool areChordsTappable;
 
   SheetViewport? _arrangedView;
   List<_SceneInRow> _arranged = const [];
@@ -66,6 +68,7 @@ class TimelinePainter extends CustomPainter {
         isOpeningLoop: pendingLoopStart != null,
         drag: drag,
         style: style,
+        areChordsTappable: areChordsTappable,
       ).paint();
       canvas.restore();
     }

@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../app/popup_host.dart';
 import '../app/providers.dart';
 import '../app/toast.dart';
+import '../data/library_file.dart';
 import '../data/song_repository.dart';
 import '../domain/models.dart';
 import '../l10n/app_localizations.dart';
@@ -16,6 +17,7 @@ import 'add_source_sheet.dart';
 import 'destination_sheet.dart';
 import 'folder_grid.dart';
 import 'library_dialogs.dart';
+import 'library_files.dart';
 import 'library_header.dart';
 import 'library_menu.dart';
 import 'library_tree.dart';
@@ -205,6 +207,66 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     );
     if (name == null || !mounted) return null;
     return _repository.createFolder(name, parentId: parentId);
+  }
+
+  Future<void> _openLibraryMenu(BuildContext button) async {
+    final action = await _popups.show(
+      button,
+      button: LibraryAction,
+      open: (button) => showLibraryMenu(button, canExport: !_tree.isEmpty),
+    );
+    if (!mounted) return;
+    switch (action) {
+      case LibraryAction.importSongs:
+        await _reportingFailure(_importSongs);
+      case LibraryAction.exportSongs:
+        await _reportingFailure(_exportSongs);
+      case null:
+        return;
+    }
+  }
+
+  Future<void> _exportSongs() async {
+    final l10n = AppLocalizations.of(context);
+    final library = await _repository.exportLibrary();
+    final day = DateTime.now().toIso8601String().substring(0, 10);
+    final saved = await _popups.showSystemDialog(
+      () => ref
+          .read(libraryFilesProvider)
+          .save('loopr-$day.json', library.encode()),
+    );
+    if ((saved ?? false) && mounted) {
+      _toasts.show(Toast(l10n.libraryExported(library.songs.length)));
+    }
+  }
+
+  Future<void> _importSongs() async {
+    final l10n = AppLocalizations.of(context);
+    final text = await _popups.showSystemDialog(
+      ref.read(libraryFilesProvider).open,
+    );
+    if (text == null || !mounted) return;
+    final LibraryFile file;
+    try {
+      file = LibraryFile.decode(text);
+    } on FormatException {
+      _toasts.show(Toast(l10n.libraryImportUnreadable));
+      return;
+    }
+    final result = await _repository.importLibrary(file);
+    if (!mounted) return;
+    final message = result.skipped == 0
+        ? l10n.libraryImported(result.added)
+        : l10n.libraryImportedSome(result.added, result.skipped);
+    _toasts.show(
+      result.added == 0
+          ? Toast(message)
+          : Toast(
+              message,
+              actionLabel: l10n.practiceUndo,
+              onAction: () => _reportingFailure(result.undo),
+            ),
+    );
   }
 
   Future<void> _openSongMenu(Song song, BuildContext button) async {
@@ -539,6 +601,9 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                 ? () => _reportingFailure(
                     () => _createFolder(parentId: folder?.id),
                   )
+                : null,
+            menu: folder == null && selection == null
+                ? LibraryMenuButton(onMenu: _openLibraryMenu)
                 : null,
           ),
         ),

@@ -110,6 +110,48 @@ class AppLocalizationsDe extends AppLocalizations {
       'Das hat nicht geklappt. Bitte versuche es noch einmal.';
 
   @override
+  String get libraryMenu => 'Sammlung';
+
+  @override
+  String get libraryImport => 'Songs importieren';
+
+  @override
+  String get libraryExport => 'Alle Songs exportieren';
+
+  @override
+  String libraryExported(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Songs exportiert',
+      one: '1 Song exportiert',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String libraryImported(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Songs importiert',
+      one: '1 Song importiert',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String libraryImportedSome(int added, int skipped) {
+    return '$added importiert, $skipped schon da';
+  }
+
+  @override
+  String get libraryImportUnreadable => 'Das ist keine Loopr-Sammlung.';
+
+  @override
+  String get practiceChooseFile => 'Datei neu auswählen';
+
+  @override
   String get librarySearch => 'Name oder Interpret suchen';
 
   @override
@@ -415,6 +457,61 @@ class AppLocalizationsDe extends AppLocalizations {
   String get practiceChordEdit => 'Akkord ändern';
 
   @override
+  String get practiceChordEditing => 'Du änderst';
+
+  @override
+  String practiceChordBefore(String chord, String time) {
+    return 'vorher $chord, $time';
+  }
+
+  @override
+  String get practiceChordName => 'Name';
+
+  @override
+  String get practiceChordTime => 'Zeitpunkt';
+
+  @override
+  String get practiceChordDone => 'Fertig';
+
+  @override
+  String get practiceChordPrevious => 'Voriger Akkord';
+
+  @override
+  String get practiceChordNext => 'Nächster Akkord';
+
+  @override
+  String get practiceChordPassage => 'Akkord hören';
+
+  @override
+  String get practiceChordOnset => 'Einsatz hören';
+
+  @override
+  String get practiceChordPassageStop => 'Anhalten';
+
+  @override
+  String get practiceChordEarlier => 'früher';
+
+  @override
+  String get practiceChordLater => 'später';
+
+  @override
+  String get practiceChordStepLargeBack => '−0,5 s';
+
+  @override
+  String get practiceChordStepBack => '−0,1 s';
+
+  @override
+  String get practiceChordStep => '+0,1 s';
+
+  @override
+  String get practiceChordStepLarge => '+0,5 s';
+
+  @override
+  String practiceChordLens(String chord, String time) {
+    return 'Akkord $chord bei $time, zum Verschieben ziehen';
+  }
+
+  @override
   String practiceChordDeleted(String chord) {
     return '$chord gelöscht';
   }
@@ -549,22 +646,16 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get timelineChordRoot => 'Grundton';
-
-  @override
-  String get timelineChordType => 'Akkordtyp';
-
-  @override
   String get timelineSharps => '#';
 
   @override
   String get timelineFlats => 'b';
 
   @override
-  String get timelineSharpsLabel => 'Schreibweise mit Kreuz';
+  String get timelineSharpsLabel => 'Kreuz, einen Halbton höher';
 
   @override
-  String get timelineFlatsLabel => 'Schreibweise mit B';
+  String get timelineFlatsLabel => 'B, einen Halbton tiefer';
 
   @override
   String timelineChordQuality(String quality) {

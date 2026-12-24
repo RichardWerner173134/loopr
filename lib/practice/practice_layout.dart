@@ -6,7 +6,10 @@ import '../app/toast.dart';
 import '../l10n/app_localizations.dart';
 import '../timeline/chord_widgets.dart';
 import '../timeline/sheet_timeline.dart';
+import 'chord_editor_panel.dart';
+import 'chord_lens.dart';
 import 'control_bar.dart';
+import 'edited_chord_display.dart';
 import 'practice_actions.dart';
 import 'practice_header.dart';
 import 'sheet_host.dart';
@@ -27,6 +30,7 @@ class PracticeLayout extends StatelessWidget {
   static const _enoughForSheets = 240.0;
   static const _comfortableTimeline = 280.0;
   static const _chordsBelowVideo = 44.0;
+  static const _smallestEditor = 120.0;
 
   final PracticeActions actions;
   final Widget? video;
@@ -34,9 +38,9 @@ class PracticeLayout extends StatelessWidget {
   final VoidCallback onBack;
 
   @override
-  Widget build(BuildContext context) => ValueListenableBuilder(
-    valueListenable: actions.popupReach,
-    builder: (context, _, _) => LayoutBuilder(
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: Listenable.merge([actions.popupReach, actions.editing]),
+    builder: (context, _) => LayoutBuilder(
       builder: (context, constraints) {
         final screen = constraints.biggest;
         return screen.width > screen.height
@@ -87,7 +91,8 @@ class PracticeLayout extends StatelessWidget {
     final barSpansScreen =
         ControlBar.fitsOneRow(context, screen.width) &&
         screen.height - barSpace >= videoMinSide &&
-        actions.popupReach.value == PopupReach.aboveBar;
+        actions.popupReach.value == PopupReach.aboveBar &&
+        !actions.editing.isOpen;
     final panelWidth = screen.width - _sideColumnWidth(screen);
     return Column(
       children: [
@@ -129,6 +134,18 @@ class PracticeLayout extends StatelessWidget {
     required double width,
     required double timelineHeight,
   }) {
+    if (actions.editing.isOpen) {
+      final height = timelineHeight + _barSpace(context, width);
+      return [
+        _buildHost(context, barSpace: height),
+        ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: max(_smallestEditor, height - ChordLens.height),
+          ),
+          child: ChordEditorPanel(actions: actions),
+        ),
+      ];
+    }
     final sheetsCoverBar = switch (actions.popupReach.value) {
       PopupReach.aboveBar => timelineHeight < _enoughForLists,
       PopupReach.overShortBar => timelineHeight < _enoughForSheets,
@@ -163,7 +180,10 @@ class PracticeLayout extends StatelessWidget {
           navigatorKey: actions.sheetNavigator,
           child: Column(
             children: [
+              if (actions.editing.isOpen)
+                Flexible(flex: 0, child: ChordLens(editing: actions.editing)),
               Expanded(
+                key: const ValueKey('timeline'),
                 child: _FillOrScroll(
                   minHeight: _Timeline.minHeight,
                   child: _Timeline(actions: actions),
@@ -317,6 +337,8 @@ class _Timeline extends StatelessWidget {
         onLoopChanged: controller.moveLoopEdges,
         onChordMoved: controller.moveChord,
         onChordLongPress: actions.editChord,
+        onChordTap: actions.editChord,
+        opensEveryChord: actions.editing.isOpen,
       ),
     );
   }
@@ -383,10 +405,13 @@ class _FittedChords extends StatelessWidget {
         fit: BoxFit.scaleDown,
         child: ConstrainedBox(
           constraints: BoxConstraints(maxWidth: max(constraints.maxWidth, 160)),
-          child: ChordDisplay(
-            chords: actions.controller.chords,
-            position: actions.controller.player.position,
-          ),
+          child: actions.editing.isOpen
+              ? EditedChordDisplay(editing: actions.editing)
+              : ChordDisplay(
+                  chords: actions.controller.chords,
+                  position: actions.controller.player.position,
+                  onEdit: actions.editChord,
+                ),
         ),
       ),
     ),

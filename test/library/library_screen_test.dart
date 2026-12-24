@@ -6,6 +6,7 @@ import 'package:loopr/app/providers.dart';
 import 'package:loopr/domain/models.dart';
 import 'package:loopr/l10n/app_localizations.dart';
 import 'package:loopr/l10n/app_localizations_de.dart';
+import 'package:loopr/library/library_files.dart';
 import 'package:loopr/library/library_screen.dart';
 import 'package:loopr/library/youtube_info.dart';
 import 'package:loopr/player/player_port.dart';
@@ -35,6 +36,7 @@ final _clip = _song(3, 'Clip', const YouTubeSource(_videoId));
 
 void main() {
   late FakeSongRepository repository;
+  late FakeLibraryFiles libraryFiles;
   late FakeMediaImport mediaImport;
   late YouTubeLookup lookUp;
 
@@ -56,6 +58,7 @@ void main() {
         overrides: [
           songRepositoryProvider.overrideWithValue(repository),
           mediaImportProvider.overrideWithValue(mediaImport),
+          libraryFilesProvider.overrideWithValue(libraryFiles),
           youTubeLookupProvider.overrideWithValue(lookUp),
           playerFactoryProvider.overrideWithValue((_) => FakePlayer()),
         ],
@@ -77,6 +80,7 @@ void main() {
 
   setUp(() {
     mediaImport = FakeMediaImport();
+    libraryFiles = FakeLibraryFiles();
     lookUp = (_) async => null;
   });
 
@@ -113,6 +117,42 @@ void main() {
     );
     expect(options, findsNWidgets(3));
     expect(tester.getRect(options.last).bottom, lessThanOrEqualTo(520));
+  });
+
+  testWidgets('songs move to an empty library and back out', (tester) async {
+    await pumpLibrary(
+      tester,
+      songs: [
+        Song(
+          id: 1,
+          title: 'Misty',
+          source: const YouTubeSource('abc'),
+          addedAt: DateTime(2026),
+        ),
+      ],
+    );
+    await tap(tester, find.byTooltip(_l10n.libraryMenu));
+    await tap(tester, find.text(_l10n.libraryExport));
+    expect(find.text(_l10n.libraryExported(1)), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox());
+    mediaImport = FakeMediaImport();
+    await pumpLibrary(tester);
+    await tap(tester, find.byTooltip(_l10n.libraryMenu));
+    expect(find.text(_l10n.libraryExport), findsNothing);
+    await tap(tester, find.text(_l10n.libraryImport));
+    expect(find.text('Misty'), findsOneWidget);
+    expect(find.text(_l10n.libraryImported(1)), findsOneWidget);
+    await tap(tester, find.text(_l10n.practiceUndo));
+    expect(find.text('Misty'), findsNothing);
+  });
+
+  testWidgets('a foreign file is refused calmly', (tester) async {
+    libraryFiles.content = 'hallo';
+    await pumpLibrary(tester);
+    await tap(tester, find.byTooltip(_l10n.libraryMenu));
+    await tap(tester, find.text(_l10n.libraryImport));
+    expect(find.text(_l10n.libraryImportUnreadable), findsOneWidget);
   });
 
   testWidgets('empty library explains how to start', (tester) async {

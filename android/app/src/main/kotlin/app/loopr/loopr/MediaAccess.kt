@@ -32,6 +32,16 @@ class MediaAccess(private val resolver: ContentResolver) {
         throw MediaAccessException(NOT_FOUND, error)
     }
 
+    fun readText(uri: Uri): String =
+        (resolver.openInputStream(uri) ?: throw MediaAccessException(NOT_FOUND))
+            .use { it.readBytes().toString(Charsets.UTF_8) }
+
+    fun writeText(uri: Uri, text: String): Boolean {
+        val stream = resolver.openOutputStream(uri, "wt") ?: throw MediaAccessException(NOT_FOUND)
+        stream.use { it.write(text.toByteArray(Charsets.UTF_8)) }
+        return true
+    }
+
     fun closeFileDescriptor(descriptor: Int) = ParcelFileDescriptor.adoptFd(descriptor).close()
 
     private fun displayNameOf(uri: Uri): String {

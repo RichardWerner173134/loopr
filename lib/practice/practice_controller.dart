@@ -73,6 +73,7 @@ class PracticeController extends ChangeNotifier {
   int? _selectedLoopId;
   bool _loopEnabled = false;
   Duration? _pendingLoopStart;
+  LoopRegion? _passage;
   late Transposition? _transposition = song.transposition;
   (List<ChordEvent>, Transposition?, List<ChordEvent>)? _namedChords;
 
@@ -100,6 +101,31 @@ class PracticeController extends ChangeNotifier {
   }
 
   ChordEvent? writtenChord(int id) => _chords.byId(id);
+
+  ChordSymbol shownNameOf(ChordSymbol written) =>
+      _nameIn(shownVersion, written);
+
+  LoopRegion? get _repeated => _passage ?? activeLoop;
+  bool get isRehearsing => _passage != null && _wantsToPlay;
+
+  LoopRegion passageBetween(Duration from, Duration to) =>
+      _withValidLength(LoopRegion(songId: song.id!, start: from, end: to));
+
+  Future<void> rehearse(LoopRegion passage) async {
+    _passage = passage;
+    notifyListeners();
+    if (!_isInside(passage, currentPosition)) {
+      unawaited(_seekTo(passage.start));
+    }
+    if (!isPlaying) await play();
+  }
+
+  void stopRehearsing() {
+    if (_passage == null) return;
+    _passage = null;
+    unawaited(pause());
+    notifyListeners();
+  }
 
   Transposition? get transposition => _transposition;
   int get semitones => _transposition?.semitones ?? 0;
@@ -240,10 +266,7 @@ class PracticeController extends ChangeNotifier {
     _pauseRequested = false;
     _setWantsToPlay(true);
     if (snapshot.status == PlayerStatus.ended) {
-      return _seekTo(
-        activeLoop?.start ?? Duration.zero,
-        resumeAfterwards: true,
-      );
+      return _seekTo(_repeated?.start ?? Duration.zero, resumeAfterwards: true);
     }
     await _player.play();
   }
@@ -565,6 +588,9 @@ class PracticeController extends ChangeNotifier {
     );
   }
 
+  Future<void> revertChord(ChordEvent written) =>
+      _update(_chords, written.id!, written, _repository.saveChord);
+
   Future<void> deleteChord(int id) =>
       _delete(_chords, id, _repository.deleteChord);
 
@@ -626,7 +652,7 @@ class PracticeController extends ChangeNotifier {
     PlayerStatus.buffering => _wantsToPlay || !_isActive(_lastStatus),
     PlayerStatus.paused =>
       _wantsToPlay && (_pendingSeek?.resumeAfterwards ?? false),
-    PlayerStatus.ended => activeLoop != null && !_pauseRequested,
+    PlayerStatus.ended => _repeated != null && !_pauseRequested,
     PlayerStatus.error => false,
     PlayerStatus.loading || PlayerStatus.ready => _wantsToPlay,
   };
@@ -658,7 +684,7 @@ class PracticeController extends ChangeNotifier {
   }
 
   void _repeatLoopIfNeeded() {
-    final loop = activeLoop;
+    final loop = _repeated;
     if (loop == null ||
         _pendingSeek != null ||
         snapshot.status != PlayerStatus.playing ||
@@ -669,7 +695,7 @@ class PracticeController extends ChangeNotifier {
   }
 
   void _restartLoopAfterSongEnd() {
-    final loop = activeLoop;
+    final loop = _repeated;
     if (loop == null || _pauseRequested) return;
     final seek = _pendingSeek;
     if (seek == null || seek.completed) {

@@ -1,6 +1,6 @@
 # Entscheidung Akkorde lesen und bearbeiten
 
-Status: Empfehlung, vom User noch nicht freigegeben.
+Status: abgelöst durch `2026-12-24-akkorde-bearbeiten-2`.
 
 **Empfehlung: run-3 (6,4).** Ein Feld mit zwei Seiten, „Name“ und „Zeitpunkt“, statt Menü und großem Auswahlblatt. Am zu F#m7 sind drei Tipps, der Zeitpunkt geht in Schritten von 0,1 s, und die Stelle läuft dabei wiederholt. Rückweg („vorher F#m7, 0:41,2“) steht im Feld.
 run-1 (6,2) war eine Kachelwand, run-2 (6,0) hatte keinen Rückweg. Die Punkte liegen eng beieinander und beweisen keinen Fortschritt.

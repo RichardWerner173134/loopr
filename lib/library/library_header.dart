@@ -82,12 +82,14 @@ class FolderHeader extends StatelessWidget {
     required this.parentName,
     required this.onBack,
     required this.onNewFolder,
+    this.menu,
   });
 
   final String name;
   final String? parentName;
   final VoidCallback? onBack;
   final VoidCallback? onNewFolder;
+  final Widget? menu;
 
   @override
   Widget build(BuildContext context) {
@@ -138,6 +140,7 @@ class FolderHeader extends StatelessWidget {
                 onPressed: onNewFolder,
                 icon: const Icon(Icons.create_new_folder_outlined),
               ),
+            ?menu,
           ],
         ),
       ),

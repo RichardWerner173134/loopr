@@ -3,6 +3,7 @@ import 'package:drift_flutter/drift_flutter.dart';
 
 import '../domain/models.dart';
 import 'database.dart';
+import 'library_file.dart';
 import 'song_repository.dart';
 
 typedef _LibraryRows = ({
@@ -44,18 +45,9 @@ class DriftSongRepository implements SongRepository {
 
   @override
   Future<int> addSong(Song song) {
-    final (kind, uriOrVideoId) = switch (song.source) {
-      LocalSource(:final uri, hasVideo: true) => (SourceKind.videoFile, uri),
-      LocalSource(:final uri) => (SourceKind.audioFile, uri),
-      YouTubeSource(:final videoId) => (SourceKind.youtube, videoId),
-    };
+    final (kind, uriOrVideoId) = _toColumns(song.source);
     return _db.transaction(() async {
-      final existing =
-          await (_db.select(_db.songs)
-                ..where((s) => s.uriOrVideoId.equals(uriOrVideoId))
-                ..orderBy(_latestFirst)
-                ..limit(1))
-              .getSingleOrNull();
+      final existing = await _songFrom(uriOrVideoId);
       if (existing != null) return existing.id;
       return _db
           .into(_db.songs)
@@ -72,6 +64,157 @@ class DriftSongRepository implements SongRepository {
             ),
           );
     });
+  }
+
+  static (SourceKind, String) _toColumns(MediaSource source) =>
+      switch (source) {
+        LocalSource(:final uri, hasVideo: true) => (SourceKind.videoFile, uri),
+        LocalSource(:final uri) => (SourceKind.audioFile, uri),
+        YouTubeSource(:final videoId) => (SourceKind.youtube, videoId),
+      };
+
+  Future<SongRow?> _songFrom(String uriOrVideoId) =>
+      (_db.select(_db.songs)
+            ..where((s) => s.uriOrVideoId.equals(uriOrVideoId))
+            ..orderBy(_latestFirst)
+            ..limit(1))
+          .getSingleOrNull();
+
+  @override
+  Future<void> changeSource(int id, MediaSource source) {
+    final (kind, uriOrVideoId) = _toColumns(source);
+    return _updateSong(
+      id,
+      SongsCompanion(
+        sourceKind: Value(kind),
+        uriOrVideoId: Value(uriOrVideoId),
+      ),
+    );
+  }
+
+  @override
+  Future<LibraryFile> exportLibrary() => _db.transaction(() async {
+    final folders = {
+      for (final folder in await _db.select(_db.folders).get())
+        folder.id: folder,
+    };
+    List<String> pathOf(int? id) => switch (folders[id]) {
+      final folder? => [...pathOf(folder.parentId), folder.name],
+      null => const [],
+    };
+    final songs = await (_db.select(
+      _db.songs,
+    )..orderBy([(s) => OrderingTerm.asc(s.id)])).map(_toSong).get();
+    return LibraryFile(
+      folderPaths: [for (final id in folders.keys) pathOf(id)],
+      songs: [
+        for (final song in songs)
+          PracticeSong(
+            song: song,
+            folderPath: pathOf(song.folderId),
+            markers: await watchMarkers(song.id!).first,
+            loops: await watchLoops(song.id!).first,
+            chords: await watchChords(song.id!).first,
+          ),
+      ],
+    );
+  });
+
+  @override
+  Future<ImportResult> importLibrary(LibraryFile file) =>
+      _db.transaction(() async {
+        final newFolders = <int>{};
+        final newSongs = <int>{};
+        for (final path in file.folderPaths) {
+          await _folderAt(path, newFolders);
+        }
+        var skipped = 0;
+        for (final entry in file.songs) {
+          if (await _songFrom(_toColumns(entry.song.source).$2) != null) {
+            skipped++;
+            continue;
+          }
+          newSongs.add(
+            await _importSong(
+              entry,
+              await _folderAt(entry.folderPath, newFolders),
+            ),
+          );
+        }
+        final imported = LibraryItems(songIds: newSongs, folderIds: newFolders);
+        return (
+          added: newSongs.length,
+          skipped: skipped,
+          undo: () async {
+            await deleteItems(imported);
+          },
+        );
+      });
+
+  Future<int?> _folderAt(List<String> path, Set<int> created) async {
+    int? parentId;
+    for (final name in path) {
+      final parent = parentId;
+      final existing =
+          await (_db.select(_db.folders)
+                ..where(
+                  (f) =>
+                      f.name.equals(name) &
+                      (parent == null
+                          ? f.parentId.isNull()
+                          : f.parentId.equals(parent)),
+                )
+                ..limit(1))
+              .getSingleOrNull();
+      parentId = existing?.id ?? await createFolder(name, parentId: parent);
+      if (existing == null) created.add(parentId);
+    }
+    return parentId;
+  }
+
+  Future<int> _importSong(PracticeSong entry, int? folderId) async {
+    final song = entry.song;
+    final songId = await addSong(
+      Song(
+        title: song.title,
+        artist: song.artist,
+        note: song.note,
+        source: song.source,
+        addedAt: _now(),
+        folderId: folderId,
+      ),
+    );
+    if (song.transposition case final transposition?) {
+      await saveTransposition(songId, transposition);
+    }
+    final markerIds = <int?, int>{};
+    for (final marker in entry.markers) {
+      markerIds[marker.id] = await saveMarker(
+        Marker(songId: songId, position: marker.position, name: marker.name),
+      );
+    }
+    for (final loop in entry.loops) {
+      await saveLoop(
+        LoopRegion(
+          songId: songId,
+          start: loop.start,
+          end: loop.end,
+          startMarkerId: markerIds[loop.startMarkerId],
+          endMarkerId: markerIds[loop.endMarkerId],
+          name: loop.name,
+        ),
+      );
+    }
+    for (final chord in entry.chords) {
+      await saveChord(
+        ChordEvent(
+          songId: songId,
+          position: chord.position,
+          chord: chord.chord,
+        ),
+      );
+    }
+    return songId;
   }
 
   @override

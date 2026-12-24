@@ -265,6 +265,54 @@ abstract class AppLocalizations {
   /// **'Das hat nicht geklappt. Bitte versuche es noch einmal.'**
   String get libraryActionFailed;
 
+  /// No description provided for @libraryMenu.
+  ///
+  /// In de, this message translates to:
+  /// **'Sammlung'**
+  String get libraryMenu;
+
+  /// No description provided for @libraryImport.
+  ///
+  /// In de, this message translates to:
+  /// **'Songs importieren'**
+  String get libraryImport;
+
+  /// No description provided for @libraryExport.
+  ///
+  /// In de, this message translates to:
+  /// **'Alle Songs exportieren'**
+  String get libraryExport;
+
+  /// No description provided for @libraryExported.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, one{1 Song exportiert} other{{count} Songs exportiert}}'**
+  String libraryExported(int count);
+
+  /// No description provided for @libraryImported.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, one{1 Song importiert} other{{count} Songs importiert}}'**
+  String libraryImported(int count);
+
+  /// No description provided for @libraryImportedSome.
+  ///
+  /// In de, this message translates to:
+  /// **'{added} importiert, {skipped} schon da'**
+  String libraryImportedSome(int added, int skipped);
+
+  /// No description provided for @libraryImportUnreadable.
+  ///
+  /// In de, this message translates to:
+  /// **'Das ist keine Loopr-Sammlung.'**
+  String get libraryImportUnreadable;
+
+  /// No description provided for @practiceChooseFile.
+  ///
+  /// In de, this message translates to:
+  /// **'Datei neu auswählen'**
+  String get practiceChooseFile;
+
   /// No description provided for @librarySearch.
   ///
   /// In de, this message translates to:
@@ -721,6 +769,108 @@ abstract class AppLocalizations {
   /// **'Akkord ändern'**
   String get practiceChordEdit;
 
+  /// No description provided for @practiceChordEditing.
+  ///
+  /// In de, this message translates to:
+  /// **'Du änderst'**
+  String get practiceChordEditing;
+
+  /// No description provided for @practiceChordBefore.
+  ///
+  /// In de, this message translates to:
+  /// **'vorher {chord}, {time}'**
+  String practiceChordBefore(String chord, String time);
+
+  /// No description provided for @practiceChordName.
+  ///
+  /// In de, this message translates to:
+  /// **'Name'**
+  String get practiceChordName;
+
+  /// No description provided for @practiceChordTime.
+  ///
+  /// In de, this message translates to:
+  /// **'Zeitpunkt'**
+  String get practiceChordTime;
+
+  /// No description provided for @practiceChordDone.
+  ///
+  /// In de, this message translates to:
+  /// **'Fertig'**
+  String get practiceChordDone;
+
+  /// No description provided for @practiceChordPrevious.
+  ///
+  /// In de, this message translates to:
+  /// **'Voriger Akkord'**
+  String get practiceChordPrevious;
+
+  /// No description provided for @practiceChordNext.
+  ///
+  /// In de, this message translates to:
+  /// **'Nächster Akkord'**
+  String get practiceChordNext;
+
+  /// No description provided for @practiceChordPassage.
+  ///
+  /// In de, this message translates to:
+  /// **'Akkord hören'**
+  String get practiceChordPassage;
+
+  /// No description provided for @practiceChordOnset.
+  ///
+  /// In de, this message translates to:
+  /// **'Einsatz hören'**
+  String get practiceChordOnset;
+
+  /// No description provided for @practiceChordPassageStop.
+  ///
+  /// In de, this message translates to:
+  /// **'Anhalten'**
+  String get practiceChordPassageStop;
+
+  /// No description provided for @practiceChordEarlier.
+  ///
+  /// In de, this message translates to:
+  /// **'früher'**
+  String get practiceChordEarlier;
+
+  /// No description provided for @practiceChordLater.
+  ///
+  /// In de, this message translates to:
+  /// **'später'**
+  String get practiceChordLater;
+
+  /// No description provided for @practiceChordStepLargeBack.
+  ///
+  /// In de, this message translates to:
+  /// **'−0,5 s'**
+  String get practiceChordStepLargeBack;
+
+  /// No description provided for @practiceChordStepBack.
+  ///
+  /// In de, this message translates to:
+  /// **'−0,1 s'**
+  String get practiceChordStepBack;
+
+  /// No description provided for @practiceChordStep.
+  ///
+  /// In de, this message translates to:
+  /// **'+0,1 s'**
+  String get practiceChordStep;
+
+  /// No description provided for @practiceChordStepLarge.
+  ///
+  /// In de, this message translates to:
+  /// **'+0,5 s'**
+  String get practiceChordStepLarge;
+
+  /// No description provided for @practiceChordLens.
+  ///
+  /// In de, this message translates to:
+  /// **'Akkord {chord} bei {time}, zum Verschieben ziehen'**
+  String practiceChordLens(String chord, String time);
+
   /// No description provided for @practiceChordDeleted.
   ///
   /// In de, this message translates to:
@@ -925,18 +1075,6 @@ abstract class AppLocalizations {
   /// **'Danach {chord}'**
   String timelineNextChordLabel(String chord);
 
-  /// No description provided for @timelineChordRoot.
-  ///
-  /// In de, this message translates to:
-  /// **'Grundton'**
-  String get timelineChordRoot;
-
-  /// No description provided for @timelineChordType.
-  ///
-  /// In de, this message translates to:
-  /// **'Akkordtyp'**
-  String get timelineChordType;
-
   /// No description provided for @timelineSharps.
   ///
   /// In de, this message translates to:
@@ -952,13 +1090,13 @@ abstract class AppLocalizations {
   /// No description provided for @timelineSharpsLabel.
   ///
   /// In de, this message translates to:
-  /// **'Schreibweise mit Kreuz'**
+  /// **'Kreuz, einen Halbton höher'**
   String get timelineSharpsLabel;
 
   /// No description provided for @timelineFlatsLabel.
   ///
   /// In de, this message translates to:
-  /// **'Schreibweise mit B'**
+  /// **'B, einen Halbton tiefer'**
   String get timelineFlatsLabel;
 
   /// No description provided for @timelineChordQuality.

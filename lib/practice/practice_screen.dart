@@ -78,33 +78,83 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
     );
   }
 
-  void _goBack() =>
-      _popups.isOpen ? _popups.close() : closePopup<void>(context);
+  Future<void> _chooseFile() async {
+    final song = widget.song;
+    try {
+      final media = await _popups.showSystemDialog(
+        ref.read(mediaImportProvider).pickFile,
+      );
+      if (media == null || !mounted) return;
+      await ref
+          .read(songRepositoryProvider)
+          .changeSource(song.id!, media.source);
+      if (!mounted) return;
+      await Navigator.of(context).pushReplacement(
+        MaterialPageRoute<void>(
+          builder: (_) => PracticeScreen(
+            song: Song(
+              id: song.id,
+              title: song.title,
+              source: media.source,
+              addedAt: song.addedAt,
+              transposition: _controller.transposition,
+            ),
+          ),
+        ),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      _toasts.show(Toast(AppLocalizations.of(context).libraryActionFailed));
+    }
+  }
+
+  void _goBack() {
+    if (_popups.isOpen) {
+      _popups.close();
+    } else if (_actions.editing.isOpen) {
+      _actions.editing.close();
+    } else {
+      closePopup<void>(context);
+    }
+  }
+
+  void _closeEditorInsteadOfScreen(bool didPop) {
+    if (!didPop && !_popups.isOpen) _actions.editing.close();
+  }
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-    listenable: _controller,
+    listenable: Listenable.merge([_controller, _actions.editing]),
     builder: (context, _) {
       final error = _controller.snapshot.error;
       if (error != null) {
-        return PracticeErrorView(
-          song: widget.song,
-          error: error,
-          onRetry: _controller.retry,
-          onBack: _goBack,
+        return ToastArea(
+          toasts: _toasts,
+          child: PracticeErrorView(
+            song: widget.song,
+            error: error,
+            onRetry: _controller.retry,
+            onBack: _goBack,
+            onChooseFile: _chooseFile,
+          ),
         );
       }
-      return Scaffold(
-        resizeToAvoidBottomInset: false,
-        body: SafeArea(
-          bottom: false,
-          child: NavigatorPopHandler<Object?>(
-            onPopWithResult: (_) => _sheetNavigator.currentState?.maybePop(),
-            child: PracticeLayout(
-              actions: _actions,
-              video: _buildVideo(context),
-              videoMinSide: widget.song.source is YouTubeSource ? 200 : 160,
-              onBack: _goBack,
+      return PopScope<Object?>(
+        canPop: !_actions.editing.isOpen,
+        onPopInvokedWithResult: (didPop, _) =>
+            _closeEditorInsteadOfScreen(didPop),
+        child: Scaffold(
+          resizeToAvoidBottomInset: false,
+          body: SafeArea(
+            bottom: false,
+            child: NavigatorPopHandler<Object?>(
+              onPopWithResult: (_) => _sheetNavigator.currentState?.maybePop(),
+              child: PracticeLayout(
+                actions: _actions,
+                video: _buildVideo(context),
+                videoMinSide: widget.song.source is YouTubeSource ? 200 : 160,
+                onBack: _goBack,
+              ),
             ),
           ),
         ),

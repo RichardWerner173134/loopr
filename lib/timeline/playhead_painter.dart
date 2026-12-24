@@ -4,20 +4,23 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/models.dart';
+import 'chord_labels.dart';
 import 'row_layout.dart';
 import 'row_signs.dart';
 import 'sheet_viewport.dart';
 import 'sign_painter.dart';
 import 'timeline_geometry.dart';
+import 'timeline_scene.dart';
 import 'timeline_style.dart';
 
 class PlayheadPainter extends CustomPainter {
   PlayheadPainter({
     required this.position,
     required this.view,
-    required this.chords,
+    required this.content,
     required this.pendingLoopStart,
     required this.style,
+    this.areChordsTappable = false,
   }) : super(repaint: Listenable.merge([position, view]));
 
   static const _lineWidth = 2.5;
@@ -25,13 +28,17 @@ class PlayheadPainter extends CustomPainter {
   static const _boxRadius = 10.0;
   static const _labelInset = 9.0;
   static const _tightLabelInset = 6.0;
+  static const _narrowLabelInset = 2.0;
   static const _smallestSoundingFontSize = 12.0;
 
   final ValueListenable<Duration> position;
   final ValueListenable<SheetViewport> view;
-  final List<ChordEvent> chords;
+  final TimelineScene content;
   final Duration? pendingLoopStart;
   final TimelineStyle style;
+  final bool areChordsTappable;
+
+  List<ChordEvent> get chords => content.chords;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -73,11 +80,42 @@ class PlayheadPainter extends CustomPainter {
     final gap = end >= viewport.span.to
         ? 0.0
         : math.min(_maxGapToNextChord, (right - left) * 0.2);
-    return Rect.fromLTRB(
+    final box = Rect.fromLTRB(
       left,
       layout.soundingTop,
       math.max(left + 1, right - gap),
       layout.soundingBottom,
+    );
+    return _fitsInside(box, layout, index)
+        ? box
+        : _aroundLabel(box, row, index);
+  }
+
+  double _soundingWidth(int index) => style
+      .layout(
+        chords[index].chord.label,
+        style.soundingChordStyle,
+        style.nowColor,
+      )
+      .width;
+
+  bool _fitsInside(Rect box, RowLayout layout, int index) =>
+      _soundingWidth(index) *
+              layout.soundingFontSize *
+              TimelineStyle.smallestShrink /
+              TimelineStyle.soundingFontSize +
+          2 * _tightLabelInset <=
+      box.width;
+
+  Rect _aroundLabel(Rect box, TimelineRow row, int index) {
+    final scene = content.withViewport(row.viewport);
+    if (!row.viewport.beginsHere(chords[index].position)) return box;
+    final labels = ChordLabels(scene, style);
+    return Rect.fromLTRB(
+      math.min(box.left, labels.leftOf(index) - 2),
+      box.top,
+      math.max(box.right, labels.rightOf(index) + 2),
+      box.bottom,
     );
   }
 
@@ -131,12 +169,13 @@ class PlayheadPainter extends CustomPainter {
     )!;
     final width = style.layout(label, style.soundingChordStyle, color).width;
     final wanted = layout.soundingFontSize / TimelineStyle.soundingFontSize;
-    final scale = math.min(wanted, (box.width - 2 * _tightLabelInset) / width);
-    if (scale * TimelineStyle.soundingFontSize < _smallestSoundingFontSize) {
+    final scale = math.min(wanted, (box.width - 2 * _narrowLabelInset) / width);
+    if (scale <= 0 ||
+        scale * TimelineStyle.soundingFontSize < _smallestSoundingFontSize) {
       return;
     }
     final inset = ((box.width - width * scale) / 2).clamp(
-      _tightLabelInset,
+      _narrowLabelInset,
       _labelInset,
     );
     style.paintText(
@@ -147,6 +186,14 @@ class PlayheadPainter extends CustomPainter {
       Offset(box.left + inset * layout.emphasis, layout.chordBaseline),
       scale: scale,
     );
+    if (areChordsTappable) {
+      style.paintTappableHint(
+        canvas,
+        Offset(box.left + inset * layout.emphasis, layout.chordBaseline + 5),
+        width * scale,
+        opacity: layout.largeOpacity,
+      );
+    }
   }
 
   void _paintOpeningLoop(Canvas canvas, Duration time) {
@@ -218,7 +265,7 @@ class PlayheadPainter extends CustomPainter {
   bool shouldRepaint(PlayheadPainter old) =>
       position != old.position ||
       view != old.view ||
-      !listEquals(chords, old.chords) ||
+      !content.hasSameContentAs(old.content) ||
       pendingLoopStart != old.pendingLoopStart ||
       style != old.style;
 }

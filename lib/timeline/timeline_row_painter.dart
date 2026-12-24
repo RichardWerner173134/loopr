@@ -1,7 +1,6 @@
-import 'dart:math' as math;
-
 import 'package:material_ui/material_ui.dart';
 
+import 'chord_labels.dart';
 import 'row_layout.dart';
 import 'sign_painter.dart';
 import 'timeline_formats.dart';
@@ -17,11 +16,11 @@ class TimelineRowPainter {
     required this.isOpeningLoop,
     required this.drag,
     required this.style,
+    this.areChordsTappable = false,
   });
 
   static const _strengthWhileOpeningAnotherLoop = 0.4;
   static const _minTickGap = 90.0;
-  static const _chordGap = 5.0;
   static const _hintInset = 12.0;
 
   final Canvas canvas;
@@ -29,6 +28,7 @@ class TimelineRowPainter {
   final bool isOpeningLoop;
   final DragDraft? drag;
   final TimelineStyle style;
+  final bool areChordsTappable;
 
   late final RowLayout _layout = scene.layout;
   late final TimelineViewport _viewport = scene.viewport;
@@ -117,8 +117,6 @@ class TimelineRowPainter {
     );
   }
 
-  double get _chordScale => _layout.chordFontSize / TimelineStyle.chordFontSize;
-
   void _paintContinuedChord() {
     final previous = scene.chords.lastIndexWhere(
       (chord) => chord.position < _viewport.span.from,
@@ -130,28 +128,33 @@ class TimelineRowPainter {
       style.continuedChordStyle,
       style.mutedColor,
     );
-    final room = _chordEndX(previous) - _viewport.left - _chordGap;
-    if (room < painter.width * _chordScale * _chordShrink) return;
+    final room =
+        (_labels.firstLeft ?? _viewport.width) -
+        _viewport.left -
+        ChordLabels.gap;
+    if (room < painter.width * _labels.scale) return;
     style.paintText(
       canvas,
       label,
       style.continuedChordStyle,
       style.mutedColor,
       Offset(_viewport.left, _layout.chordBaseline),
-      scale: _chordScale * _chordShrink,
+      scale: _labels.scale,
     );
   }
 
   void _paintChord(int i) {
     final x = scene.chordX(i);
+    final left = _labels.leftOf(i);
     final color = style.colors.onSurface;
-    canvas.drawRect(
-      Rect.fromLTRB(
-        x,
-        _layout.lineTop - _layout.chordTickHeight,
-        x + 2,
-        _layout.lineTop,
-      ),
+    final top = _layout.lineTop - _layout.chordTickHeight;
+    canvas.drawPath(
+      Path()..addPolygon([
+        Offset(left, top),
+        Offset(left + 2, top),
+        Offset(x + 2, _layout.lineTop),
+        Offset(x, _layout.lineTop),
+      ], true),
       Paint()..color = color,
     );
     style.paintText(
@@ -159,38 +162,20 @@ class TimelineRowPainter {
       scene.chords[i].chord.label,
       style.chordStyle,
       color,
-      Offset(x, _layout.chordBaseline),
-      scale: _chordScale * _chordShrink,
-      maxWidth: math.max(1, _chordRoom(i)),
+      Offset(left, _layout.chordBaseline),
+      scale: _labels.scale,
     );
-  }
-
-  double _chordEndX(int i) => i + 1 < scene.chords.length
-      ? math.min(scene.chordX(i + 1), _viewport.width)
-      : _viewport.width;
-
-  double _chordRoom(int i) => _chordEndX(i) - scene.chordX(i) - _chordGap;
-
-  late final double _chordShrink = _findCommonChordShrink();
-
-  double _findCommonChordShrink() {
-    var shrink = 1.0;
-    for (var i = 0; i < scene.chords.length; i++) {
-      if (!_viewport.beginsHere(scene.chords[i].position)) continue;
-      final width = style
-          .layout(
-            scene.chords[i].chord.label,
-            style.chordStyle,
-            style.colors.onSurface,
-          )
-          .width;
-      final fitting = _chordRoom(i) / (width * _chordScale);
-      if (fitting >= TimelineStyle.smallestShrink) {
-        shrink = math.min(shrink, fitting);
-      }
+    if (areChordsTappable) {
+      style.paintTappableHint(
+        canvas,
+        Offset(left, _layout.chordBaseline + 5),
+        _labels.widthOf(i),
+        opacity: _layout.largeOpacity,
+      );
     }
-    return shrink;
   }
+
+  late final _labels = ChordLabels(scene, style);
 
   void _paintSigns(SignPainter painter) {
     final signs = scene.signs

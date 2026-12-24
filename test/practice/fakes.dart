@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
+import 'package:loopr/data/library_file.dart';
 import 'package:loopr/data/song_repository.dart';
 import 'package:loopr/domain/models.dart';
 import 'package:loopr/player/player_port.dart';
@@ -152,6 +153,16 @@ class FakeRepository implements SongRepository {
   final loops = FakeTable<LoopRegion>((loop) => loop.start);
   final chords = FakeTable<ChordEvent>((chord) => chord.position);
   bool failWrites = false;
+  MediaSource? changedSource;
+
+  @override
+  Future<void> changeSource(int id, MediaSource source) async =>
+      changedSource = source;
+  @override
+  Future<LibraryFile> exportLibrary() async => const LibraryFile(songs: []);
+  @override
+  Future<ImportResult> importLibrary(LibraryFile file) async =>
+      (added: 0, skipped: 0, undo: () async {});
 
   LoopRegion _resolve(LoopRegion loop) =>
       loop.resolvedWith((id) => markers.rows[id]);

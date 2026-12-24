@@ -47,8 +47,8 @@ class RowLayout {
 
   double get chordBaseline => lineY - _morph(9, 20);
   double get chordTickHeight => _morph(5, 10);
-  double get chordFontSize => _morph(17, _isDense ? 25 : _fit(22, 30));
-  double get soundingFontSize => _morph(17, _isDense ? 27 : _fit(24, 36));
+  double get chordFontSize => _morph(20, _isDense ? 25 : _fit(22, 30));
+  double get soundingFontSize => _morph(20, _isDense ? 27 : _fit(24, 36));
   double get soundingTop => lineY - _morph(26, _fit(36, 68));
   double get soundingBottom => lineY - 4;
 

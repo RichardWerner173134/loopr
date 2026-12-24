@@ -26,6 +26,8 @@ class SheetTimeline extends StatelessWidget {
     required this.onChordLongPress,
     this.pendingLoopStart,
     this.isPlaying = false,
+    this.onChordTap,
+    this.opensEveryChord = false,
   });
 
   final SheetTimelineController controller;
@@ -42,6 +44,8 @@ class SheetTimeline extends StatelessWidget {
   final ValueChanged<LoopRegion> onLoopChanged;
   final ValueChanged<ChordEvent> onChordMoved;
   final ValueChanged<ChordEvent> onChordLongPress;
+  final ValueChanged<ChordEvent>? onChordTap;
+  final bool opensEveryChord;
 
   @override
   Widget build(BuildContext context) => TimelineSurface(
@@ -60,6 +64,8 @@ class SheetTimeline extends StatelessWidget {
       onLoopChanged: onLoopChanged,
       onChordMoved: onChordMoved,
       onChordLongPress: onChordLongPress,
+      onChordTap: onChordTap,
+      opensEveryChord: opensEveryChord,
     ),
   );
 }

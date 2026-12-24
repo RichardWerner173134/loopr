@@ -6,6 +6,7 @@ import '../l10n/app_localizations.dart';
 import '../app/toast.dart';
 import '../timeline/chord_widgets.dart';
 import '../timeline/sheet_timeline.dart';
+import 'chord_editing.dart';
 import 'key_sheet.dart';
 import 'loop_edges.dart';
 import 'loop_sheets.dart';
@@ -38,6 +39,7 @@ class PracticeActions {
   final openList = ValueNotifier<PlaceList?>(null);
   final popupReach = ValueNotifier(PopupReach.aboveBar);
   final timelineCover = ValueNotifier<double>(0);
+  late final editing = ChordEditing(controller);
 
   Object? _latestPopup;
 
@@ -49,6 +51,7 @@ class PracticeActions {
     openList.dispose();
     popupReach.dispose();
     timelineCover.dispose();
+    editing.dispose();
   }
 
   Future<T?> _show<T>(
@@ -257,54 +260,27 @@ class PracticeActions {
   Future<void> addChord() async {
     final position = controller.currentPosition;
     final version = controller.shownVersion;
-    final symbol = await _pickChord(button: _PopupButton.chord);
+    final symbol = await _show(showChordPicker, button: _PopupButton.chord);
     if (symbol != null && _isOpen) {
       await controller.addChord(position, symbol, version: version);
     }
   }
 
-  Future<ChordSymbol?> _pickChord({
-    ChordSymbol? initial,
-    _PopupButton? button,
-  }) => _show(
-    (context) => showChordPicker(context, initial: initial),
-    button: button,
-  );
+  void editChord(ChordEvent chord) {
+    if (popups.isOpen) popups.close();
+    toasts.hide();
+    editing.open(chord);
+  }
 
-  Future<void> editChord(ChordEvent chord) async {
-    final action = await _show(
-      (context) => showEntryActions(
-        context,
-        title: _l10n.practiceChordAt(
-          chord.chord.label,
-          formatTime(_l10n, chord.position),
-        ),
-        editLabel: _l10n.practiceChordEdit,
-      ),
-      reach: PopupReach.overShortBar,
+  Future<void> deleteChord(ChordEvent chord) async {
+    final written = controller.writtenChord(chord.id!);
+    if (written == null) return;
+    editing.close();
+    _showUndo(
+      _l10n.practiceChordDeleted(chord.chord.label),
+      () => controller.restoreChord(written),
     );
-    if (!_isOpen) return;
-    switch (action) {
-      case EntryAction.edit:
-        final version = controller.shownVersion;
-        final current = controller.chords
-            .where((other) => other.id == chord.id)
-            .firstOrNull;
-        final symbol = await _pickChord(initial: (current ?? chord).chord);
-        if (symbol != null && _isOpen) {
-          await controller.changeChord(chord.id!, symbol, version: version);
-        }
-      case EntryAction.delete:
-        final written = controller.writtenChord(chord.id!);
-        if (written == null) return;
-        _showUndo(
-          _l10n.practiceChordDeleted(chord.chord.label),
-          () => controller.restoreChord(written),
-        );
-        await controller.deleteChord(chord.id!);
-      case null:
-        return;
-    }
+    await controller.deleteChord(chord.id!);
   }
 
   void _showUndo(String text, VoidCallback undo) =>

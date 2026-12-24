@@ -11,12 +11,19 @@ class PracticeErrorView extends StatelessWidget {
     required this.error,
     required this.onRetry,
     required this.onBack,
+    required this.onChooseFile,
   });
 
   final Song song;
   final PlayerErrorKind error;
   final VoidCallback onRetry;
   final VoidCallback onBack;
+  final VoidCallback onChooseFile;
+
+  bool get _canChooseFile =>
+      song.source is LocalSource &&
+      (error == PlayerErrorKind.notFound ||
+          error == PlayerErrorKind.accessLost);
 
   bool get _canRetry => switch (error) {
     PlayerErrorKind.offline || PlayerErrorKind.unknown => true,
@@ -50,11 +57,15 @@ class PracticeErrorView extends StatelessWidget {
                   style: Theme.of(context).textTheme.bodyLarge,
                 ),
                 const SizedBox(height: 24),
-                if (_canRetry) ...[
+                if (_canRetry || _canChooseFile) ...[
                   FilledButton(
                     style: FilledButton.styleFrom(minimumSize: buttonSize),
-                    onPressed: onRetry,
-                    child: Text(l10n.practiceRetry),
+                    onPressed: _canChooseFile ? onChooseFile : onRetry,
+                    child: Text(
+                      _canChooseFile
+                          ? l10n.practiceChooseFile
+                          : l10n.practiceRetry,
+                    ),
                   ),
                   const SizedBox(height: 8),
                   TextButton(

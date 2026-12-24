@@ -1,6 +1,8 @@
 import '../domain/models.dart';
+import 'library_file.dart';
 
 typedef Undo = Future<void> Function();
+typedef ImportResult = ({int added, int skipped, Undo undo});
 
 abstract interface class SongRepository {
   Stream<List<Song>> watchSongs();
@@ -13,6 +15,7 @@ abstract interface class SongRepository {
     String? artist,
     String? note,
   });
+  Future<void> changeSource(int id, MediaSource source);
   Future<void> markOpened(int id);
   Future<void> saveTransposition(int songId, Transposition transposition);
 
@@ -26,6 +29,9 @@ abstract interface class SongRepository {
     required String Function(String name) nameBesideOriginal,
   });
   Future<Undo> deleteItems(LibraryItems items);
+
+  Future<LibraryFile> exportLibrary();
+  Future<ImportResult> importLibrary(LibraryFile file);
 
   Stream<List<Marker>> watchMarkers(int songId);
   Future<int> saveMarker(Marker marker);

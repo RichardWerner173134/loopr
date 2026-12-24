@@ -51,6 +51,19 @@
   "librarySharedWaiting": "Der geteilte Link öffnet sich, sobald du hier fertig bist",
   "libraryLoadFailed": "Deine Songs konnten nicht geladen werden.",
   "libraryActionFailed": "Das hat nicht geklappt. Bitte versuche es noch einmal.",
+  "libraryMenu": "Sammlung",
+  "libraryImport": "Songs importieren",
+  "libraryExport": "Alle Songs exportieren",
+  "libraryExported": "{count, plural, one{1 Song exportiert} other{{count} Songs exportiert}}",
+  "@libraryExported": { "placeholders": { "count": { "type": "int" } } },
+  "libraryImported": "{count, plural, one{1 Song importiert} other{{count} Songs importiert}}",
+  "@libraryImported": { "placeholders": { "count": { "type": "int" } } },
+  "libraryImportedSome": "{added} importiert, {skipped} schon da",
+  "@libraryImportedSome": {
+    "placeholders": { "added": { "type": "int" }, "skipped": { "type": "int" } }
+  },
+  "libraryImportUnreadable": "Das ist keine Loopr-Sammlung.",
+  "practiceChooseFile": "Datei neu auswählen",
   "librarySearch": "Name oder Interpret suchen",
   "librarySearchBack": "Suche beenden",
   "librarySearchClear": "Suche leeren",
@@ -314,6 +327,29 @@
     }
   },
   "practiceChordEdit": "Akkord ändern",
+  "practiceChordEditing": "Du änderst",
+  "practiceChordBefore": "vorher {chord}, {time}",
+  "@practiceChordBefore": {
+    "placeholders": { "chord": { "type": "String" }, "time": { "type": "String" } }
+  },
+  "practiceChordName": "Name",
+  "practiceChordTime": "Zeitpunkt",
+  "practiceChordDone": "Fertig",
+  "practiceChordPrevious": "Voriger Akkord",
+  "practiceChordNext": "Nächster Akkord",
+  "practiceChordPassage": "Akkord hören",
+  "practiceChordOnset": "Einsatz hören",
+  "practiceChordPassageStop": "Anhalten",
+  "practiceChordEarlier": "früher",
+  "practiceChordLater": "später",
+  "practiceChordStepLargeBack": "−0,5 s",
+  "practiceChordStepBack": "−0,1 s",
+  "practiceChordStep": "+0,1 s",
+  "practiceChordStepLarge": "+0,5 s",
+  "practiceChordLens": "Akkord {chord} bei {time}, zum Verschieben ziehen",
+  "@practiceChordLens": {
+    "placeholders": { "chord": { "type": "String" }, "time": { "type": "String" } }
+  },
   "practiceChordDeleted": "{chord} gelöscht",
   "@practiceChordDeleted": {
     "placeholders": {
@@ -447,12 +483,10 @@
       }
     }
   },
-  "timelineChordRoot": "Grundton",
-  "timelineChordType": "Akkordtyp",
   "timelineSharps": "#",
   "timelineFlats": "b",
-  "timelineSharpsLabel": "Schreibweise mit Kreuz",
-  "timelineFlatsLabel": "Schreibweise mit B",
+  "timelineSharpsLabel": "Kreuz, einen Halbton höher",
+  "timelineFlatsLabel": "B, einen Halbton tiefer",
   "timelineChordQuality": "{quality, select, major{Dur} minor{Moll} dominant7{Septakkord} major7{Großer Septakkord} minor7{Moll-Septakkord} sus2{Sus 2} sus4{Sus 4} diminished{Vermindert} augmented{Übermäßig} power{Powerchord} other{Akkord}}",
   "@timelineChordQuality": {
     "placeholders": {

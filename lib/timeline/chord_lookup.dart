@@ -18,6 +18,11 @@ class ChordLookup {
     );
   }
 
+  ChordEvent? eventAt(Duration position) {
+    final next = _firstIndexAfter(position);
+    return next > 0 ? _events[next - 1] : null;
+  }
+
   int _firstIndexAfter(Duration position) {
     var low = 0;
     var high = _events.length;

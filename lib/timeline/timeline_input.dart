@@ -20,6 +20,8 @@ class TimelineInput {
     required this.onLoopChanged,
     required this.onChordMoved,
     required this.onChordLongPress,
+    this.onChordTap,
+    this.opensEveryChord = false,
   });
 
   final Duration duration;
@@ -35,6 +37,8 @@ class TimelineInput {
   final ValueChanged<LoopRegion> onLoopChanged;
   final ValueChanged<ChordEvent> onChordMoved;
   final ValueChanged<ChordEvent> onChordLongPress;
+  final ValueChanged<ChordEvent>? onChordTap;
+  final bool opensEveryChord;
 
   LoopRegion? get loop => resolveBoundLoop(activeLoop, markers);
 

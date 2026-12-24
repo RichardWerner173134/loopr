@@ -7,7 +7,9 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../domain/models.dart';
 import '../l10n/app_localizations.dart';
+import 'chord_labels.dart';
 import 'drag_painter.dart';
 import 'playhead_painter.dart';
 import 'return_to_playhead_button.dart';
@@ -252,7 +254,22 @@ class _TimelineSurfaceState extends State<TimelineSurface>
     _data.reportMove(current, draft.position);
   }
 
-  void _onTap(Offset at) => _data.onSeek(_hit(at)?.position ?? _timeAt(at));
+  void _onTap(Offset at) {
+    final chord = _tappedChord(at);
+    chord == null
+        ? _data.onSeek(_hit(at)?.position ?? _timeAt(at))
+        : _data.onChordTap!(chord);
+  }
+
+  ChordEvent? _tappedChord(Offset at) {
+    if (_data.onChordTap == null) return null;
+    final row = _view.rowNear(at.dy);
+    if (!_data.opensEveryChord && row.viewport.emphasis < 0.5) return null;
+    return _inRowNear(at, (scene, at) {
+      final index = ChordLabels(scene, _styleOf(context)).indexAt(at);
+      return index == null ? null : scene.chords[index];
+    });
+  }
 
   TimelineTarget? _longPressTarget(Offset at) =>
       _inRowNear(at, (scene, at) => scene.hitForLongPress(at));
@@ -356,8 +373,9 @@ class _TimelineSurfaceState extends State<TimelineSurface>
             position: _scroller.playhead,
             view: _scroller.view,
             pendingLoopStart: _data.pendingLoopStart,
-            chords: _scene.chords,
+            content: _scene,
             style: style,
+            areChordsTappable: _data.onChordTap != null,
           ),
         ),
       ),
@@ -393,6 +411,7 @@ class _TimelineSurfaceState extends State<TimelineSurface>
     onSeek: _data.onSeek,
     onLongPress: _data.reportLongPress,
     onLoopChanged: _data.onLoopChanged,
+    areChordsTappable: _data.onChordTap != null,
   );
 }
 

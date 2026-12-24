@@ -19,10 +19,16 @@ Future<ChordSymbol?> showChordPicker(
 );
 
 class ChordDisplay extends StatelessWidget {
-  const ChordDisplay({super.key, required this.chords, required this.position});
+  const ChordDisplay({
+    super.key,
+    required this.chords,
+    required this.position,
+    this.onEdit,
+  });
 
   final List<ChordEvent> chords;
   final ValueListenable<Duration> position;
+  final ValueChanged<ChordEvent>? onEdit;
 
   @override
   Widget build(BuildContext context) {
@@ -31,7 +37,11 @@ class ChordDisplay extends StatelessWidget {
     return ValueSelector<Duration, CurrentChords>(
       listenable: position,
       selector: lookup.at,
-      builder: (context, chords) => _CurrentAndNextChord(chords),
+      builder: (context, chords) => _CurrentAndNextChord(
+        chords,
+        touchedChord: () => lookup.eventAt(position.value),
+        onEdit: onEdit,
+      ),
     );
   }
 }
@@ -52,16 +62,30 @@ class _NoChords extends StatelessWidget {
 }
 
 class _CurrentAndNextChord extends StatelessWidget {
-  const _CurrentAndNextChord(this.chords);
+  const _CurrentAndNextChord(
+    this.chords, {
+    required this.touchedChord,
+    required this.onEdit,
+  });
 
   final CurrentChords chords;
+  final ValueGetter<ChordEvent?> touchedChord;
+  final ValueChanged<ChordEvent>? onEdit;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final (:current, :next) = chords;
+    final onEdit = current == null ? null : this.onEdit;
     return Semantics(
       container: true,
+      button: onEdit != null,
+      onTapHint: onEdit == null ? null : l10n.practiceChordEdit,
+      onTap: onEdit == null
+          ? null
+          : () {
+              if (touchedChord() case final chord?) onEdit(chord);
+            },
       excludeSemantics: true,
       label: [
         current == null
@@ -72,12 +96,66 @@ class _CurrentAndNextChord extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Flexible(child: _CurrentChord(current)),
+          Flexible(
+            child: onEdit == null
+                ? _CurrentChord(current)
+                : _EditableChord(
+                    touchedChord: touchedChord,
+                    onEdit: onEdit,
+                    child: _CurrentChord(current),
+                  ),
+          ),
           if (next != null) ...[
             const SizedBox(width: 24),
             Flexible(child: _NextChord(next)),
           ],
         ],
+      ),
+    );
+  }
+}
+
+class _EditableChord extends StatefulWidget {
+  const _EditableChord({
+    required this.touchedChord,
+    required this.onEdit,
+    required this.child,
+  });
+
+  final ValueGetter<ChordEvent?> touchedChord;
+  final ValueChanged<ChordEvent> onEdit;
+  final Widget child;
+
+  @override
+  State<_EditableChord> createState() => _EditableChordState();
+}
+
+class _EditableChordState extends State<_EditableChord> {
+  ChordEvent? _touched;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Material(
+      color: colors.surfaceContainerHigh,
+      borderRadius: BorderRadius.circular(16),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTapDown: (_) => _touched = widget.touchedChord(),
+        onTap: () {
+          if (_touched case final chord?) widget.onEdit(chord);
+        },
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 8,
+            children: [
+              Flexible(child: widget.child),
+              Icon(Icons.edit_outlined, size: 24, color: colors.onSurface),
+            ],
+          ),
+        ),
       ),
     );
   }

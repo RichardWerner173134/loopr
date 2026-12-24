@@ -9,6 +9,26 @@ Future<ItemAction?> showItemMenu(
   required String editLabel,
 }) {
   final l10n = AppLocalizations.of(button);
+  return _showMenuAt(button, [
+    (ItemAction.edit, editLabel),
+    (ItemAction.move, l10n.libraryMove),
+    (ItemAction.copy, l10n.libraryCopy),
+    (ItemAction.delete, l10n.commonDelete),
+  ]);
+}
+
+Future<LibraryAction?> showLibraryMenu(
+  BuildContext button, {
+  required bool canExport,
+}) {
+  final l10n = AppLocalizations.of(button);
+  return _showMenuAt(button, [
+    (LibraryAction.importSongs, l10n.libraryImport),
+    if (canExport) (LibraryAction.exportSongs, l10n.libraryExport),
+  ]);
+}
+
+Future<T?> _showMenuAt<T>(BuildContext button, List<(T, String)> entries) {
   final box = button.findRenderObject()! as RenderBox;
   final overlay =
       Navigator.of(button).overlay!.context.findRenderObject()! as RenderBox;
@@ -17,14 +37,26 @@ Future<ItemAction?> showItemMenu(
     context: button,
     position: RelativeRect.fromRect(area, Offset.zero & overlay.size),
     items: [
-      for (final (action, label) in [
-        (ItemAction.edit, editLabel),
-        (ItemAction.move, l10n.libraryMove),
-        (ItemAction.copy, l10n.libraryCopy),
-        (ItemAction.delete, l10n.commonDelete),
-      ])
+      for (final (action, label) in entries)
         PopupMenuItem(value: action, height: 56, child: Text(label)),
     ],
+  );
+}
+
+enum LibraryAction { importSongs, exportSongs }
+
+class LibraryMenuButton extends StatelessWidget {
+  const LibraryMenuButton({super.key, required this.onMenu});
+
+  final ValueChanged<BuildContext> onMenu;
+
+  @override
+  Widget build(BuildContext context) => Builder(
+    builder: (context) => IconButton(
+      tooltip: AppLocalizations.of(context).libraryMenu,
+      onPressed: () => onMenu(context),
+      icon: const Icon(Icons.more_vert),
+    ),
   );
 }
 

@@ -1,7 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
+import 'package:loopr/data/library_file.dart';
 import 'package:loopr/data/song_repository.dart';
+import 'package:loopr/library/library_files.dart';
 import 'package:loopr/domain/models.dart';
 import 'package:loopr/player/player_port.dart';
 
@@ -204,6 +206,43 @@ class FakeSongRepository implements SongRepository {
   Future<int> saveChord(ChordEvent chord) async => 1;
   @override
   Future<void> deleteChord(int id) async {}
+  @override
+  Future<void> changeSource(int id, MediaSource source) async {}
+  @override
+  Future<LibraryFile> exportLibrary() async =>
+      LibraryFile(songs: [for (final song in songs) PracticeSong(song: song)]);
+
+  @override
+  Future<ImportResult> importLibrary(LibraryFile file) async {
+    _failIfRequested();
+    final before = songs.length;
+    final added = <int>[];
+    for (final entry in file.songs) {
+      final id = await addSong(entry.song);
+      if (songs.length > before + added.length) added.add(id);
+    }
+    return (
+      added: added.length,
+      skipped: file.songs.length - added.length,
+      undo: () async {
+        songs.removeWhere((song) => added.contains(song.id));
+        _changed();
+      },
+    );
+  }
+}
+
+class FakeLibraryFiles implements LibraryFiles {
+  String? content;
+
+  @override
+  Future<bool> save(String name, String text) async {
+    content = text;
+    return true;
+  }
+
+  @override
+  Future<String?> open() async => content;
 }
 
 class FakeMediaImport implements MediaImport {

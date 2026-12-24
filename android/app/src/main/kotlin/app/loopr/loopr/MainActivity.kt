@@ -18,6 +18,7 @@ class MainActivity : FlutterActivity() {
     private val worker = Executors.newSingleThreadExecutor()
     private val mediaAccess by lazy { MediaAccess(applicationContext.contentResolver) }
     private var pendingPick: MethodChannel.Result? = null
+    private var handlePickedUri: (Uri) -> Any? = {}
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -44,6 +45,8 @@ class MainActivity : FlutterActivity() {
     private fun handleMediaCall(call: MethodCall, result: MethodChannel.Result) {
         when (call.method) {
             "pickFile" -> pickFile(result)
+            "openText" -> openText(result)
+            "saveText" -> saveText(call.argument<String>("name")!!, call.argument<String>("text")!!, result)
             "openFileDescriptor" -> respondFromWorker(result) {
                 mediaAccess.openFileDescriptor(Uri.parse(call.argument<String>("uri")!!))
             }
@@ -65,12 +68,32 @@ class MainActivity : FlutterActivity() {
     }
 
     private fun pickFile(result: MethodChannel.Result) {
-        pendingPick?.success(null)
-        pendingPick = result
         val request = Intent(Intent.ACTION_OPEN_DOCUMENT)
             .addCategory(Intent.CATEGORY_OPENABLE)
             .setType("*/*")
             .putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("audio/*", "video/*", "application/ogg"))
+        askForUri(request, result, mediaAccess::describe)
+    }
+
+    private fun openText(result: MethodChannel.Result) {
+        val request = Intent(Intent.ACTION_OPEN_DOCUMENT)
+            .addCategory(Intent.CATEGORY_OPENABLE)
+            .setType("*/*")
+        askForUri(request, result, mediaAccess::readText)
+    }
+
+    private fun saveText(name: String, text: String, result: MethodChannel.Result) {
+        val request = Intent(Intent.ACTION_CREATE_DOCUMENT)
+            .addCategory(Intent.CATEGORY_OPENABLE)
+            .setType("application/json")
+            .putExtra(Intent.EXTRA_TITLE, name)
+        askForUri(request, result) { uri -> mediaAccess.writeText(uri, text) }
+    }
+
+    private fun askForUri(request: Intent, result: MethodChannel.Result, handle: (Uri) -> Any?) {
+        pendingPick?.success(null)
+        pendingPick = result
+        handlePickedUri = handle
         try {
             @Suppress("DEPRECATION")
             startActivityForResult(request, PICK_FILE_REQUEST)
@@ -93,7 +116,7 @@ class MainActivity : FlutterActivity() {
         if (resultCode != Activity.RESULT_OK || uri == null) {
             result.success(null)
         } else {
-            respondFromWorker(result) { mediaAccess.describe(uri) }
+            respondFromWorker(result) { handlePickedUri(uri) }
         }
     }
 

@@ -101,6 +101,19 @@ class TimelineStyle {
     canvas.restore();
   }
 
+  void paintTappableHint(
+    Canvas canvas,
+    Offset start,
+    double width, {
+    required double opacity,
+  }) {
+    if (opacity == 0) return;
+    final paint = Paint()..color = mutedColor.withValues(alpha: opacity);
+    for (var x = 1.5; x < width; x += 5) {
+      canvas.drawCircle(start.translate(x, 0), 1.2, paint);
+    }
+  }
+
   @override
   bool operator ==(Object other) =>
       other is TimelineStyle &&
