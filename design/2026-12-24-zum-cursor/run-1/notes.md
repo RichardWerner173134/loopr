@@ -1,0 +1,6 @@
+- Idee: Der Cursor bleibt am Rand der Timeline hängen, an dem er hinausgescrollt ist: Leiste oben = liegt weiter vorne, Leiste unten = liegt weiter hinten.
+- Die Leiste ist ein einziger Knopf, 412 x 48 px: Pfeil, „Zum Cursor“, weißer Cursorstrich mit Zeit. Beim Abspielen läuft die Zeit mit.
+- Sie schwebt nicht: Die Timeline wird solange 48 px kürzer, die Zeilen verschieben sich nicht. Am Listenende 48 px mehr Scrollweg, damit jede Zeile erreichbar bleibt.
+- Sichtbar, sobald die Cursorzeile ganz aus der vollen Timelinefläche ist, bei Pause und Wiedergabe gleich.
+- Weiß wie der Cursorstrich statt Gelb; volle Breite und gerade Kanten statt Pille, kein Lesezeichen, kein Kreispfeil: nicht mit „Zurück zu 24“ oder ±5 s verwechselbar.
+- Ein Tipp scrollt nur die Ansicht, die Cursorzeile landet möglichst mittig. Die Leiste verschwindet, beim Abspielen folgt die Ansicht wieder.

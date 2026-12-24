@@ -6,11 +6,15 @@ import 'playhead_motion.dart';
 import 'sheet_viewport.dart';
 import 'timeline_geometry.dart';
 
+typedef OffscreenPlayhead = ({OffscreenSide side, int seconds});
+
 class SheetScroller {
   SheetScroller(TickerProvider vsync) {
     _controller = AnimationController(vsync: vsync)..addListener(_onGlideFrame);
     _motionTicker = vsync.createTicker(_onMotionFrame);
-    _sheet.addListener(() => isWhole.value = _view.isWhole);
+    for (final source in [_sheet, playhead, isAttached]) {
+      source.addListener(_locatePlayhead);
+    }
   }
 
   static const _focusDuration = Duration(milliseconds: 280);
@@ -20,7 +24,7 @@ class SheetScroller {
 
   final playhead = ValueNotifier(Duration.zero);
   final isAttached = ValueNotifier(true);
-  final isWhole = ValueNotifier(true);
+  final offscreenPlayhead = ValueNotifier<OffscreenPlayhead?>(null);
   final _sheet = ValueNotifier(SheetViewport.initial(Duration.zero, 0, 0));
 
   late final AnimationController _controller;
@@ -48,8 +52,15 @@ class SheetScroller {
     _motionTicker.dispose();
     playhead.dispose();
     isAttached.dispose();
-    isWhole.dispose();
+    offscreenPlayhead.dispose();
     _sheet.dispose();
+  }
+
+  void _locatePlayhead() {
+    final side = isAttached.value ? null : _view.offscreenSideOf(_playheadTime);
+    offscreenPlayhead.value = side == null
+        ? null
+        : (side: side, seconds: _playheadTime.inSeconds);
   }
 
   void resize(Duration duration, Size size, {required double chordSeconds}) {

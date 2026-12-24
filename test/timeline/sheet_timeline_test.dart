@@ -366,6 +366,29 @@ void main() {
     },
   );
 
+  testWidgets('the return button points to the cursor while paused', (t) async {
+    final s = Sheet(t);
+    await s.show();
+    await t.tap(find.byIcon(Icons.zoom_in));
+    s.seek(100);
+    await t.pumpAndSettle();
+    expect(find.text(returnLabel), findsNothing);
+    for (final (distance, arrow) in [
+      (-900.0, Icons.arrow_upward),
+      (3000.0, Icons.arrow_downward),
+    ]) {
+      await t.dragFrom(t.getCenter(timelinePaint), Offset(0, distance));
+      await t.pumpAndSettle();
+      expect(find.byIcon(arrow), findsOneWidget);
+      expect(find.text('1:40'), findsOneWidget);
+      await t.tap(find.text(returnLabel));
+      await t.pumpAndSettle();
+      expect(find.text(returnLabel), findsNothing);
+      expect(s.view.showsRowOf(sec(100)), isTrue);
+    }
+    expect(s.seeks, isEmpty);
+  });
+
   testWidgets('scrolling away lasts until play or the return button', (
     t,
   ) async {
@@ -391,6 +414,7 @@ void main() {
     await s.show();
     await t.pumpAndSettle();
     expect(s.view.scrollY, greaterThan(300));
+    expect(find.text(returnLabel), findsOneWidget);
     await s.show(isPlaying: true);
     await s.run(0.6);
     expect(s.view.scrollY, 0);

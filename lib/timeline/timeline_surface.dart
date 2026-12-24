@@ -329,10 +329,7 @@ class _TimelineSurfaceState extends State<TimelineSurface>
       canvas,
       Align(
         alignment: Alignment.bottomCenter,
-        child: ReturnToPlayheadButton(
-          scroller: _scroller,
-          isPlaying: _data.isPlaying,
-        ),
+        child: ReturnToPlayheadButton(scroller: _scroller),
       ),
     ],
   );

@@ -6,6 +6,8 @@ import 'package:flutter/foundation.dart' show mapEquals;
 import 'row_layout.dart';
 import 'timeline_geometry.dart';
 
+enum OffscreenSide { above, below }
+
 class SheetViewport {
   const SheetViewport._({
     required this.duration,
@@ -280,6 +282,13 @@ class SheetViewport {
   ];
 
   bool showsRowOf(Duration time) => _showsRow(rowIndexOf(time));
+
+  OffscreenSide? offscreenSideOf(Duration time) {
+    final index = rowIndexOf(time);
+    final middle = _topOf(index) - scrollY + _heightOf(index) / 2;
+    if (middle < 0) return OffscreenSide.above;
+    return middle > height ? OffscreenSide.below : null;
+  }
 
   bool _showsRow(int index) {
     final top = _topOf(index) - scrollY;
