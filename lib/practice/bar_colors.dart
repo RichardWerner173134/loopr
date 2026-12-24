@@ -25,6 +25,8 @@ class BarColors {
   Color get textOnActive => _scheme.onPrimaryFixed;
   Color get mutedTextOnActive => _scheme.onPrimaryFixedVariant;
   Color get accent => _scheme.primary;
+  Color get artist =>
+      _between(_scheme.primaryFixedDim, _scheme.onSurfaceVariant, 0.35);
   Color get accentText => _scheme.primaryFixed;
 
   static Color _between(Color from, Color to, [double share = 0.5]) =>

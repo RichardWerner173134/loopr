@@ -5,6 +5,14 @@ import '../domain/models.dart';
 import 'database.dart';
 import 'song_repository.dart';
 
+typedef _LibraryRows = ({
+  List<FolderRow> folders,
+  List<SongRow> songs,
+  List<MarkerRow> markers,
+  List<LoopRow> loops,
+  List<ChordRow> chords,
+});
+
 class DriftSongRepository implements SongRepository {
   DriftSongRepository(QueryExecutor executor, {this._now = DateTime.now})
     : _db = LooprDatabase(executor);
@@ -19,13 +27,20 @@ class DriftSongRepository implements SongRepository {
 
   @override
   Stream<List<Song>> watchSongs() {
-    final query = _db.select(_db.songs)
-      ..orderBy([
-        (s) => OrderingTerm.desc(coalesce([s.lastOpenedAtMs, s.addedAtMs])),
-        (s) => OrderingTerm.desc(s.id),
-      ]);
+    final query = _db.select(_db.songs)..orderBy(_latestFirst);
     return query.map(_toSong).watch();
   }
+
+  static final _latestFirst = <OrderingTerm Function($SongsTable)>[
+    (s) => OrderingTerm.desc(coalesce([s.lastOpenedAtMs, s.addedAtMs])),
+    (s) => OrderingTerm.desc(s.id),
+  ];
+
+  @override
+  Stream<List<Folder>> watchFolders() => _db
+      .select(_db.folders)
+      .map((row) => Folder(id: row.id, name: row.name, parentId: row.parentId))
+      .watch();
 
   @override
   Future<int> addSong(Song song) {
@@ -35,9 +50,12 @@ class DriftSongRepository implements SongRepository {
       YouTubeSource(:final videoId) => (SourceKind.youtube, videoId),
     };
     return _db.transaction(() async {
-      final existing = await (_db.select(
-        _db.songs,
-      )..where((s) => s.uriOrVideoId.equals(uriOrVideoId))).getSingleOrNull();
+      final existing =
+          await (_db.select(_db.songs)
+                ..where((s) => s.uriOrVideoId.equals(uriOrVideoId))
+                ..orderBy(_latestFirst)
+                ..limit(1))
+              .getSingleOrNull();
       if (existing != null) return existing.id;
       return _db
           .into(_db.songs)
@@ -48,14 +66,28 @@ class DriftSongRepository implements SongRepository {
               uriOrVideoId: uriOrVideoId,
               addedAtMs: song.addedAt.millisecondsSinceEpoch,
               lastOpenedAtMs: Value(song.lastOpenedAt?.millisecondsSinceEpoch),
+              artist: Value(song.artist),
+              note: Value(song.note),
+              folderId: Value(song.folderId),
             ),
           );
     });
   }
 
   @override
-  Future<void> renameSong(int id, String title) =>
-      _updateSong(id, SongsCompanion(title: Value(title)));
+  Future<void> editSong(
+    int id, {
+    required String title,
+    String? artist,
+    String? note,
+  }) => _updateSong(
+    id,
+    SongsCompanion(
+      title: Value(title),
+      artist: Value(artist),
+      note: Value(note),
+    ),
+  );
 
   @override
   Future<void> markOpened(int id) => _updateSong(
@@ -67,8 +99,194 @@ class DriftSongRepository implements SongRepository {
       (_db.update(_db.songs)..where((s) => s.id.equals(id))).write(changes);
 
   @override
-  Future<void> deleteSong(int id) =>
-      (_db.delete(_db.songs)..where((s) => s.id.equals(id))).go();
+  Future<int> createFolder(String name, {int? parentId}) => _db
+      .into(_db.folders)
+      .insert(FoldersCompanion.insert(name: name, parentId: Value(parentId)));
+
+  @override
+  Future<void> renameFolder(int id, String name) =>
+      _updateFolder(id, FoldersCompanion(name: Value(name)));
+
+  Future<void> _updateFolder(int id, FoldersCompanion changes) =>
+      (_db.update(_db.folders)..where((f) => f.id.equals(id))).write(changes);
+
+  @override
+  Future<Undo> moveItems(LibraryItems items, {required int? toFolderId}) =>
+      _db.transaction(() async {
+        final before = await _rowsOf(items);
+        if (before.folders.any((folder) => folder.id == toFolderId)) {
+          throw ArgumentError.value(toFolderId, 'toFolderId', 'Inside itself');
+        }
+        final songs = before.songs.where((s) => items.songIds.contains(s.id));
+        final folders = before.folders.where(
+          (f) => items.folderIds.contains(f.id),
+        );
+        Future<void> place(
+          int? Function(SongRow) songFolder,
+          int? Function(FolderRow) folderParent,
+        ) async {
+          for (final song in songs) {
+            await _updateSong(
+              song.id,
+              SongsCompanion(folderId: Value(songFolder(song))),
+            );
+          }
+          for (final folder in folders) {
+            await _updateFolder(
+              folder.id,
+              FoldersCompanion(parentId: Value(folderParent(folder))),
+            );
+          }
+        }
+
+        await place((_) => toFolderId, (_) => toFolderId);
+        return () => _db.transaction(
+          () => place((song) => song.folderId, (folder) => folder.parentId),
+        );
+      });
+
+  @override
+  Future<Undo> copyItems(
+    LibraryItems items, {
+    required int? toFolderId,
+    required String Function(String name) nameBesideOriginal,
+  }) => _db.transaction(() async {
+    final original = await _rowsOf(items);
+    String nameFor(String name, int? originalFolderId) =>
+        originalFolderId == toFolderId ? nameBesideOriginal(name) : name;
+
+    final folderCopies = <int, int>{};
+    for (final folder in original.folders) {
+      final isChosen = items.folderIds.contains(folder.id);
+      folderCopies[folder.id] = await createFolder(
+        isChosen ? nameFor(folder.name, folder.parentId) : folder.name,
+        parentId: isChosen ? toFolderId : folderCopies[folder.parentId],
+      );
+    }
+    final songCopies = <int, int>{};
+    for (final song in original.songs) {
+      final isChosen = items.songIds.contains(song.id);
+      songCopies[song.id] = await _db
+          .into(_db.songs)
+          .insert(
+            song
+                .toCompanion(false)
+                .copyWith(
+                  id: const Value.absent(),
+                  title: Value(
+                    isChosen ? nameFor(song.title, song.folderId) : song.title,
+                  ),
+                  folderId: Value(
+                    isChosen ? toFolderId : folderCopies[song.folderId],
+                  ),
+                ),
+          );
+    }
+    await _copyPracticeData(original, songCopies);
+    final copies = LibraryItems(
+      songIds: songCopies.values.toSet(),
+      folderIds: folderCopies.values.toSet(),
+    );
+    return () => deleteItems(copies);
+  });
+
+  Future<void> _copyPracticeData(
+    _LibraryRows original,
+    Map<int, int> songCopies,
+  ) async {
+    final markerCopies = <int, int>{};
+    for (final marker in original.markers) {
+      markerCopies[marker.id] = await _db
+          .into(_db.markers)
+          .insert(
+            marker
+                .toCompanion(false)
+                .copyWith(
+                  id: const Value.absent(),
+                  songId: Value(songCopies[marker.songId]!),
+                ),
+          );
+    }
+    await _db.batch(
+      (batch) => batch
+        ..insertAll(_db.loops, [
+          for (final loop in original.loops)
+            loop
+                .toCompanion(false)
+                .copyWith(
+                  id: const Value.absent(),
+                  songId: Value(songCopies[loop.songId]!),
+                  startMarkerId: Value(markerCopies[loop.startMarkerId]),
+                  endMarkerId: Value(markerCopies[loop.endMarkerId]),
+                ),
+        ])
+        ..insertAll(_db.chords, [
+          for (final chord in original.chords)
+            chord
+                .toCompanion(false)
+                .copyWith(
+                  id: const Value.absent(),
+                  songId: Value(songCopies[chord.songId]!),
+                ),
+        ]),
+    );
+  }
+
+  @override
+  Future<Undo> deleteItems(LibraryItems items) => _db.transaction(() async {
+    final deleted = await _rowsOf(items);
+    await (_db.delete(
+      _db.songs,
+    )..where((s) => s.id.isIn(deleted.songs.map((song) => song.id)))).go();
+    await (_db.delete(_db.folders)
+          ..where((f) => f.id.isIn(deleted.folders.map((folder) => folder.id))))
+        .go();
+    return () => _restore(deleted);
+  });
+
+  Future<void> _restore(_LibraryRows rows) => _db.batch(
+    (batch) => batch
+      ..insertAll(_db.folders, rows.folders)
+      ..insertAll(_db.songs, rows.songs)
+      ..insertAll(_db.markers, rows.markers)
+      ..insertAll(_db.loops, rows.loops)
+      ..insertAll(_db.chords, rows.chords),
+  );
+
+  Future<_LibraryRows> _rowsOf(LibraryItems items) async {
+    final folders = await _withSubfolders(items.folderIds);
+    final folderIds = folders.map((folder) => folder.id);
+    final songs =
+        await (_db.select(_db.songs)..where(
+              (s) => s.id.isIn(items.songIds) | s.folderId.isIn(folderIds),
+            ))
+            .get();
+    final songIds = songs.map((song) => song.id);
+    return (
+      folders: folders,
+      songs: songs,
+      markers: await (_db.select(
+        _db.markers,
+      )..where((m) => m.songId.isIn(songIds))).get(),
+      loops: await (_db.select(
+        _db.loops,
+      )..where((l) => l.songId.isIn(songIds))).get(),
+      chords: await (_db.select(
+        _db.chords,
+      )..where((c) => c.songId.isIn(songIds))).get(),
+    );
+  }
+
+  Future<List<FolderRow>> _withSubfolders(Set<int> ids) async {
+    final all = await _db.select(_db.folders).get();
+    final parentsFirst = [...all.where((folder) => ids.contains(folder.id))];
+    for (var i = 0; i < parentsFirst.length; i++) {
+      parentsFirst.addAll(
+        all.where((folder) => folder.parentId == parentsFirst[i].id),
+      );
+    }
+    return parentsFirst;
+  }
 
   @override
   Stream<List<Marker>> watchMarkers(int songId) {
@@ -243,6 +461,9 @@ class DriftSongRepository implements SongRepository {
       final ms? => DateTime.fromMillisecondsSinceEpoch(ms),
       null => null,
     },
+    artist: row.artist,
+    note: row.note,
+    folderId: row.folderId,
   );
 
   static Marker _toMarker(MarkerRow row) => Marker(

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=412">
+<title>Loopr – YouTube-Link</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:412px;height:915px;overflow:hidden;position:relative;background:#17130c;color:#efe6d8;font-family:Roboto,"Segoe UI",sans-serif}
+svg{display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.f{fill:currentColor;stroke:none}
+.status{position:absolute;top:0;left:0;width:412px;height:24px;padding:0 20px 0 14px;display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:600}
+.nav{position:absolute;bottom:0;left:0;width:412px;height:48px;background:#0d0a06;color:#b9ad98;display:flex;align-items:center;justify-content:space-around;padding:0 30px}
+.ib{width:48px;height:48px;flex:none;display:flex;align-items:center;justify-content:center;color:#d8ccb8}
+.title{position:absolute;top:30px;left:4px;width:404px;height:56px;display:flex;align-items:center;gap:4px;font-size:22px;font-weight:600}
+.form{position:absolute;top:98px;left:12px;width:388px}
+.lab{height:28px;padding:0 8px;display:flex;justify-content:space-between;align-items:center;font-size:15px;font-weight:600;color:#d8ccb8}
+.lab span{font-weight:400;color:#b9ad98}
+.in{height:56px;border-radius:16px;background:#2b261c;display:flex;align-items:center;padding:0 4px 0 16px;font-size:18px;margin-bottom:18px}
+.in p{flex:1;min-width:0;line-height:25px}
+.in.empty p{color:#b9ad98}
+.in>svg{color:#ebc06d;flex:none;margin-right:12px}
+.in.name{height:80px;border:2px solid #ebc06d;padding:0 2px 0 14px}
+.in.name i{display:inline-block;width:2px;height:21px;background:#ebc06d;vertical-align:-4px;margin-left:2px}
+.link p{font-size:16px;color:#d8ccb8}
+.save{position:absolute;left:12px;top:795px;width:388px;height:56px;border-radius:28px;background:#ebc06d;color:#2a1f05;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700}
+</style>
+</head>
+<body>
+<div class="status"><span>19:42</span><svg width="44" height="14" viewBox="0 0 44 14"><g class="f"><rect x="0" y="8" width="2.500" height="4"/><rect x="4" y="5" width="2.500" height="7"/><rect x="8" y="2" width="2.500" height="10"/><rect x="20" y="2" width="20" height="10" rx="3"/><rect x="41" y="5" width="2" height="4"/></g></svg></div>
+
+<div class="title"><span class="ib"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M20 12H4M11 5l-7 7 7 7"/></svg></span>YouTube-Song hinzufügen</div>
+
+<div class="form">
+<div class="lab">Link</div>
+<div class="in link"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M5 12.500l5 5L19.500 7.500"/></svg><p>youtu.be/AIOAlaACuv4</p><span class="ib"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></span></div>
+
+<div class="lab">Name<span>Vorschlag von YouTube</span></div>
+<div class="in name"><p>Tracy Chapman - Fast Car (Official Music Video)<i></i></p><span class="ib"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></span></div>
+
+<div class="lab">Interpret<span>optional</span></div>
+<div class="in empty"><p>Wer spielt das?</p></div>
+
+<div class="lab">Ordner</div>
+<div class="in"><svg width="24" height="24" viewBox="0 0 24 24"><path class="f" d="M4 5h5.500l2 2H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/></svg><p>Gitarre</p><span class="ib"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M6 9.500l6 6 6-6"/></svg></span></div>
+
+<div class="lab">Notiz<span>optional</span></div>
+<div class="in empty"><p>z. B. Kapo 2 oder Drop D</p></div>
+</div>
+
+<div class="save">Hinzufügen</div>
+
+<div class="nav"><svg width="18" height="18" viewBox="0 0 18 18"><path class="f" d="M16 1v16L2 9z"/></svg><svg width="18" height="18" viewBox="0 0 18 18"><circle class="f" cx="9" cy="9" r="8"/></svg><svg width="18" height="18" viewBox="0 0 18 18"><rect class="f" x="1.500" y="1.500" width="15" height="15" rx="1.500"/></svg></div>
+</body>
+</html>

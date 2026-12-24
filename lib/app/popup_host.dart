@@ -111,10 +111,12 @@ class TypedInputGuard extends ConsumerStatefulWidget {
   const TypedInputGuard({
     super.key,
     required this.controllers,
+    this.isEdited,
     required this.child,
   });
 
   final List<TextEditingController> controllers;
+  final bool Function()? isEdited;
   final Widget child;
 
   @override
@@ -132,6 +134,7 @@ class _TypedInputGuardState extends ConsumerState<TypedInputGuard> {
   void showHint(String hint) => setState(() => _hint = hint);
 
   bool get isEdited {
+    if (widget.isEdited case final isEdited?) return isEdited();
     for (final (index, controller) in widget.controllers.indexed) {
       if (controller.text != _initialTexts[index]) return true;
     }

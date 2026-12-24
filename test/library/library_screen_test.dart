@@ -7,6 +7,7 @@ import 'package:loopr/domain/models.dart';
 import 'package:loopr/l10n/app_localizations.dart';
 import 'package:loopr/l10n/app_localizations_de.dart';
 import 'package:loopr/library/library_screen.dart';
+import 'package:loopr/library/youtube_info.dart';
 import 'package:loopr/player/player_port.dart';
 import 'package:loopr/practice/practice_screen.dart';
 import 'package:material_ui/material_ui.dart';
@@ -35,6 +36,7 @@ final _clip = _song(3, 'Clip', const YouTubeSource(_videoId));
 void main() {
   late FakeSongRepository repository;
   late FakeMediaImport mediaImport;
+  late YouTubeLookup lookUp;
 
   Future<void> settle(WidgetTester tester) async {
     for (var i = 0; i < 8; i++) {
@@ -45,14 +47,16 @@ void main() {
   Future<void> pumpLibrary(
     WidgetTester tester, {
     List<Song> songs = const [],
+    List<Folder> folders = const [],
     double textScale = 1,
   }) async {
-    repository = FakeSongRepository(songs);
+    repository = FakeSongRepository(songs, folders);
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
           songRepositoryProvider.overrideWithValue(repository),
           mediaImportProvider.overrideWithValue(mediaImport),
+          youTubeLookupProvider.overrideWithValue(lookUp),
           playerFactoryProvider.overrideWithValue((_) => FakePlayer()),
         ],
         child: MaterialApp(
@@ -71,7 +75,10 @@ void main() {
     await settle(tester);
   }
 
-  setUp(() => mediaImport = FakeMediaImport());
+  setUp(() {
+    mediaImport = FakeMediaImport();
+    lookUp = (_) async => null;
+  });
 
   Future<void> tap(WidgetTester tester, Finder finder) async {
     await tester.tap(finder);
@@ -104,7 +111,7 @@ void main() {
       of: find.byType(BottomSheet),
       matching: find.byType(ListTile),
     );
-    expect(options, findsNWidgets(2));
+    expect(options, findsNWidgets(3));
     expect(tester.getRect(options.last).bottom, lessThanOrEqualTo(520));
   });
 
@@ -116,15 +123,15 @@ void main() {
 
   testWidgets('lists title and source type', (tester) async {
     await pumpLibrary(tester, songs: [_blues, _lesson, _clip]);
-    for (final text in [
-      'Blues',
-      'Lektion',
-      'Clip',
+    for (final text in ['Blues', 'Lektion', 'Clip']) {
+      expect(find.text(text), findsOneWidget);
+    }
+    for (final label in [
       _l10n.librarySourceAudio,
       _l10n.librarySourceVideo,
       _l10n.librarySourceYouTube,
     ]) {
-      expect(find.text(text), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp(label)), findsOneWidget);
     }
   });
 
@@ -194,7 +201,7 @@ void main() {
     await pumpLibrary(tester);
     await openLinkDialog(tester);
     await tester.enterText(field(_l10n.libraryLinkLabel), _link);
-    await tester.enterText(field(_l10n.libraryTitleOptionalLabel), ' Solo ');
+    await tester.enterText(field(_l10n.libraryTitleLabel), ' Solo ');
     await confirmAdd(tester);
     expect(openedSong(tester).title, 'Solo');
     expect(openedSong(tester).source, const YouTubeSource(_videoId));
@@ -211,7 +218,7 @@ void main() {
 
     mediaImport.shared.add(_link);
     await settle(tester);
-    await confirmAdd(tester);
+    await tap(tester, find.text(_l10n.libraryOpenExisting));
     expect(repository.songs, hasLength(1));
     expect(openedSong(tester).id, 1);
   });
@@ -240,13 +247,13 @@ void main() {
     mediaImport.shared.add('Hallo');
     await settle(tester);
     expect(find.text(_l10n.librarySharedInvalid), findsOneWidget);
-    expect(find.byType(AlertDialog), findsNothing);
+    expect(find.byType(Dialog), findsNothing);
   });
 
   testWidgets('renames a song and rejects an empty title', (tester) async {
     await pumpLibrary(tester, songs: [_blues]);
     await tap(tester, find.byTooltip(_l10n.librarySongMenu('Blues')));
-    await tap(tester, find.text(_l10n.commonRename));
+    await tap(tester, find.text(_l10n.libraryEdit));
     final save = find.widgetWithText(FilledButton, _l10n.commonSave);
 
     await tester.enterText(field(_l10n.libraryTitleLabel), '  ');
@@ -290,9 +297,9 @@ void main() {
   group('at most one popup', () {
     int popups(WidgetTester tester) =>
         find.byType(BottomSheet, skipOffstage: false).evaluate().length +
-        find.byType(AlertDialog, skipOffstage: false).evaluate().length +
+        find.byType(Dialog, skipOffstage: false).evaluate().length +
         find
-            .text(_l10n.commonRename, skipOffstage: false)
+            .text(_l10n.libraryMove, skipOffstage: false)
             .evaluate()
             .where((element) => element.widget is Text)
             .length;
@@ -306,7 +313,7 @@ void main() {
 
     Future<void> openRename(WidgetTester tester) async {
       await tap(tester, find.byTooltip(_l10n.librarySongMenu('Blues')));
-      await tap(tester, find.text(_l10n.commonRename));
+      await tap(tester, find.text(_l10n.libraryEdit));
     }
 
     testWidgets('tapping plus repeatedly', (tester) async {
@@ -335,7 +342,7 @@ void main() {
       final option = find.text(_l10n.libraryAddYouTube);
       await tapAtOnce(tester, [option, option]);
       expect(find.byType(LibraryScreen), findsOneWidget);
-      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(find.byType(Dialog), findsOneWidget);
     });
 
     testWidgets('a song does not open over a popup', (tester) async {
@@ -387,7 +394,7 @@ void main() {
         ),
       );
       await settle(tester);
-      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(find.byType(Dialog), findsOneWidget);
       expect(repository.songs, isEmpty);
     });
 
@@ -396,7 +403,7 @@ void main() {
       await openRename(tester);
       mediaImport.shared.add(_link);
       await settle(tester);
-      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(find.byType(Dialog), findsOneWidget);
       expect(find.text('https://youtu.be/$_videoId'), findsOneWidget);
     });
 
@@ -406,23 +413,23 @@ void main() {
       await tester.enterText(field(_l10n.libraryTitleLabel), 'Rock');
       mediaImport.shared.add(_link);
       await settle(tester);
-      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(find.byType(Dialog), findsOneWidget);
       expect(find.text('Rock'), findsOneWidget);
       expect(find.text(_l10n.librarySharedWaiting), findsOneWidget);
       await tap(tester, find.text(_l10n.commonSave));
       expect(repository.songs.single.title, 'Rock');
-      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(find.byType(Dialog), findsOneWidget);
       expect(find.text('https://youtu.be/$_videoId'), findsOneWidget);
     });
 
     testWidgets('a shared link waits for a half typed link', (tester) async {
       await pumpLibrary(tester);
       await openLinkDialog(tester);
-      await tester.enterText(field(_l10n.libraryTitleOptionalLabel), 'Solo');
+      await tester.enterText(field(_l10n.libraryTitleLabel), 'Solo');
       mediaImport.shared.add(_link);
       await settle(tester);
       expect(find.text('Solo'), findsOneWidget);
-      await tap(tester, find.text(_l10n.commonCancel));
+      await tap(tester, find.byTooltip(_l10n.commonCancel));
       expect(find.text('Solo'), findsNothing);
       expect(find.text('https://youtu.be/$_videoId'), findsOneWidget);
     });
@@ -438,11 +445,241 @@ void main() {
       mediaImport.shared.add(_link);
       await settle(tester);
       expect(find.text('Refrain'), findsOneWidget);
-      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.byType(Dialog), findsNothing);
       await tap(tester, find.byTooltip(_l10n.commonSave));
       await settle(tester);
       expect(find.byType(PracticeScreen), findsNothing);
-      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(find.byType(Dialog), findsOneWidget);
+    });
+  });
+
+  group('folders', () {
+    const guitar = Folder(id: 1, name: 'Gitarre');
+    const picking = Folder(id: 2, name: 'Fingerpicking', parentId: 1);
+    Song song(int id, String title, {String? artist, int? folderId}) => Song(
+      id: id,
+      title: title,
+      source: YouTubeSource('video$id'),
+      addedAt: DateTime(2026),
+      artist: artist,
+      folderId: folderId,
+    );
+    final songs = [
+      song(1, 'Wonderwall', artist: 'Oasis', folderId: 2),
+      song(2, 'Blackbird', artist: 'The Beatles', folderId: 1),
+      song(3, 'Dust', artist: 'Kansas', folderId: 1),
+      song(4, 'Oasis-Medley'),
+    ];
+
+    Future<void> pump(WidgetTester tester) =>
+        pumpLibrary(tester, songs: songs, folders: [guitar, picking]);
+
+    Map<String, int?> places() => {
+      for (final song in repository.songs) song.title: song.folderId,
+    };
+
+    Future<void> goBack(WidgetTester tester) async {
+      await tester.binding.handlePopRoute();
+      await settle(tester);
+    }
+
+    testWidgets('stay out of the way until there is one', (tester) async {
+      await pumpLibrary(tester, songs: [_blues]);
+      expect(find.byTooltip(_l10n.libraryNewFolder), findsNothing);
+      expect(find.text(_l10n.librarySelect), findsNothing);
+    });
+
+    testWidgets('open on tap and close with back', (tester) async {
+      await pump(tester);
+      expect(find.text('Oasis-Medley'), findsOneWidget);
+      expect(find.text('Blackbird'), findsNothing);
+      expect(find.text(_l10n.librarySongCount(3)), findsOneWidget);
+      await tap(tester, find.text('Gitarre'));
+      expect(find.text('Blackbird'), findsOneWidget);
+      await tap(tester, find.text('Fingerpicking'));
+      expect(find.text('Wonderwall'), findsOneWidget);
+      await goBack(tester);
+      expect(find.text('Blackbird'), findsOneWidget);
+      await tap(tester, find.byTooltip(_l10n.libraryFolderBack));
+      expect(find.text('Oasis-Medley'), findsOneWidget);
+    });
+
+    testWidgets('are created where you are', (tester) async {
+      await pump(tester);
+      await tap(tester, find.text('Gitarre'));
+      await tap(tester, find.byTooltip(_l10n.libraryNewFolder));
+      await tester.enterText(field(_l10n.libraryTitleLabel), 'Riffs');
+      await settle(tester);
+      await tap(tester, find.text(_l10n.commonSave));
+      expect(repository.folders.last.parentId, 1);
+      expect(find.text('Riffs'), findsOneWidget);
+    });
+
+    testWidgets('search finds title and artist in every folder', (
+      tester,
+    ) async {
+      await pump(tester);
+      await tester.enterText(find.byType(TextField), 'oasis');
+      await settle(tester);
+      expect(find.text('Wonderwall'), findsOneWidget);
+      expect(find.text('Gitarre › Fingerpicking'), findsOneWidget);
+      expect(find.text('Oasis-Medley'), findsOneWidget);
+      expect(find.text('Blackbird'), findsNothing);
+      await tap(tester, find.text('Wonderwall'));
+      expect(openedSong(tester).id, 1);
+      await goBack(tester);
+      expect(find.text('Wonderwall'), findsOneWidget);
+      await goBack(tester);
+      expect(find.text('Gitarre'), findsOneWidget);
+    });
+
+    testWidgets('move two songs with one tap and undo it', (tester) async {
+      await pump(tester);
+      await tap(tester, find.text('Gitarre'));
+      await tap(tester, find.text(_l10n.librarySelect));
+      await tap(tester, find.text('Blackbird'));
+      await tap(tester, find.text('Dust'));
+      expect(find.text(_l10n.librarySelectedCount(2)), findsOneWidget);
+      await tap(tester, find.text(_l10n.libraryMove));
+      expect(find.text(_l10n.libraryTargetIsHere), findsOneWidget);
+      await tap(
+        tester,
+        find.descendant(
+          of: find.byType(BottomSheet),
+          matching: find.text('Fingerpicking'),
+        ),
+      );
+      expect(places(), containsPair('Blackbird', 2));
+      expect(places(), containsPair('Dust', 2));
+      expect(find.text(_l10n.libraryMoved('Fingerpicking')), findsOneWidget);
+      await tap(tester, find.text(_l10n.libraryUndo));
+      expect(places(), containsPair('Blackbird', 1));
+    });
+
+    testWidgets('a folder cannot be moved into itself', (tester) async {
+      await pump(tester);
+      await tap(tester, find.byTooltip(_l10n.librarySongMenu('Gitarre')));
+      await tap(tester, find.text(_l10n.libraryMove));
+      expect(find.text(_l10n.libraryTargetIsChosen), findsNWidgets(2));
+      await tap(tester, find.text('Fingerpicking'));
+      expect(find.byType(BottomSheet), findsOneWidget);
+    });
+
+    testWidgets('copying in place names the copy', (tester) async {
+      await pump(tester);
+      await tap(tester, find.byTooltip(_l10n.librarySongMenu('Oasis-Medley')));
+      await tap(tester, find.text(_l10n.libraryCopy));
+      await tap(
+        tester,
+        find.descendant(
+          of: find.byType(BottomSheet),
+          matching: find.text(_l10n.libraryTitle),
+        ),
+      );
+      expect(find.text('Oasis-Medley (Kopie)'), findsOneWidget);
+    });
+
+    testWidgets('moving into a new folder', (tester) async {
+      await pump(tester);
+      await tester.longPress(find.text('Oasis-Medley'));
+      await settle(tester);
+      await tap(tester, find.text(_l10n.libraryMove));
+      await tap(tester, find.text(_l10n.libraryNewFolder));
+      await tester.enterText(field(_l10n.libraryTitleLabel), 'Band');
+      await settle(tester);
+      await tap(tester, find.text(_l10n.commonSave));
+      expect(places()['Oasis-Medley'], repository.folders.last.id);
+      expect(find.text(_l10n.libraryMoved('Band')), findsOneWidget);
+    });
+
+    testWidgets('delete with content after asking, then undo', (tester) async {
+      await pump(tester);
+      await tap(tester, find.byTooltip(_l10n.librarySongMenu('Gitarre')));
+      await tap(tester, find.text(_l10n.commonDelete));
+      expect(
+        find.text(_l10n.libraryDeleteFolderBody('Gitarre', 3)),
+        findsOneWidget,
+      );
+      await tap(tester, find.widgetWithText(FilledButton, _l10n.commonDelete));
+      expect(find.text('Gitarre'), findsNothing);
+      await tap(tester, find.text(_l10n.libraryUndo));
+      expect(find.text('Gitarre'), findsOneWidget);
+    });
+
+    testWidgets('selection fits a small phone above the navigation bar', (
+      tester,
+    ) async {
+      tester.view
+        ..devicePixelRatio = 1
+        ..physicalSize = const Size(320, 568)
+        ..padding = const FakeViewPadding(bottom: 48)
+        ..viewPadding = const FakeViewPadding(bottom: 48);
+      addTearDown(tester.view.reset);
+      await pumpLibrary(
+        tester,
+        songs: songs,
+        folders: [guitar, picking],
+        textScale: 2,
+      );
+      await tester.longPress(find.text('Gitarre'));
+      await settle(tester);
+      final move = find.text(_l10n.libraryMove);
+      expect(tester.getRect(move).bottom, lessThan(520));
+      await tap(tester, move);
+      final create = find.text(_l10n.libraryNewFolder);
+      await tester.ensureVisible(create);
+      expect(tester.getRect(create).bottom, lessThan(520));
+      expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('YouTube suggestions', () {
+    const info = (title: 'Oasis - Wonderwall (Video)', channel: 'OasisVEVO');
+
+    testWidgets('fill the name and offer the artist', (tester) async {
+      lookUp = (_) async => info;
+      await pumpLibrary(tester);
+      await openLinkDialog(tester);
+      await tester.enterText(field(_l10n.libraryLinkLabel), _link);
+      await settle(tester);
+      expect(find.text(info.title), findsOneWidget);
+      expect(find.text(_l10n.libraryTitleSuggested), findsOneWidget);
+      await tap(tester, find.widgetWithText(FilledButton, 'Oasis'));
+      await tester.enterText(field(_l10n.libraryTitleLabel), 'Wonderwall');
+      await tester.enterText(field(_l10n.libraryNoteLabel), 'Kapo 2');
+      await confirmAdd(tester);
+      final song = openedSong(tester);
+      expect(
+        (song.title, song.artist, song.note),
+        ('Wonderwall', 'Oasis', 'Kapo 2'),
+      );
+    });
+
+    testWidgets('never replace a typed name', (tester) async {
+      final answer = Completer<YouTubeInfo?>();
+      lookUp = (_) => answer.future;
+      await pumpLibrary(tester);
+      await openLinkDialog(tester);
+      await tester.enterText(field(_l10n.libraryLinkLabel), _link);
+      await settle(tester);
+      expect(find.text(_l10n.libraryTitleLoading), findsOneWidget);
+      await tester.enterText(field(_l10n.libraryTitleLabel), 'Mein Name');
+      answer.complete(info);
+      await settle(tester);
+      expect(find.text('Mein Name'), findsOneWidget);
+      expect(find.text(info.title), findsNothing);
+    });
+
+    testWidgets('are skipped for a video that is already there', (
+      tester,
+    ) async {
+      await pumpLibrary(tester, songs: [_clip]);
+      await openLinkDialog(tester);
+      await tester.enterText(field(_l10n.libraryLinkLabel), _link);
+      await settle(tester);
+      expect(find.text(_l10n.libraryAlreadyThere('Clip')), findsOneWidget);
+      await tap(tester, find.text(_l10n.libraryOpenExisting));
+      expect(openedSong(tester).id, 3);
     });
   });
 

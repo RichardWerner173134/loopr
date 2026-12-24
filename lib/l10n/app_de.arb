@@ -26,8 +26,7 @@
   },
   "libraryLinkLabel": "Link zum Video",
   "libraryLinkInvalid": "Das ist kein gültiger YouTube-Link.",
-  "libraryTitleLabel": "Titel",
-  "libraryTitleOptionalLabel": "Titel (optional)",
+  "libraryTitleLabel": "Name",
   "libraryAddConfirm": "Hinzufügen",
   "libraryYouTubeDefaultTitle": "YouTube-Video vom {date}",
   "@libraryYouTubeDefaultTitle": {
@@ -39,7 +38,6 @@
     }
   },
   "libraryUntitled": "Ohne Titel",
-  "libraryRenameTitle": "Song umbenennen",
   "libraryDeleteTitle": "Song löschen?",
   "libraryDeleteBody": "„{title}“ wird mit allen Marken, Loops und Akkorden gelöscht. Die Datei oder das Video selbst bleibt erhalten.",
   "@libraryDeleteBody": {
@@ -53,6 +51,114 @@
   "librarySharedWaiting": "Der geteilte Link öffnet sich, sobald du hier fertig bist",
   "libraryLoadFailed": "Deine Songs konnten nicht geladen werden.",
   "libraryActionFailed": "Das hat nicht geklappt. Bitte versuche es noch einmal.",
+  "librarySearch": "Name oder Interpret suchen",
+  "librarySearchBack": "Suche beenden",
+  "librarySearchClear": "Suche leeren",
+  "librarySearchCount": "{count, plural, =0{Nichts gefunden} one{1 Song in allen Ordnern} other{{count} Songs in allen Ordnern}}",
+  "@librarySearchCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "librarySongCount": "{count, plural, =0{Keine Songs} one{1 Song} other{{count} Songs}}",
+  "@librarySongCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "librarySelect": "Auswählen",
+  "librarySelectedCount": "{count} ausgewählt",
+  "@librarySelectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "librarySelectEnd": "Auswahl beenden",
+  "libraryFolderBack": "Zurück",
+  "libraryFolderEmpty": "Dieser Ordner ist leer",
+  "libraryFolderEmptyBody": "Tippe auf +, um hier einen Song hinzuzufügen, oder verschiebe Songs hierher.",
+  "libraryNewFolder": "Neuer Ordner",
+  "libraryNewFolderHint": "Songs sortieren",
+  "libraryRenameFolderTitle": "Ordner umbenennen",
+  "libraryNoFolder": "ohne Ordner",
+  "libraryFolderLabel": "Ordner",
+  "libraryEdit": "Bearbeiten",
+  "libraryEditTitle": "Song bearbeiten",
+  "libraryArtistLabel": "Interpret (optional)",
+  "libraryNoteLabel": "Notiz (optional)",
+  "libraryNoteHint": "z. B. Kapo 2 oder Drop D",
+  "libraryClearField": "Feld leeren",
+  "libraryTitleLoading": "Titel wird geladen …",
+  "libraryTitleSuggested": "Vorschlag von YouTube, frei änderbar",
+  "libraryAlreadyThere": "Dieses Video hast du schon: „{title}“",
+  "@libraryAlreadyThere": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryOpenExisting": "Song öffnen",
+  "libraryMove": "Verschieben",
+  "libraryCopy": "Kopieren",
+  "libraryWhere": "Wohin?",
+  "libraryMoveHint": "Ein Tipp auf den Ordner verschiebt sofort.",
+  "libraryCopyHint": "Ein Tipp auf den Ordner kopiert sofort, mit allen Marken, Loops und Akkorden.",
+  "libraryTargetIsHere": "liegt schon hier",
+  "libraryTargetIsChosen": "ausgewählt",
+  "libraryCopyName": "{name} (Kopie)",
+  "@libraryCopyName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryMoved": "In „{folder}“ verschoben",
+  "@libraryMoved": {
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryCopied": "In „{folder}“ kopiert",
+  "@libraryCopied": {
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryDeleted": "Gelöscht",
+  "libraryUndo": "Rückgängig",
+  "libraryDeleteFolderTitle": "Ordner löschen?",
+  "libraryDeleteFolderBody": "{count, plural, =0{Der leere Ordner „{name}“ wird gelöscht.} one{„{name}“ wird mit 1 Song darin gelöscht. Dateien und Videos selbst bleiben erhalten.} other{„{name}“ wird mit {count} Songs darin gelöscht. Dateien und Videos selbst bleiben erhalten.}}",
+  "@libraryDeleteFolderBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryDeleteManyTitle": "{count} Einträge löschen?",
+  "@libraryDeleteManyTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryDeleteManyBody": "Sie werden mit allen Marken, Loops und Akkorden gelöscht, Ordner mitsamt Inhalt. Dateien und Videos selbst bleiben erhalten.",
   "practiceBack": "Zurück zur Bibliothek",
   "practiceLoading": "Wird geladen …",
   "practicePlay": "Abspielen",

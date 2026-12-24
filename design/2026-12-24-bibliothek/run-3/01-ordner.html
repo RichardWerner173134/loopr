@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=412">
+<title>Loopr – Ordner</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:412px;height:915px;overflow:hidden;position:relative;background:#17130c;color:#efe6d8;font-family:Roboto,"Segoe UI",sans-serif}
+svg{display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.f{fill:currentColor;stroke:none}
+.status{position:absolute;top:0;left:0;width:412px;height:24px;padding:0 20px 0 14px;display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:600}
+.nav{position:absolute;bottom:0;left:0;width:412px;height:48px;background:#0d0a06;color:#b9ad98;display:flex;align-items:center;justify-content:space-around;padding:0 30px}
+.search{position:absolute;top:30px;left:12px;width:388px;height:52px;border-radius:26px;background:#2b261c;color:#c4b8a3;display:flex;align-items:center;gap:12px;padding:0 18px;font-size:17px}
+.title{position:absolute;top:88px;left:4px;width:404px;height:56px;display:flex;align-items:center}
+.ib{width:48px;height:48px;flex:none;display:flex;align-items:center;justify-content:center;color:#d8ccb8}
+.title .t{flex:1;padding-left:4px}
+.title small{display:block;font-size:14px;line-height:18px;color:#b9ad98}
+.title b{display:block;font-size:23px;line-height:28px;font-weight:600}
+.grid{position:absolute;top:152px;left:12px;width:388px;display:grid;grid-template-columns:190px 190px;gap:8px}
+.tile{height:64px;border-radius:16px;background:#332b1d;display:flex;align-items:center;padding-left:12px}
+.tile>svg{color:#ebc06d;flex:none}
+.tile div{flex:1;padding-left:10px;white-space:nowrap}
+.tile b{display:block;font-size:16px;line-height:21px;font-weight:600}
+.tile small{display:block;font-size:14px;line-height:18px;color:#c4b8a3}
+.tile .ib{width:48px;margin-left:-12px;margin-right:-6px}
+.sec{position:absolute;top:294px;left:16px;width:384px;height:48px;display:flex;align-items:center;justify-content:space-between;font-size:15px;color:#b9ad98}
+.sec span:last-child{height:48px;display:flex;align-items:center;padding:0 12px;color:#ebc06d;font-weight:600}
+.list{position:absolute;top:342px;left:0;width:412px}
+.row{height:72px;display:flex;align-items:center;padding:0 8px 0 16px}
+.ic{width:44px;height:44px;border-radius:50%;background:#4a3c26;color:#f6dca6;display:flex;align-items:center;justify-content:center;flex:none}
+.tx{flex:1;min-width:0;padding-left:14px}
+.tx b{display:block;font-size:18px;line-height:24px;font-weight:600;white-space:nowrap}
+.tx span{display:block;font-size:16px;line-height:22px;color:#e3c88f}
+.note{font-size:14px;color:#d8ccb8;background:#2b261c;border-radius:8px;padding:4px 9px;white-space:nowrap}
+.fab{position:absolute;right:16px;top:795px;width:56px;height:56px;border-radius:16px;background:#ebc06d;color:#2a1f05;display:flex;align-items:center;justify-content:center}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+<symbol id="folder" viewBox="0 0 24 24"><path class="f" d="M4 5h5.5l2 2H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/></symbol>
+<symbol id="note" viewBox="0 0 24 24"><path class="f" d="M12 3h6v4h-4v10a4 4 0 1 1-2-3.5z"/></symbol>
+<symbol id="video" viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path class="f" d="M10 8.5v7l5.5-3.500z"/></symbol>
+<symbol id="dots" viewBox="0 0 24 24"><g class="f"><circle cx="12" cy="5.500" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="18.500" r="2"/></g></symbol>
+</svg>
+<div class="status"><span>19:42</span><svg width="44" height="14" viewBox="0 0 44 14"><g class="f"><rect x="0" y="8" width="2.500" height="4"/><rect x="4" y="5" width="2.500" height="7"/><rect x="8" y="2" width="2.500" height="10"/><rect x="20" y="2" width="20" height="10" rx="3"/><rect x="41" y="5" width="2" height="4"/></g></svg></div>
+
+<div class="search"><svg width="24" height="24" viewBox="0 0 24 24"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L21 21"/></svg>Name oder Interpret suchen</div>
+
+<div class="title">
+<div class="ib"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M20 12H4M11 5l-7 7 7 7"/></svg></div>
+<div class="t"><small>Meine Songs</small><b>Gitarre</b></div>
+<div class="ib" role="button" aria-label="Neuer Ordner"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M21 11V9a2 2 0 0 0-2-2h-7.500l-2-2H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h9M18 14v7M14.500 17.500h7"/></svg></div>
+</div>
+
+<div class="grid">
+<div class="tile"><svg width="26" height="26"><use href="#folder"/></svg><div><b>Britpop</b><small>4 Songs</small></div><span class="ib"><svg width="22" height="22"><use href="#dots"/></svg></span></div>
+<div class="tile"><svg width="26" height="26"><use href="#folder"/></svg><div><b>Fingerpicking</b><small>6 Songs</small></div><span class="ib"><svg width="22" height="22"><use href="#dots"/></svg></span></div>
+<div class="tile"><svg width="26" height="26"><use href="#folder"/></svg><div><b>Lagerfeuer</b><small>9 Songs</small></div><span class="ib"><svg width="22" height="22"><use href="#dots"/></svg></span></div>
+<div class="tile"><svg width="26" height="26"><use href="#folder"/></svg><div><b>Riffs</b><small>5 Songs</small></div><span class="ib"><svg width="22" height="22"><use href="#dots"/></svg></span></div>
+</div>
+
+<div class="sec"><span>6 Songs</span><span>Auswählen</span></div>
+<div class="list">
+<div class="row"><div class="ic"><svg width="24" height="24"><use href="#note"/></svg></div><div class="tx"><b>Blackbird</b><span>The Beatles</span></div><span class="ib"><svg width="24" height="24"><use href="#dots"/></svg></span></div>
+<div class="row"><div class="ic"><svg width="24" height="24"><use href="#video"/></svg></div><div class="tx"><b>Dust in the Wind</b><span>Kansas</span></div><span class="ib"><svg width="24" height="24"><use href="#dots"/></svg></span></div>
+<div class="row"><div class="ic"><svg width="24" height="24"><use href="#video"/></svg></div><div class="tx"><b>Hey Joe</b><span>Jimi Hendrix</span></div><span class="ib"><svg width="24" height="24"><use href="#dots"/></svg></span></div>
+<div class="row"><div class="ic"><svg width="24" height="24"><use href="#note"/></svg></div><div class="tx"><b>Nothing Else Matters</b><span>Metallica</span></div><span class="ib"><svg width="24" height="24"><use href="#dots"/></svg></span></div>
+<div class="row"><div class="ic"><svg width="24" height="24"><use href="#note"/></svg></div><div class="tx"><b>Regen über Altona</b></div><span class="ib"><svg width="24" height="24"><use href="#dots"/></svg></span></div>
+<div class="row"><div class="ic"><svg width="24" height="24"><use href="#video"/></svg></div><div class="tx"><b>Wonderwall</b><span>Oasis</span></div><span class="note">Kapo 2</span><span class="ib"><svg width="24" height="24"><use href="#dots"/></svg></span></div>
+</div>
+
+<div class="fab" role="button" aria-label="Hinzufügen"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></div>
+
+<div class="nav"><svg width="18" height="18" viewBox="0 0 18 18"><path class="f" d="M16 1v16L2 9z"/></svg><svg width="18" height="18" viewBox="0 0 18 18"><circle class="f" cx="9" cy="9" r="8"/></svg><svg width="18" height="18" viewBox="0 0 18 18"><rect class="f" x="1.500" y="1.500" width="15" height="15" rx="1.500"/></svg></div>
+</body>
+</html>

@@ -32,6 +32,9 @@ class Song {
     required this.source,
     required this.addedAt,
     this.lastOpenedAt,
+    this.artist,
+    this.note,
+    this.folderId,
   });
 
   final int? id;
@@ -39,6 +42,36 @@ class Song {
   final MediaSource source;
   final DateTime addedAt;
   final DateTime? lastOpenedAt;
+  final String? artist;
+  final String? note;
+  final int? folderId;
+}
+
+class Folder {
+  const Folder({required this.id, required this.name, this.parentId});
+
+  final int id;
+  final String name;
+  final int? parentId;
+}
+
+class LibraryItems {
+  const LibraryItems({this.songIds = const {}, this.folderIds = const {}});
+
+  final Set<int> songIds;
+  final Set<int> folderIds;
+
+  int get count => songIds.length + folderIds.length;
+  bool get isEmpty => count == 0;
+
+  LibraryItems toggleSong(int id) =>
+      LibraryItems(songIds: _toggled(songIds, id), folderIds: folderIds);
+
+  LibraryItems toggleFolder(int id) =>
+      LibraryItems(songIds: songIds, folderIds: _toggled(folderIds, id));
+
+  static Set<int> _toggled(Set<int> ids, int id) =>
+      ids.contains(id) ? ids.difference({id}) : {...ids, id};
 }
 
 class Marker {

@@ -1,0 +1,40 @@
+{
+  "run": "run-1",
+  "scores": {
+    "clarity": 8,
+    "playability": 6,
+    "timeline": 7,
+    "space": 6,
+    "look": 7
+  },
+  "reasons": {
+    "clarity": "Ordner oben, Trennlinie, darunter die Songs mit Titel und Interpret: sofort verständlich. Beim Verschieben sagt das Feld unten mit „2 Songs verschieben“, den Songnamen und „Hier einfügen“ genau, was passiert. Abzug, weil im Ordnerbild nirgends zu sehen ist, wie man mehrere Songs auswählt. „Gitarre“ steht außerdem doppelt da, als Titel und im Brotkrumenpfad.",
+    "playability": "Die Zeilen sind hoch, „Hier einfügen“ und „Hinzufügen“ sind sehr groß. Die Suche ist aber nur eine kleine Lupe ganz oben rechts, Zurück liegt oben links, und die drei Punkte sind schmale Ziele. Beim Hinzufügen löscht das X im Namensfeld vermutlich alles, zum Kürzen muss man Text von Hand markieren und löschen.",
+    "timeline": "Titel groß und hell, Interpret darunter, Ordner mit gelbem Symbol und Inhaltsangabe. In der Suche sind „Oasis“ gelb hervorgehoben und der Ordnerpfad unter jedem Treffer lesbar. Im Ordner geht der Interpret in blassem Grau etwas unter.",
+    "space": "Die Liste ist luftig und ruhig. Jeder Ordner belegt aber eine volle Zeile, und im Ordnerbild bleibt unten ein großes Stück leer. Beim YouTube-Bild endet „Hinzufügen“ in der Mitte, darunter ist alles frei.",
+    "look": "Einheitliches warmes Dunkel mit einem Akzentgelb, saubere Ausrichtung, nichts drängt sich. Solide, aber nah am Standardbaukasten."
+  },
+  "tasks": [
+    {
+      "task": "Zwei Songs in „Fingerpicking“ verschieben",
+      "success": true,
+      "hesitation": "Der Einstieg ist nicht sichtbar. Ich würde lange auf „Blackbird“ drücken oder die drei Punkte probieren, dann den zweiten Song antippen, Verschieben wählen, „Fingerpicking“ öffnen und „Hier einfügen“ drücken. Etwa 5 Schritte."
+    },
+    {
+      "task": "Alle Songs von Oasis finden und einen öffnen",
+      "success": true,
+      "hesitation": "Lupe, „oasis“ tippen, Treffer antippen: 3 Schritte. Kein Zögern, die 6 Treffer mit Ordner sind eindeutig. Nur die Lupe liegt weit oben."
+    },
+    {
+      "task": "YouTube-Video hinzufügen, Namen kürzen, Interpreten eintragen",
+      "success": true,
+      "hesitation": "Plus, YouTube wählen, Link einfügen, Namen von Hand kürzen, Interpret tippen, „Hinzufügen“. „z. B. Fleetwood Mac“ sieht kurz so aus, als stünde der Interpret schon drin."
+    }
+  ],
+  "best": "Die Ablage beim Verschieben: Man geht ganz normal in den Zielordner und fügt mit einem großen Knopf ein, die betroffenen Songs stehen namentlich dabei.",
+  "problems": [
+    "Mehrfachauswahl ist im Ordnerbild durch nichts angekündigt.",
+    "Die Suche ist nur ein kleines Symbol oben rechts, mit Instrument schlecht erreichbar.",
+    "Namen kürzen und Interpret sind reine Handarbeit, obwohl beides im Videotitel steht."
+  ]
+}

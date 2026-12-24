@@ -70,10 +70,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get libraryLinkInvalid => 'Das ist kein gültiger YouTube-Link.';
 
   @override
-  String get libraryTitleLabel => 'Titel';
-
-  @override
-  String get libraryTitleOptionalLabel => 'Titel (optional)';
+  String get libraryTitleLabel => 'Name';
 
   @override
   String get libraryAddConfirm => 'Hinzufügen';
@@ -88,9 +85,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get libraryUntitled => 'Ohne Titel';
-
-  @override
-  String get libraryRenameTitle => 'Song umbenennen';
 
   @override
   String get libraryDeleteTitle => 'Song löschen?';
@@ -114,6 +108,176 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get libraryActionFailed =>
       'Das hat nicht geklappt. Bitte versuche es noch einmal.';
+
+  @override
+  String get librarySearch => 'Name oder Interpret suchen';
+
+  @override
+  String get librarySearchBack => 'Suche beenden';
+
+  @override
+  String get librarySearchClear => 'Suche leeren';
+
+  @override
+  String librarySearchCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Songs in allen Ordnern',
+      one: '1 Song in allen Ordnern',
+      zero: 'Nichts gefunden',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String librarySongCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Songs',
+      one: '1 Song',
+      zero: 'Keine Songs',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get librarySelect => 'Auswählen';
+
+  @override
+  String librarySelectedCount(int count) {
+    return '$count ausgewählt';
+  }
+
+  @override
+  String get librarySelectEnd => 'Auswahl beenden';
+
+  @override
+  String get libraryFolderBack => 'Zurück';
+
+  @override
+  String get libraryFolderEmpty => 'Dieser Ordner ist leer';
+
+  @override
+  String get libraryFolderEmptyBody =>
+      'Tippe auf +, um hier einen Song hinzuzufügen, oder verschiebe Songs hierher.';
+
+  @override
+  String get libraryNewFolder => 'Neuer Ordner';
+
+  @override
+  String get libraryNewFolderHint => 'Songs sortieren';
+
+  @override
+  String get libraryRenameFolderTitle => 'Ordner umbenennen';
+
+  @override
+  String get libraryNoFolder => 'ohne Ordner';
+
+  @override
+  String get libraryFolderLabel => 'Ordner';
+
+  @override
+  String get libraryEdit => 'Bearbeiten';
+
+  @override
+  String get libraryEditTitle => 'Song bearbeiten';
+
+  @override
+  String get libraryArtistLabel => 'Interpret (optional)';
+
+  @override
+  String get libraryNoteLabel => 'Notiz (optional)';
+
+  @override
+  String get libraryNoteHint => 'z. B. Kapo 2 oder Drop D';
+
+  @override
+  String get libraryClearField => 'Feld leeren';
+
+  @override
+  String get libraryTitleLoading => 'Titel wird geladen …';
+
+  @override
+  String get libraryTitleSuggested => 'Vorschlag von YouTube, frei änderbar';
+
+  @override
+  String libraryAlreadyThere(String title) {
+    return 'Dieses Video hast du schon: „$title“';
+  }
+
+  @override
+  String get libraryOpenExisting => 'Song öffnen';
+
+  @override
+  String get libraryMove => 'Verschieben';
+
+  @override
+  String get libraryCopy => 'Kopieren';
+
+  @override
+  String get libraryWhere => 'Wohin?';
+
+  @override
+  String get libraryMoveHint => 'Ein Tipp auf den Ordner verschiebt sofort.';
+
+  @override
+  String get libraryCopyHint =>
+      'Ein Tipp auf den Ordner kopiert sofort, mit allen Marken, Loops und Akkorden.';
+
+  @override
+  String get libraryTargetIsHere => 'liegt schon hier';
+
+  @override
+  String get libraryTargetIsChosen => 'ausgewählt';
+
+  @override
+  String libraryCopyName(String name) {
+    return '$name (Kopie)';
+  }
+
+  @override
+  String libraryMoved(String folder) {
+    return 'In „$folder“ verschoben';
+  }
+
+  @override
+  String libraryCopied(String folder) {
+    return 'In „$folder“ kopiert';
+  }
+
+  @override
+  String get libraryDeleted => 'Gelöscht';
+
+  @override
+  String get libraryUndo => 'Rückgängig';
+
+  @override
+  String get libraryDeleteFolderTitle => 'Ordner löschen?';
+
+  @override
+  String libraryDeleteFolderBody(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '„$name“ wird mit $count Songs darin gelöscht. Dateien und Videos selbst bleiben erhalten.',
+      one:
+          '„$name“ wird mit 1 Song darin gelöscht. Dateien und Videos selbst bleiben erhalten.',
+      zero: 'Der leere Ordner „$name“ wird gelöscht.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String libraryDeleteManyTitle(int count) {
+    return '$count Einträge löschen?';
+  }
+
+  @override
+  String get libraryDeleteManyBody =>
+      'Sie werden mit allen Marken, Loops und Akkorden gelöscht, Ordner mitsamt Inhalt. Dateien und Videos selbst bleiben erhalten.';
 
   @override
   String get practiceBack => 'Zurück zur Bibliothek';

@@ -84,9 +84,9 @@ void main() {
     expect(await nextTitles(), isEmpty);
     final id = await repository.addSong(_song('old', _audio));
     expect(await nextTitles(), ['old']);
-    await repository.renameSong(id, 'new');
+    await repository.editSong(id, title: 'new');
     expect(await nextTitles(), ['new']);
-    await repository.deleteSong(id);
+    await repository.deleteItems(LibraryItems(songIds: {id}));
     expect(await nextTitles(), isEmpty);
     await songs.cancel();
   });
@@ -228,7 +228,7 @@ void main() {
         repository.watchLoops(songId).firstWhere((l) => l.isEmpty),
         repository.watchChords(songId).firstWhere((l) => l.isEmpty),
       ]);
-      await repository.deleteSong(songId);
+      await repository.deleteItems(LibraryItems(songIds: {songId}));
       await emptied.timeout(const Duration(seconds: 5));
       expect(await repository.watchMarkers(otherId).first, hasLength(1));
       expect(await repository.watchLoops(otherId).first, hasLength(1));

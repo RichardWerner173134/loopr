@@ -195,7 +195,7 @@ void main() {
   test('deleting the song removes bound loops and markers', () async {
     final a = await saveMarker(1000);
     await saveLoop(endMs: 5000, startMarkerId: a);
-    await repository.deleteSong(songId);
+    await repository.deleteItems(LibraryItems(songIds: {songId}));
     expect(await loops(), isEmpty);
     expect(await repository.watchMarkers(songId).first, isEmpty);
   });

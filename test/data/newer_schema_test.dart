@@ -34,7 +34,7 @@ void main() {
       NativeDatabase(
         file,
         setup: (database) {
-          database.execute('PRAGMA user_version = 3');
+          database.execute('PRAGMA user_version = 4');
         },
       ),
     );

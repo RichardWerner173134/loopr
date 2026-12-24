@@ -1,0 +1,40 @@
+{
+  "run": "run-2",
+  "scores": {
+    "clarity": 5,
+    "playability": 4,
+    "timeline": 5,
+    "space": 6,
+    "look": 6
+  },
+  "reasons": {
+    "clarity": "Der Baum mit drei Ebenen, mehreren senkrechten Linien und gelben offenen Ordnern muss erst gelesen werden. Beim Verschieben liegen Markierungen, Ziehkarte „2 Songs“, Fingerkreis, Umschalter und großer Knopf gleichzeitig auf dem Bild. „Ordner antippen oder hinziehen“ lässt offen, ob ein Tipp den Ordner wählt oder aufklappt, obwohl rechts noch der Pfeil steht.",
+    "playability": "Im Baum sitzen Pfeil und drei Punkte dicht nebeneinander, Fehltipper sind wahrscheinlich. Die Songzeilen sind niedriger als in den anderen Entwürfen. Ziehen über eine Liste braucht Zielgenauigkeit, und die Ziehkarte verdeckt „Open Tunings“. Gut sind nur die großen Knöpfe unten.",
+    "timeline": "Die Titel sind lesbar, aber die Einrückung schiebt Songs je nach Tiefe an verschiedene Fluchtlinien, das Auge springt. Songs einer Ebene stehen unter dem offenen Unterordner und sind schwer zuzuordnen. Die nach Ordnern gruppierte Suche zeigt die Herkunft klar, ist aber nicht alphabetisch überfliegbar.",
+    "space": "Im Baum passt viel auf einen Blick, von „Gitarre“ bis „Regen über Altona“. Dafür geht Breite an die Einrückung verloren, und beim Hinzufügen nimmt eine leere graue Videofläche rund ein Viertel des Bildschirms ein.",
+    "look": "Farben und Rundungen passen zusammen. Der Baum wirkt wie ein Dateimanager, das Verschiebebild überladen, und die graue Platzhalterfläche sieht unfertig aus."
+  },
+  "tasks": [
+    {
+      "task": "Zwei Songs in „Fingerpicking“ verschieben",
+      "success": true,
+      "hesitation": "Lange drücken (nicht angekündigt), zweiten Song antippen, „Fingerpicking“ antippen, „In „Fingerpicking“ verschieben“: 4 Schritte. Ich zögere, ob der Tipp auf den Ordner ihn aufklappt oder als Ziel nimmt."
+    },
+    {
+      "task": "Alle Songs von Oasis finden und einen öffnen",
+      "success": true,
+      "hesitation": "Suchfeld, „oasis“ tippen, Treffer antippen: 3 Schritte. Wegen der vier Ordnerüberschriften dauert das Überfliegen etwas länger."
+    },
+    {
+      "task": "YouTube-Video hinzufügen, Namen kürzen, Interpreten eintragen",
+      "success": true,
+      "hesitation": "Plus, YouTube wählen, Link einfügen, Namen kürzen, „+ Oasis“ antippen, „Hinzufügen“. Der Hinweis „zum Ändern antippen“ passt nicht zum schon aktiven Feld."
+    }
+  ],
+  "best": "Der Knopf „+ Oasis“ trägt den Interpreten mit einem Tipp ein.",
+  "problems": [
+    "Der tiefe Baum mit Linien und Einrückungen ist auf dem Handy unruhig und schwer zu überblicken.",
+    "Das Verschieben mischt Ziehen, Antippen und Bestätigen in einem überladenen Bild.",
+    "Die große leere Videovorschau drängt die Eingabefelder nach unten, wo bei offener Tastatur der Platz fehlt."
+  ]
+}

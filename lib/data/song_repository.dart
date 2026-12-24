@@ -1,13 +1,30 @@
 import '../domain/models.dart';
 
+typedef Undo = Future<void> Function();
+
 abstract interface class SongRepository {
   Stream<List<Song>> watchSongs();
+  Stream<List<Folder>> watchFolders();
 
   Future<int> addSong(Song song);
-  Future<void> renameSong(int id, String title);
+  Future<void> editSong(
+    int id, {
+    required String title,
+    String? artist,
+    String? note,
+  });
   Future<void> markOpened(int id);
 
-  Future<void> deleteSong(int id);
+  Future<int> createFolder(String name, {int? parentId});
+  Future<void> renameFolder(int id, String name);
+
+  Future<Undo> moveItems(LibraryItems items, {required int? toFolderId});
+  Future<Undo> copyItems(
+    LibraryItems items, {
+    required int? toFolderId,
+    required String Function(String name) nameBesideOriginal,
+  });
+  Future<Undo> deleteItems(LibraryItems items);
 
   Stream<List<Marker>> watchMarkers(int songId);
   Future<int> saveMarker(Marker marker);

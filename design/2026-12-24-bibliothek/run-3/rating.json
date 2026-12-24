@@ -1,0 +1,40 @@
+{
+  "run": "run-3",
+  "scores": {
+    "clarity": 7,
+    "playability": 7,
+    "timeline": 8,
+    "space": 8,
+    "look": 7
+  },
+  "reasons": {
+    "clarity": "Suchfeld, Ordnerkacheln, „6 Songs“ mit „Auswählen“ und die Liste sind sofort erkennbar. Das Blatt „Wohin?“ erklärt sich selbst, mit „liegen schon hier“ bei „Gitarre“. Abzug, weil das Suchfeld für alle Songs über der Ordnerüberschrift sitzt und „Verschieben/Kopieren“ zweimal erscheint, oben und im Blatt.",
+    "playability": "Große Ordnerkacheln, breite Zielzeilen im Blatt, „Hinzufügen“ unten. „Auswählen“ ist aber nur ein kleines Textziel, die Aktionsknöpfe der Auswahl liegen ganz oben, und in den Kacheln sitzen die drei Punkte direkt neben der Öffnen-Fläche. Ein Tipp verschiebt sofort, ein Rückgängig ist nicht zu sehen.",
+    "timeline": "Titel groß, Interpret gelb und klar abgesetzt, „Kapo 2“ als nützliche Marke direkt an der Zeile. Vier Ordner und sechs Songs sind gleichzeitig sichtbar. Die Suche zeigt Treffer mit Pfad, die hinterlegten „Oasis“-Kästen wiederholen sich aber sechsmal und lenken vom Titel ab.",
+    "space": "Die Ordner im Zweierraster brauchen nur zwei Reihen, die Songs bekommen den Rest. Beim Hinzufügen passen vier Angaben plus Notiz ohne Gedränge. Das dauerhafte Suchfeld kostet eine Zeile über dem Titel.",
+    "look": "Stimmig und sorgfältig, Kacheln und Liste sind gut getrennt. Die Textmarker-Kästen in der Suche und der gestapelte Kopf aus Suche, Zurück und Titel wirken weniger edel."
+  },
+  "tasks": [
+    {
+      "task": "Zwei Songs in „Fingerpicking“ verschieben",
+      "success": true,
+      "hesitation": "„Auswählen“, zwei Songs, „Verschieben“, „Fingerpicking“: 5 Schritte, alle sichtbar. Kurzes Zögern vor dem letzten Tipp, weil er ohne Bestätigung wirkt."
+    },
+    {
+      "task": "Alle Songs von Oasis finden und einen öffnen",
+      "success": true,
+      "hesitation": "Suchfeld, „oasis“ tippen, Treffer antippen: 3 Schritte. Kein Zögern."
+    },
+    {
+      "task": "YouTube-Video hinzufügen, Namen kürzen, Interpreten eintragen",
+      "success": true,
+      "hesitation": "Plus, YouTube wählen, Link einfügen, Namen von Hand kürzen, Interpret tippen, „Hinzufügen“. Es gibt keinen Vorschlag für den Interpreten."
+    }
+  ],
+  "best": "Der sichtbare Weg „Auswählen“ und das Blatt „Wohin?“ mit dem ganzen Ordnerbaum: Verschieben geht ohne Raten und ohne Navigieren.",
+  "problems": [
+    "Sofortiges Verschieben ohne erkennbares Rückgängig ist beim Vertippen riskant.",
+    "Auswahlaktionen oben und das kleine „Auswählen“ sind mit Instrument schlecht erreichbar.",
+    "Kein Ein-Tipp-Vorschlag für den Interpreten, und der Videotitel muss von Hand gekürzt werden."
+  ]
+}

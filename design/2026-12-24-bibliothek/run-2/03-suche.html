@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=412">
+<title>Loopr – Suche</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:412px;height:915px;overflow:hidden;background:#17130c}
+.screen{position:relative;width:412px;height:915px;overflow:hidden;background:#17130c;color:#efe6d6;font-family:Roboto,"Segoe UI",sans-serif}
+svg{display:block;flex:none}
+.status{position:absolute;top:0;left:0;right:0;height:24px;padding:0 16px;display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:600}
+.nav{position:absolute;bottom:0;left:0;right:0;height:48px;background:#0e0b07;display:flex;align-items:center;justify-content:space-around;padding:0 28px}
+h1{position:absolute;top:36px;left:16px;font-size:24px;line-height:36px;font-weight:500}
+.hits{position:absolute;top:36px;right:18px;font-size:16px;line-height:36px;color:#b9ae9a}
+.search{position:absolute;top:88px;left:12px;right:12px;height:52px;border-radius:26px;background:#29241b;border:2px solid #ecc06c;display:flex;align-items:center;gap:14px;padding:0 0 0 16px;font-size:18px;color:#efe6d6}
+.search span{flex:1}
+.search .x{width:48px;height:48px;display:flex;align-items:center;justify-content:center;color:#cdc2ae}
+.tree{position:absolute;top:150px;left:0;right:0}
+.path{height:44px;padding:10px 16px 0;display:flex;align-items:center;gap:10px;font-size:15px;color:#cdb27a;white-space:nowrap}
+.path b{font-weight:600;color:#efe6d6}
+.row{position:relative;height:60px;display:flex;align-items:center;padding-left:36px}
+.g{position:absolute;top:0;bottom:0;left:26px;width:2px;background:#5a4a2c}
+.ic{width:46px;flex:none}
+.disc{width:36px;height:36px;border-radius:18px;background:#4a3d25;color:#f6dca4;display:flex;align-items:center;justify-content:center}
+.txt{flex:1;min-width:0}
+.name{font-size:17px;line-height:23px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sub{font-size:14px;line-height:19px;color:#b9ae9a}
+em{font-style:normal;font-weight:700;color:#ecc06c}
+.more{width:48px;height:48px;flex:none;display:flex;align-items:center;justify-content:center;color:#cdc2ae}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+<defs>
+<symbol id="note" viewBox="0 0 24 24"><path fill="currentColor" d="M12 3v10.600A4 4 0 1 0 14 17V7h4V3z"/></symbol>
+<symbol id="video" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path fill="currentColor" d="M10 8.500v7l5.500-3.500z"/></symbol>
+<symbol id="folderopen" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M3 18V6a1 1 0 0 1 1-1h5l2 2h8a1 1 0 0 1 1 1v2M3 18.500 6 10h16l-3 9H4a1 1 0 0 1-1-.5z"/></symbol>
+<symbol id="home" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M4 11 12 4l8 7v9H4z"/></symbol>
+<symbol id="dots" viewBox="0 0 24 24"><g fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></g></symbol>
+</defs>
+</svg>
+<div class="screen">
+  <div class="status"><span>19:42</span><svg width="44" height="12" viewBox="0 0 44 12" fill="#efe6d6"><path d="M0 8h2v3H0zM4 5h2v6H4zM8 2h2v9H8z"/><rect x="20" y="1" width="20" height="10" rx="3"/><path d="M41 4h2v4h-2z"/></svg></div>
+
+  <h1>Meine Songs</h1>
+  <div class="hits">6 Treffer</div>
+  <div class="search"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ecc06c" stroke-width="2.200" stroke-linecap="round"><circle cx="10.500" cy="10.500" r="6.500"/><path d="m15.500 15.500 5 5"/></svg><span>oasis</span><div class="x"><svg width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></div></div>
+
+  <div class="tree">
+    <div class="path"><svg width="22" height="22"><use href="#folderopen"/></svg><span>Gitarre › <b>Akustik</b></span></div>
+    <div class="row"><i class="g"></i><div class="ic"><div class="disc"><svg width="22" height="22"><use href="#video"/></svg></div></div><div class="txt"><div class="name">Wonderwall</div><div class="sub"><em>Oasis</em></div></div><div class="more"><svg width="24" height="24"><use href="#dots"/></svg></div></div>
+
+    <div class="path"><svg width="22" height="22"><use href="#folderopen"/></svg><span>Gitarre › Akustik › <b>Fingerpicking</b></span></div>
+    <div class="row"><i class="g"></i><div class="ic"><div class="disc"><svg width="22" height="22"><use href="#note"/></svg></div></div><div class="txt"><div class="name">Talk Tonight</div><div class="sub"><em>Oasis</em></div></div><div class="more"><svg width="24" height="24"><use href="#dots"/></svg></div></div>
+
+    <div class="path"><svg width="22" height="22"><use href="#folderopen"/></svg><span>Gitarre › <b>E-Gitarre</b></span></div>
+    <div class="row"><i class="g"></i><div class="ic"><div class="disc"><svg width="22" height="22"><use href="#video"/></svg></div></div><div class="txt"><div class="name">Champagne Supernova</div><div class="sub"><em>Oasis</em></div></div><div class="more"><svg width="24" height="24"><use href="#dots"/></svg></div></div>
+    <div class="row"><i class="g"></i><div class="ic"><div class="disc"><svg width="22" height="22"><use href="#video"/></svg></div></div><div class="txt"><div class="name">Don’t Look Back in Anger</div><div class="sub"><em>Oasis</em></div></div><div class="more"><svg width="24" height="24"><use href="#dots"/></svg></div></div>
+    <div class="row"><i class="g"></i><div class="ic"><div class="disc"><svg width="22" height="22"><use href="#note"/></svg></div></div><div class="txt"><div class="name">Supersonic</div><div class="sub"><em>Oasis</em></div></div><div class="more"><svg width="24" height="24"><use href="#dots"/></svg></div></div>
+
+    <div class="path"><svg width="22" height="22"><use href="#home"/></svg><b>Ohne Ordner</b></div>
+    <div class="row"><i class="g"></i><div class="ic"><div class="disc"><svg width="22" height="22"><use href="#note"/></svg></div></div><div class="txt"><div class="name"><em>Oasis</em>-Jam in A</div><div class="sub">Audiodatei</div></div><div class="more"><svg width="24" height="24"><use href="#dots"/></svg></div></div>
+  </div>
+
+  <div class="nav"><svg width="18" height="18" viewBox="0 0 18 18" fill="#b5aa96"><path d="M15 1v16L2 9z"/></svg><svg width="18" height="18" viewBox="0 0 18 18" fill="#b5aa96"><circle cx="9" cy="9" r="8"/></svg><svg width="18" height="18" viewBox="0 0 18 18" fill="#b5aa96"><rect x="1.500" y="1.500" width="15" height="15" rx="1.500"/></svg></div>
+</div>
+</body>
+</html>

@@ -3,47 +3,50 @@ import 'package:material_ui/material_ui.dart';
 import '../app/popup_host.dart';
 import '../l10n/app_localizations.dart';
 
-Future<String?> showRenameSongDialog(
+Future<String?> showFolderNameDialog(
   BuildContext context, {
-  required String currentTitle,
+  required String heading,
+  String currentName = '',
 }) => showDialog<String>(
   context: context,
-  builder: (_) => _RenameSongDialog(currentTitle: currentTitle),
+  builder: (_) => _FolderNameDialog(heading: heading, currentName: currentName),
 );
 
-Future<bool?> confirmDeleteSong(
+Future<bool?> confirmDelete(
   BuildContext context, {
-  required String title,
+  required String heading,
+  required String body,
 }) => showDialog<bool>(
   context: context,
-  builder: (_) => _DeleteSongDialog(title: title),
+  builder: (_) => _DeleteDialog(heading: heading, body: body),
 );
 
-class _RenameSongDialog extends StatefulWidget {
-  const _RenameSongDialog({required this.currentTitle});
+class _FolderNameDialog extends StatefulWidget {
+  const _FolderNameDialog({required this.heading, required this.currentName});
 
-  final String currentTitle;
+  final String heading;
+  final String currentName;
 
   @override
-  State<_RenameSongDialog> createState() => _RenameSongDialogState();
+  State<_FolderNameDialog> createState() => _FolderNameDialogState();
 }
 
-class _RenameSongDialogState extends State<_RenameSongDialog> {
-  late final _title = TextEditingController(text: widget.currentTitle)
+class _FolderNameDialogState extends State<_FolderNameDialog> {
+  late final _name = TextEditingController(text: widget.currentName)
     ..selection = TextSelection(
       baseOffset: 0,
-      extentOffset: widget.currentTitle.length,
+      extentOffset: widget.currentName.length,
     );
 
   @override
   void dispose() {
-    _title.dispose();
+    _name.dispose();
     super.dispose();
   }
 
   void _submit() {
-    final title = _title.text.trim();
-    if (title.isNotEmpty) closePopup(context, title);
+    final name = _name.text.trim();
+    if (name.isNotEmpty) closePopup(context, name);
   }
 
   @override
@@ -51,11 +54,11 @@ class _RenameSongDialogState extends State<_RenameSongDialog> {
     final l10n = AppLocalizations.of(context);
     return AlertDialog(
       scrollable: true,
-      title: Text(l10n.libraryRenameTitle),
+      title: Text(widget.heading),
       content: TypedInputGuard(
-        controllers: [_title],
+        controllers: [_name],
         child: TextField(
-          controller: _title,
+          controller: _name,
           autofocus: true,
           textCapitalization: TextCapitalization.sentences,
           textInputAction: TextInputAction.done,
@@ -72,7 +75,7 @@ class _RenameSongDialogState extends State<_RenameSongDialog> {
           child: Text(l10n.commonCancel),
         ),
         ValueListenableBuilder(
-          valueListenable: _title,
+          valueListenable: _name,
           builder: (_, value, _) => FilledButton(
             onPressed: value.text.trim().isEmpty ? null : _submit,
             child: Text(l10n.commonSave),
@@ -83,10 +86,11 @@ class _RenameSongDialogState extends State<_RenameSongDialog> {
   }
 }
 
-class _DeleteSongDialog extends StatelessWidget {
-  const _DeleteSongDialog({required this.title});
+class _DeleteDialog extends StatelessWidget {
+  const _DeleteDialog({required this.heading, required this.body});
 
-  final String title;
+  final String heading;
+  final String body;
 
   @override
   Widget build(BuildContext context) {
@@ -94,8 +98,8 @@ class _DeleteSongDialog extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     return AlertDialog(
       scrollable: true,
-      title: Text(l10n.libraryDeleteTitle),
-      content: Text(l10n.libraryDeleteBody(title)),
+      title: Text(heading),
+      content: Text(body),
       actions: [
         TextButton(
           onPressed: () => closePopup(context, false),

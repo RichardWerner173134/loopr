@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=412">
+<title>Loopr – Songs verschieben</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:412px;height:915px;overflow:hidden;background:#17130c;color:#ece1cf;font-family:Roboto,"Segoe UI",sans-serif;position:relative}
+svg{display:block;flex:none}
+button{background:none;border:0;color:inherit;font:inherit;text-align:left}
+.status{height:24px;padding:0 20px 0 14px;display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:600}
+.bar{height:64px;padding:0 4px;display:flex;align-items:center}
+.icon{width:48px;height:48px;display:flex;align-items:center;justify-content:center;flex:none}
+h1{flex:1;font-size:24px;font-weight:600;padding-left:4px}
+.path{height:48px;padding-left:16px;display:flex;align-items:center;font-size:16px;color:#b5a994}
+.path button{height:48px;min-width:48px}
+.path svg{margin:0 6px}
+.path b{color:#f0cb80;font-weight:600}
+.row{height:72px;padding:0 16px;display:flex;align-items:center;gap:16px}
+.badge{width:48px;height:48px;border-radius:24px;background:#30291c;color:#c9b88f;display:flex;align-items:center;justify-content:center;flex:none}
+.text{min-width:0;flex:1}
+.name{font-size:18px;line-height:24px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sub{font-size:15px;line-height:20px;color:#b5a994;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .name{color:#cbbfa9}
+.paste{position:absolute;left:8px;right:8px;bottom:56px;height:152px;border-radius:24px;background:#322b1e;padding:12px 16px 16px}
+.what{height:52px;display:flex;align-items:center;gap:14px;color:#e9bf6a}
+.what .text{color:#ece1cf}
+.what .sub{color:#c9bda8}
+.actions{display:flex;gap:8px;margin-top:16px}
+.actions button{height:56px;border-radius:28px;font-size:17px;font-weight:600;text-align:center}
+.cancel{width:128px;background:#4a4030}
+.here{flex:1;background:#e9bf6a;color:#2a1e00}
+.nav{position:absolute;left:0;right:0;bottom:0;height:48px;background:#0e0b06;display:flex;align-items:center;justify-content:space-around;padding:0 28px;color:#b5a994}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+<symbol id="next" viewBox="0 0 8 12"><path d="M1.5 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+<symbol id="note" viewBox="0 0 24 24"><path d="M11 3h7v4h-4v10a4 4 0 1 1-3-3.8z" fill="currentColor"/></symbol>
+<symbol id="video" viewBox="0 0 24 24"><rect x="2" y="4.500" width="20" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 8.500v7l6-3.500z" fill="currentColor"/></symbol>
+</svg>
+
+<div class="status"><span>19:42</span><svg width="44" height="12" viewBox="0 0 44 12" fill="#ece1cf"><path d="M0 8h2v3H0zM4 5h2v6H4zM8 2h2v9H8z"/><rect x="20" y="1" width="20" height="10" rx="3"/><rect x="41" y="4" width="2" height="4"/></svg></div>
+
+<div class="bar">
+<button class="icon" aria-label="Zurück"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M20 12H4M11 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+<h1>Fingerpicking</h1>
+<button class="icon" aria-label="Neuer Ordner"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800"><path d="M3 6.500A1.500 1.500 0 0 1 4.500 5H9l2 2h8.500A1.500 1.500 0 0 1 21 8.500v9a1.500 1.500 0 0 1-1.500 1.500h-15A1.500 1.500 0 0 1 3 17.500zM12 10v6M9 13h6"/></svg></button>
+</div>
+<div class="path"><button>Meine Songs</button><svg width="8" height="12"><use href="#next"/></svg><button>Gitarre</button><svg width="8" height="12"><use href="#next"/></svg><b>Fingerpicking</b></div>
+
+<div class="row"><span class="badge"><svg width="24" height="24"><use href="#video"/></svg></span><div class="text"><div class="name">Fast Car</div><div class="sub">Tracy Chapman</div></div></div>
+<div class="row"><span class="badge"><svg width="24" height="24"><use href="#note"/></svg></span><div class="text"><div class="name">Hallelujah</div><div class="sub">Jeff Buckley</div></div></div>
+<div class="row"><span class="badge"><svg width="24" height="24"><use href="#video"/></svg></span><div class="text"><div class="name">Tears in Heaven</div><div class="sub">Eric Clapton</div></div></div>
+<div class="row"><span class="badge"><svg width="24" height="24"><use href="#note"/></svg></span><div class="text"><div class="name">The Boxer</div><div class="sub">Simon &amp; Garfunkel</div></div></div>
+<div class="row"><span class="badge"><svg width="24" height="24"><use href="#note"/></svg></span><div class="text"><div class="name">Zupfmuster in C</div><div class="sub">Audiodatei</div></div></div>
+
+<div class="paste">
+<div class="what"><svg width="32" height="32" viewBox="0 0 24 24"><path d="M2 6a2 2 0 0 1 2-2h5.500l2 2H20a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z" fill="currentColor"/><path d="M7 13h9M12.500 9.500L16 13l-3.500 3.500" fill="none" stroke="#322b1e" stroke-width="2"/></svg><div class="text"><div class="name">2 Songs verschieben</div><div class="sub">Blackbird, Dust in the Wind</div></div></div>
+<div class="actions"><button class="cancel">Abbrechen</button><button class="here">Hier einfügen</button></div>
+</div>
+<div class="nav"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M15 0v16L1 8z" fill="currentColor"/></svg><svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="8" fill="currentColor"/></svg><svg width="16" height="16" viewBox="0 0 16 16"><rect width="16" height="16" rx="2" fill="currentColor"/></svg></div>
+</body>
+</html>

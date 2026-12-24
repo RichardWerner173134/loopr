@@ -208,14 +208,8 @@ abstract class AppLocalizations {
   /// No description provided for @libraryTitleLabel.
   ///
   /// In de, this message translates to:
-  /// **'Titel'**
+  /// **'Name'**
   String get libraryTitleLabel;
-
-  /// No description provided for @libraryTitleOptionalLabel.
-  ///
-  /// In de, this message translates to:
-  /// **'Titel (optional)'**
-  String get libraryTitleOptionalLabel;
 
   /// No description provided for @libraryAddConfirm.
   ///
@@ -234,12 +228,6 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Ohne Titel'**
   String get libraryUntitled;
-
-  /// No description provided for @libraryRenameTitle.
-  ///
-  /// In de, this message translates to:
-  /// **'Song umbenennen'**
-  String get libraryRenameTitle;
 
   /// No description provided for @libraryDeleteTitle.
   ///
@@ -276,6 +264,258 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Das hat nicht geklappt. Bitte versuche es noch einmal.'**
   String get libraryActionFailed;
+
+  /// No description provided for @librarySearch.
+  ///
+  /// In de, this message translates to:
+  /// **'Name oder Interpret suchen'**
+  String get librarySearch;
+
+  /// No description provided for @librarySearchBack.
+  ///
+  /// In de, this message translates to:
+  /// **'Suche beenden'**
+  String get librarySearchBack;
+
+  /// No description provided for @librarySearchClear.
+  ///
+  /// In de, this message translates to:
+  /// **'Suche leeren'**
+  String get librarySearchClear;
+
+  /// No description provided for @librarySearchCount.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =0{Nichts gefunden} one{1 Song in allen Ordnern} other{{count} Songs in allen Ordnern}}'**
+  String librarySearchCount(int count);
+
+  /// No description provided for @librarySongCount.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =0{Keine Songs} one{1 Song} other{{count} Songs}}'**
+  String librarySongCount(int count);
+
+  /// No description provided for @librarySelect.
+  ///
+  /// In de, this message translates to:
+  /// **'Auswählen'**
+  String get librarySelect;
+
+  /// No description provided for @librarySelectedCount.
+  ///
+  /// In de, this message translates to:
+  /// **'{count} ausgewählt'**
+  String librarySelectedCount(int count);
+
+  /// No description provided for @librarySelectEnd.
+  ///
+  /// In de, this message translates to:
+  /// **'Auswahl beenden'**
+  String get librarySelectEnd;
+
+  /// No description provided for @libraryFolderBack.
+  ///
+  /// In de, this message translates to:
+  /// **'Zurück'**
+  String get libraryFolderBack;
+
+  /// No description provided for @libraryFolderEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Dieser Ordner ist leer'**
+  String get libraryFolderEmpty;
+
+  /// No description provided for @libraryFolderEmptyBody.
+  ///
+  /// In de, this message translates to:
+  /// **'Tippe auf +, um hier einen Song hinzuzufügen, oder verschiebe Songs hierher.'**
+  String get libraryFolderEmptyBody;
+
+  /// No description provided for @libraryNewFolder.
+  ///
+  /// In de, this message translates to:
+  /// **'Neuer Ordner'**
+  String get libraryNewFolder;
+
+  /// No description provided for @libraryNewFolderHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Songs sortieren'**
+  String get libraryNewFolderHint;
+
+  /// No description provided for @libraryRenameFolderTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Ordner umbenennen'**
+  String get libraryRenameFolderTitle;
+
+  /// No description provided for @libraryNoFolder.
+  ///
+  /// In de, this message translates to:
+  /// **'ohne Ordner'**
+  String get libraryNoFolder;
+
+  /// No description provided for @libraryFolderLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'Ordner'**
+  String get libraryFolderLabel;
+
+  /// No description provided for @libraryEdit.
+  ///
+  /// In de, this message translates to:
+  /// **'Bearbeiten'**
+  String get libraryEdit;
+
+  /// No description provided for @libraryEditTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Song bearbeiten'**
+  String get libraryEditTitle;
+
+  /// No description provided for @libraryArtistLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'Interpret (optional)'**
+  String get libraryArtistLabel;
+
+  /// No description provided for @libraryNoteLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'Notiz (optional)'**
+  String get libraryNoteLabel;
+
+  /// No description provided for @libraryNoteHint.
+  ///
+  /// In de, this message translates to:
+  /// **'z. B. Kapo 2 oder Drop D'**
+  String get libraryNoteHint;
+
+  /// No description provided for @libraryClearField.
+  ///
+  /// In de, this message translates to:
+  /// **'Feld leeren'**
+  String get libraryClearField;
+
+  /// No description provided for @libraryTitleLoading.
+  ///
+  /// In de, this message translates to:
+  /// **'Titel wird geladen …'**
+  String get libraryTitleLoading;
+
+  /// No description provided for @libraryTitleSuggested.
+  ///
+  /// In de, this message translates to:
+  /// **'Vorschlag von YouTube, frei änderbar'**
+  String get libraryTitleSuggested;
+
+  /// No description provided for @libraryAlreadyThere.
+  ///
+  /// In de, this message translates to:
+  /// **'Dieses Video hast du schon: „{title}“'**
+  String libraryAlreadyThere(String title);
+
+  /// No description provided for @libraryOpenExisting.
+  ///
+  /// In de, this message translates to:
+  /// **'Song öffnen'**
+  String get libraryOpenExisting;
+
+  /// No description provided for @libraryMove.
+  ///
+  /// In de, this message translates to:
+  /// **'Verschieben'**
+  String get libraryMove;
+
+  /// No description provided for @libraryCopy.
+  ///
+  /// In de, this message translates to:
+  /// **'Kopieren'**
+  String get libraryCopy;
+
+  /// No description provided for @libraryWhere.
+  ///
+  /// In de, this message translates to:
+  /// **'Wohin?'**
+  String get libraryWhere;
+
+  /// No description provided for @libraryMoveHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Ein Tipp auf den Ordner verschiebt sofort.'**
+  String get libraryMoveHint;
+
+  /// No description provided for @libraryCopyHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Ein Tipp auf den Ordner kopiert sofort, mit allen Marken, Loops und Akkorden.'**
+  String get libraryCopyHint;
+
+  /// No description provided for @libraryTargetIsHere.
+  ///
+  /// In de, this message translates to:
+  /// **'liegt schon hier'**
+  String get libraryTargetIsHere;
+
+  /// No description provided for @libraryTargetIsChosen.
+  ///
+  /// In de, this message translates to:
+  /// **'ausgewählt'**
+  String get libraryTargetIsChosen;
+
+  /// No description provided for @libraryCopyName.
+  ///
+  /// In de, this message translates to:
+  /// **'{name} (Kopie)'**
+  String libraryCopyName(String name);
+
+  /// No description provided for @libraryMoved.
+  ///
+  /// In de, this message translates to:
+  /// **'In „{folder}“ verschoben'**
+  String libraryMoved(String folder);
+
+  /// No description provided for @libraryCopied.
+  ///
+  /// In de, this message translates to:
+  /// **'In „{folder}“ kopiert'**
+  String libraryCopied(String folder);
+
+  /// No description provided for @libraryDeleted.
+  ///
+  /// In de, this message translates to:
+  /// **'Gelöscht'**
+  String get libraryDeleted;
+
+  /// No description provided for @libraryUndo.
+  ///
+  /// In de, this message translates to:
+  /// **'Rückgängig'**
+  String get libraryUndo;
+
+  /// No description provided for @libraryDeleteFolderTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Ordner löschen?'**
+  String get libraryDeleteFolderTitle;
+
+  /// No description provided for @libraryDeleteFolderBody.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =0{Der leere Ordner „{name}“ wird gelöscht.} one{„{name}“ wird mit 1 Song darin gelöscht. Dateien und Videos selbst bleiben erhalten.} other{„{name}“ wird mit {count} Songs darin gelöscht. Dateien und Videos selbst bleiben erhalten.}}'**
+  String libraryDeleteFolderBody(String name, int count);
+
+  /// No description provided for @libraryDeleteManyTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'{count} Einträge löschen?'**
+  String libraryDeleteManyTitle(int count);
+
+  /// No description provided for @libraryDeleteManyBody.
+  ///
+  /// In de, this message translates to:
+  /// **'Sie werden mit allen Marken, Loops und Akkorden gelöscht, Ordner mitsamt Inhalt. Dateien und Videos selbst bleiben erhalten.'**
+  String get libraryDeleteManyBody;
 
   /// No description provided for @practiceBack.
   ///

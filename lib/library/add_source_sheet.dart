@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../app/popup_host.dart';
 import '../l10n/app_localizations.dart';
 
-enum AddSource { file, youTube }
+enum AddSource { file, youTube, folder }
 
 Future<AddSource?> showAddSourceSheet(BuildContext context) =>
     showModalBottomSheet<AddSource>(
@@ -27,7 +27,7 @@ class _AddSourceSheet extends StatelessWidget {
           children: [
             _SourceOption(
               source: AddSource.file,
-              icon: Icons.folder_open,
+              icon: Icons.audio_file_outlined,
               title: l10n.libraryAddFile,
               hint: l10n.libraryAddFileHint,
             ),
@@ -36,6 +36,12 @@ class _AddSourceSheet extends StatelessWidget {
               icon: Icons.link,
               title: l10n.libraryAddYouTube,
               hint: l10n.libraryAddYouTubeHint,
+            ),
+            _SourceOption(
+              source: AddSource.folder,
+              icon: Icons.create_new_folder_outlined,
+              title: l10n.libraryNewFolder,
+              hint: l10n.libraryNewFolderHint,
             ),
           ],
         ),

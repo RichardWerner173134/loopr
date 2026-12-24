@@ -1,0 +1,8 @@
+- Idee: Ein Baum auf einer Seite. Tipp auf Ordner klappt auf und zu, Tipp auf Song öffnet ihn.
+- Tiefe: 20 px Einzug je Ebene, höchstens drei Stufen. Ab Ebene 4 bleibt der Einzug stehen, der offene Ordner zeigt seinen Pfad als zweite Zeile. Pfeil und Menü sitzen rechts, so bleiben Songnamen auch tief rund 240 px breit.
+- Halten wählt aus, Tipp auf weitere Songs ergänzt. Dann ziehen und loslassen, oder Ordner antippen und unten bestätigen. „Verschieben“ und „Kopieren“ sind ein Umschalter, Einfügen ist der gelbe Knopf. Danach „Rückgängig“.
+- Drei Punkte: Umbenennen, Verschieben, Kopieren, Löschen; bei Ordnern auch „Neuer Ordner darin“. Verschieben und Kopieren führen in Zustand 02.
+- Suche filtert den Baum und fasst Ebenen zu einer Pfadzeile zusammen, Treffer sind gelb markiert.
+- Plus: Datei vom Handy, YouTube-Link, Neuer Ordner. Interpret wird aus dem Videotitel zum Antippen angeboten.
+- Fünf Songs ohne Ordner: kein Einzug, kein Ordnerfeld, Suchfeld erst ab acht Songs oder dem ersten Ordner.
+- Kein viertes Feld: Name, Interpret und Ordner reichen, das Formular bleibt kurz.

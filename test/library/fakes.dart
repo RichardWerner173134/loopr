@@ -6,9 +6,14 @@ import 'package:loopr/domain/models.dart';
 import 'package:loopr/player/player_port.dart';
 
 class FakeSongRepository implements SongRepository {
-  FakeSongRepository([List<Song> songs = const []]) : songs = [...songs];
+  FakeSongRepository([
+    List<Song> songs = const [],
+    List<Folder> folders = const [],
+  ]) : songs = [...songs],
+       folders = [...folders];
 
   final List<Song> songs;
+  final List<Folder> folders;
   final openedIds = <int>[];
   bool failWrites = false;
   final _changes = StreamController<void>.broadcast();
@@ -26,11 +31,14 @@ class FakeSongRepository implements SongRepository {
   }
 
   @override
-  Stream<List<Song>> watchSongs() => Stream.multi((listener) {
-    listener.add([...songs]);
-    final subscription = _changes.stream.listen(
-      (_) => listener.add([...songs]),
-    );
+  Stream<List<Song>> watchSongs() => _watch(songs);
+
+  @override
+  Stream<List<Folder>> watchFolders() => _watch(folders);
+
+  Stream<List<T>> _watch<T>(List<T> rows) => Stream.multi((listener) {
+    listener.add([...rows]);
+    final subscription = _changes.stream.listen((_) => listener.add([...rows]));
     listener.onCancel = () {
       subscription.cancel();
     };
@@ -50,6 +58,9 @@ class FakeSongRepository implements SongRepository {
         title: song.title,
         source: song.source,
         addedAt: song.addedAt,
+        artist: song.artist,
+        note: song.note,
+        folderId: song.folderId,
       ),
     );
     _changed();
@@ -57,7 +68,12 @@ class FakeSongRepository implements SongRepository {
   }
 
   @override
-  Future<void> renameSong(int id, String title) async {
+  Future<void> editSong(
+    int id, {
+    required String title,
+    String? artist,
+    String? note,
+  }) async {
     _failIfRequested();
     _replace(
       id,
@@ -66,6 +82,9 @@ class FakeSongRepository implements SongRepository {
         title: title,
         source: song.source,
         addedAt: song.addedAt,
+        artist: artist,
+        note: note,
+        folderId: song.folderId,
       ),
     );
   }
@@ -74,11 +93,96 @@ class FakeSongRepository implements SongRepository {
   Future<void> markOpened(int id) async => openedIds.add(id);
 
   @override
-  Future<void> deleteSong(int id) async {
+  Future<int> createFolder(String name, {int? parentId}) async {
     _failIfRequested();
-    songs.removeWhere((song) => song.id == id);
+    final id = 100 + folders.length;
+    folders.add(Folder(id: id, name: name, parentId: parentId));
+    _changed();
+    return id;
+  }
+
+  @override
+  Future<void> renameFolder(int id, String name) async {
+    final index = folders.indexWhere((folder) => folder.id == id);
+    folders[index] = Folder(
+      id: id,
+      name: name,
+      parentId: folders[index].parentId,
+    );
     _changed();
   }
+
+  Undo _undoable(void Function() change) {
+    _failIfRequested();
+    final (songsBefore, foldersBefore) = ([...songs], [...folders]);
+    change();
+    _changed();
+    return () async {
+      songs
+        ..clear()
+        ..addAll(songsBefore);
+      folders
+        ..clear()
+        ..addAll(foldersBefore);
+      _changed();
+    };
+  }
+
+  Song _placed(Song song, int id, String title, int? folderId) => Song(
+    id: id,
+    title: title,
+    source: song.source,
+    addedAt: song.addedAt,
+    artist: song.artist,
+    note: song.note,
+    folderId: folderId,
+  );
+
+  @override
+  Future<Undo> moveItems(
+    LibraryItems items, {
+    required int? toFolderId,
+  }) async => _undoable(() {
+    for (final (index, song) in [...songs].indexed) {
+      if (items.songIds.contains(song.id)) {
+        songs[index] = _placed(song, song.id!, song.title, toFolderId);
+      }
+    }
+    for (final (index, folder) in [...folders].indexed) {
+      if (items.folderIds.contains(folder.id)) {
+        folders[index] = Folder(
+          id: folder.id,
+          name: folder.name,
+          parentId: toFolderId,
+        );
+      }
+    }
+  });
+
+  @override
+  Future<Undo> copyItems(
+    LibraryItems items, {
+    required int? toFolderId,
+    required String Function(String name) nameBesideOriginal,
+  }) async => _undoable(() {
+    for (final song in [...songs]) {
+      if (!items.songIds.contains(song.id)) continue;
+      final title = song.folderId == toFolderId
+          ? nameBesideOriginal(song.title)
+          : song.title;
+      songs.add(_placed(song, songs.length + 1, title, toFolderId));
+    }
+  });
+
+  @override
+  Future<Undo> deleteItems(LibraryItems items) async => _undoable(() {
+    songs.removeWhere(
+      (song) =>
+          items.songIds.contains(song.id) ||
+          items.folderIds.contains(song.folderId),
+    );
+    folders.removeWhere((folder) => items.folderIds.contains(folder.id));
+  });
 
   @override
   Stream<List<Marker>> watchMarkers(int songId) => Stream.value(const []);

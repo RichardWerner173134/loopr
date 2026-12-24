@@ -5,6 +5,10 @@ appId: app.loopr.loopr
 - tapOn: "YouTube-Link.*"
 - tapOn: "Link zum Video.*"
 - inputText: "https://youtu.be/M7lc1UVf-VE"
+- extendedWaitUntil:
+    visible: "Vorschlag von YouTube.*"
+    timeout: 10000
+- hideKeyboard
 - tapOn: "Hinzufügen"
 - extendedWaitUntil:
     visible: "Abspielen"

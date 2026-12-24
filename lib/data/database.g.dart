@@ -3,6 +3,257 @@
 part of 'database.dart';
 
 // ignore_for_file: type=lint
+class $FoldersTable extends Folders with TableInfo<$FoldersTable, FolderRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $FoldersTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _parentIdMeta = const VerificationMeta(
+    'parentId',
+  );
+  @override
+  late final GeneratedColumn<int> parentId = GeneratedColumn<int>(
+    'parent_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES folders (id) ON DELETE CASCADE',
+    ),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, name, parentId];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'folders';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<FolderRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('parent_id')) {
+      context.handle(
+        _parentIdMeta,
+        parentId.isAcceptableOrUnknown(data['parent_id']!, _parentIdMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  FolderRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return FolderRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      parentId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}parent_id'],
+      ),
+    );
+  }
+
+  @override
+  $FoldersTable createAlias(String alias) {
+    return $FoldersTable(attachedDatabase, alias);
+  }
+}
+
+class FolderRow extends DataClass implements Insertable<FolderRow> {
+  final int id;
+  final String name;
+  final int? parentId;
+  const FolderRow({required this.id, required this.name, this.parentId});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['name'] = Variable<String>(name);
+    if (!nullToAbsent || parentId != null) {
+      map['parent_id'] = Variable<int>(parentId);
+    }
+    return map;
+  }
+
+  FoldersCompanion toCompanion(bool nullToAbsent) {
+    return FoldersCompanion(
+      id: Value(id),
+      name: Value(name),
+      parentId: parentId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(parentId),
+    );
+  }
+
+  factory FolderRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return FolderRow(
+      id: serializer.fromJson<int>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      parentId: serializer.fromJson<int?>(json['parentId']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'name': serializer.toJson<String>(name),
+      'parentId': serializer.toJson<int?>(parentId),
+    };
+  }
+
+  FolderRow copyWith({
+    int? id,
+    String? name,
+    Value<int?> parentId = const Value.absent(),
+  }) => FolderRow(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    parentId: parentId.present ? parentId.value : this.parentId,
+  );
+  FolderRow copyWithCompanion(FoldersCompanion data) {
+    return FolderRow(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      parentId: data.parentId.present ? data.parentId.value : this.parentId,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FolderRow(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('parentId: $parentId')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, name, parentId);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is FolderRow &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.parentId == this.parentId);
+}
+
+class FoldersCompanion extends UpdateCompanion<FolderRow> {
+  final Value<int> id;
+  final Value<String> name;
+  final Value<int?> parentId;
+  const FoldersCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.parentId = const Value.absent(),
+  });
+  FoldersCompanion.insert({
+    this.id = const Value.absent(),
+    required String name,
+    this.parentId = const Value.absent(),
+  }) : name = Value(name);
+  static Insertable<FolderRow> custom({
+    Expression<int>? id,
+    Expression<String>? name,
+    Expression<int>? parentId,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (parentId != null) 'parent_id': parentId,
+    });
+  }
+
+  FoldersCompanion copyWith({
+    Value<int>? id,
+    Value<String>? name,
+    Value<int?>? parentId,
+  }) {
+    return FoldersCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      parentId: parentId ?? this.parentId,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (parentId.present) {
+      map['parent_id'] = Variable<int>(parentId.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FoldersCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('parentId: $parentId')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $SongsTable extends Songs with TableInfo<$SongsTable, SongRow> {
   @override
   final GeneratedDatabase attachedDatabase;
@@ -49,7 +300,6 @@ class $SongsTable extends Songs with TableInfo<$SongsTable, SongRow> {
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
   );
   static const VerificationMeta _addedAtMsMeta = const VerificationMeta(
     'addedAtMs',
@@ -73,6 +323,38 @@ class $SongsTable extends Songs with TableInfo<$SongsTable, SongRow> {
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _artistMeta = const VerificationMeta('artist');
+  @override
+  late final GeneratedColumn<String> artist = GeneratedColumn<String>(
+    'artist',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _noteMeta = const VerificationMeta('note');
+  @override
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+    'note',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _folderIdMeta = const VerificationMeta(
+    'folderId',
+  );
+  @override
+  late final GeneratedColumn<int> folderId = GeneratedColumn<int>(
+    'folder_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES folders (id) ON DELETE CASCADE',
+    ),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -81,6 +363,9 @@ class $SongsTable extends Songs with TableInfo<$SongsTable, SongRow> {
     uriOrVideoId,
     addedAtMs,
     lastOpenedAtMs,
+    artist,
+    note,
+    folderId,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -133,6 +418,24 @@ class $SongsTable extends Songs with TableInfo<$SongsTable, SongRow> {
         ),
       );
     }
+    if (data.containsKey('artist')) {
+      context.handle(
+        _artistMeta,
+        artist.isAcceptableOrUnknown(data['artist']!, _artistMeta),
+      );
+    }
+    if (data.containsKey('note')) {
+      context.handle(
+        _noteMeta,
+        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
+      );
+    }
+    if (data.containsKey('folder_id')) {
+      context.handle(
+        _folderIdMeta,
+        folderId.isAcceptableOrUnknown(data['folder_id']!, _folderIdMeta),
+      );
+    }
     return context;
   }
 
@@ -168,6 +471,18 @@ class $SongsTable extends Songs with TableInfo<$SongsTable, SongRow> {
         DriftSqlType.int,
         data['${effectivePrefix}last_opened_at_ms'],
       ),
+      artist: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}artist'],
+      ),
+      note: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note'],
+      ),
+      folderId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}folder_id'],
+      ),
     );
   }
 
@@ -187,6 +502,9 @@ class SongRow extends DataClass implements Insertable<SongRow> {
   final String uriOrVideoId;
   final int addedAtMs;
   final int? lastOpenedAtMs;
+  final String? artist;
+  final String? note;
+  final int? folderId;
   const SongRow({
     required this.id,
     required this.title,
@@ -194,6 +512,9 @@ class SongRow extends DataClass implements Insertable<SongRow> {
     required this.uriOrVideoId,
     required this.addedAtMs,
     this.lastOpenedAtMs,
+    this.artist,
+    this.note,
+    this.folderId,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -210,6 +531,15 @@ class SongRow extends DataClass implements Insertable<SongRow> {
     if (!nullToAbsent || lastOpenedAtMs != null) {
       map['last_opened_at_ms'] = Variable<int>(lastOpenedAtMs);
     }
+    if (!nullToAbsent || artist != null) {
+      map['artist'] = Variable<String>(artist);
+    }
+    if (!nullToAbsent || note != null) {
+      map['note'] = Variable<String>(note);
+    }
+    if (!nullToAbsent || folderId != null) {
+      map['folder_id'] = Variable<int>(folderId);
+    }
     return map;
   }
 
@@ -223,6 +553,13 @@ class SongRow extends DataClass implements Insertable<SongRow> {
       lastOpenedAtMs: lastOpenedAtMs == null && nullToAbsent
           ? const Value.absent()
           : Value(lastOpenedAtMs),
+      artist: artist == null && nullToAbsent
+          ? const Value.absent()
+          : Value(artist),
+      note: note == null && nullToAbsent ? const Value.absent() : Value(note),
+      folderId: folderId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(folderId),
     );
   }
 
@@ -240,6 +577,9 @@ class SongRow extends DataClass implements Insertable<SongRow> {
       uriOrVideoId: serializer.fromJson<String>(json['uriOrVideoId']),
       addedAtMs: serializer.fromJson<int>(json['addedAtMs']),
       lastOpenedAtMs: serializer.fromJson<int?>(json['lastOpenedAtMs']),
+      artist: serializer.fromJson<String?>(json['artist']),
+      note: serializer.fromJson<String?>(json['note']),
+      folderId: serializer.fromJson<int?>(json['folderId']),
     );
   }
   @override
@@ -254,6 +594,9 @@ class SongRow extends DataClass implements Insertable<SongRow> {
       'uriOrVideoId': serializer.toJson<String>(uriOrVideoId),
       'addedAtMs': serializer.toJson<int>(addedAtMs),
       'lastOpenedAtMs': serializer.toJson<int?>(lastOpenedAtMs),
+      'artist': serializer.toJson<String?>(artist),
+      'note': serializer.toJson<String?>(note),
+      'folderId': serializer.toJson<int?>(folderId),
     };
   }
 
@@ -264,6 +607,9 @@ class SongRow extends DataClass implements Insertable<SongRow> {
     String? uriOrVideoId,
     int? addedAtMs,
     Value<int?> lastOpenedAtMs = const Value.absent(),
+    Value<String?> artist = const Value.absent(),
+    Value<String?> note = const Value.absent(),
+    Value<int?> folderId = const Value.absent(),
   }) => SongRow(
     id: id ?? this.id,
     title: title ?? this.title,
@@ -273,6 +619,9 @@ class SongRow extends DataClass implements Insertable<SongRow> {
     lastOpenedAtMs: lastOpenedAtMs.present
         ? lastOpenedAtMs.value
         : this.lastOpenedAtMs,
+    artist: artist.present ? artist.value : this.artist,
+    note: note.present ? note.value : this.note,
+    folderId: folderId.present ? folderId.value : this.folderId,
   );
   SongRow copyWithCompanion(SongsCompanion data) {
     return SongRow(
@@ -288,6 +637,9 @@ class SongRow extends DataClass implements Insertable<SongRow> {
       lastOpenedAtMs: data.lastOpenedAtMs.present
           ? data.lastOpenedAtMs.value
           : this.lastOpenedAtMs,
+      artist: data.artist.present ? data.artist.value : this.artist,
+      note: data.note.present ? data.note.value : this.note,
+      folderId: data.folderId.present ? data.folderId.value : this.folderId,
     );
   }
 
@@ -299,7 +651,10 @@ class SongRow extends DataClass implements Insertable<SongRow> {
           ..write('sourceKind: $sourceKind, ')
           ..write('uriOrVideoId: $uriOrVideoId, ')
           ..write('addedAtMs: $addedAtMs, ')
-          ..write('lastOpenedAtMs: $lastOpenedAtMs')
+          ..write('lastOpenedAtMs: $lastOpenedAtMs, ')
+          ..write('artist: $artist, ')
+          ..write('note: $note, ')
+          ..write('folderId: $folderId')
           ..write(')'))
         .toString();
   }
@@ -312,6 +667,9 @@ class SongRow extends DataClass implements Insertable<SongRow> {
     uriOrVideoId,
     addedAtMs,
     lastOpenedAtMs,
+    artist,
+    note,
+    folderId,
   );
   @override
   bool operator ==(Object other) =>
@@ -322,7 +680,10 @@ class SongRow extends DataClass implements Insertable<SongRow> {
           other.sourceKind == this.sourceKind &&
           other.uriOrVideoId == this.uriOrVideoId &&
           other.addedAtMs == this.addedAtMs &&
-          other.lastOpenedAtMs == this.lastOpenedAtMs);
+          other.lastOpenedAtMs == this.lastOpenedAtMs &&
+          other.artist == this.artist &&
+          other.note == this.note &&
+          other.folderId == this.folderId);
 }
 
 class SongsCompanion extends UpdateCompanion<SongRow> {
@@ -332,6 +693,9 @@ class SongsCompanion extends UpdateCompanion<SongRow> {
   final Value<String> uriOrVideoId;
   final Value<int> addedAtMs;
   final Value<int?> lastOpenedAtMs;
+  final Value<String?> artist;
+  final Value<String?> note;
+  final Value<int?> folderId;
   const SongsCompanion({
     this.id = const Value.absent(),
     this.title = const Value.absent(),
@@ -339,6 +703,9 @@ class SongsCompanion extends UpdateCompanion<SongRow> {
     this.uriOrVideoId = const Value.absent(),
     this.addedAtMs = const Value.absent(),
     this.lastOpenedAtMs = const Value.absent(),
+    this.artist = const Value.absent(),
+    this.note = const Value.absent(),
+    this.folderId = const Value.absent(),
   });
   SongsCompanion.insert({
     this.id = const Value.absent(),
@@ -347,6 +714,9 @@ class SongsCompanion extends UpdateCompanion<SongRow> {
     required String uriOrVideoId,
     required int addedAtMs,
     this.lastOpenedAtMs = const Value.absent(),
+    this.artist = const Value.absent(),
+    this.note = const Value.absent(),
+    this.folderId = const Value.absent(),
   }) : title = Value(title),
        sourceKind = Value(sourceKind),
        uriOrVideoId = Value(uriOrVideoId),
@@ -358,6 +728,9 @@ class SongsCompanion extends UpdateCompanion<SongRow> {
     Expression<String>? uriOrVideoId,
     Expression<int>? addedAtMs,
     Expression<int>? lastOpenedAtMs,
+    Expression<String>? artist,
+    Expression<String>? note,
+    Expression<int>? folderId,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -366,6 +739,9 @@ class SongsCompanion extends UpdateCompanion<SongRow> {
       if (uriOrVideoId != null) 'uri_or_video_id': uriOrVideoId,
       if (addedAtMs != null) 'added_at_ms': addedAtMs,
       if (lastOpenedAtMs != null) 'last_opened_at_ms': lastOpenedAtMs,
+      if (artist != null) 'artist': artist,
+      if (note != null) 'note': note,
+      if (folderId != null) 'folder_id': folderId,
     });
   }
 
@@ -376,6 +752,9 @@ class SongsCompanion extends UpdateCompanion<SongRow> {
     Value<String>? uriOrVideoId,
     Value<int>? addedAtMs,
     Value<int?>? lastOpenedAtMs,
+    Value<String?>? artist,
+    Value<String?>? note,
+    Value<int?>? folderId,
   }) {
     return SongsCompanion(
       id: id ?? this.id,
@@ -384,6 +763,9 @@ class SongsCompanion extends UpdateCompanion<SongRow> {
       uriOrVideoId: uriOrVideoId ?? this.uriOrVideoId,
       addedAtMs: addedAtMs ?? this.addedAtMs,
       lastOpenedAtMs: lastOpenedAtMs ?? this.lastOpenedAtMs,
+      artist: artist ?? this.artist,
+      note: note ?? this.note,
+      folderId: folderId ?? this.folderId,
     );
   }
 
@@ -410,6 +792,15 @@ class SongsCompanion extends UpdateCompanion<SongRow> {
     if (lastOpenedAtMs.present) {
       map['last_opened_at_ms'] = Variable<int>(lastOpenedAtMs.value);
     }
+    if (artist.present) {
+      map['artist'] = Variable<String>(artist.value);
+    }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
+    if (folderId.present) {
+      map['folder_id'] = Variable<int>(folderId.value);
+    }
     return map;
   }
 
@@ -421,7 +812,10 @@ class SongsCompanion extends UpdateCompanion<SongRow> {
           ..write('sourceKind: $sourceKind, ')
           ..write('uriOrVideoId: $uriOrVideoId, ')
           ..write('addedAtMs: $addedAtMs, ')
-          ..write('lastOpenedAtMs: $lastOpenedAtMs')
+          ..write('lastOpenedAtMs: $lastOpenedAtMs, ')
+          ..write('artist: $artist, ')
+          ..write('note: $note, ')
+          ..write('folderId: $folderId')
           ..write(')'))
         .toString();
   }
@@ -1542,6 +1936,7 @@ class ChordsCompanion extends UpdateCompanion<ChordRow> {
 abstract class _$LooprDatabase extends GeneratedDatabase {
   _$LooprDatabase(QueryExecutor e) : super(e);
   $LooprDatabaseManager get managers => $LooprDatabaseManager(this);
+  late final $FoldersTable folders = $FoldersTable(this);
   late final $SongsTable songs = $SongsTable(this);
   late final $MarkersTable markers = $MarkersTable(this);
   late final $LoopsTable loops = $LoopsTable(this);
@@ -1563,6 +1958,7 @@ abstract class _$LooprDatabase extends GeneratedDatabase {
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
   List<DatabaseSchemaEntity> get allSchemaEntities => [
+    folders,
     songs,
     markers,
     loops,
@@ -1573,6 +1969,20 @@ abstract class _$LooprDatabase extends GeneratedDatabase {
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'folders',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('folders', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'folders',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('songs', kind: UpdateKind.delete)],
+    ),
     WritePropagation(
       on: TableUpdateQuery.onTableName(
         'songs',
@@ -1611,6 +2021,352 @@ abstract class _$LooprDatabase extends GeneratedDatabase {
   ]);
 }
 
+typedef $$FoldersTableCreateCompanionBuilder = FoldersCompanion Function({
+  Value<int> id,
+  required String name,
+  Value<int?> parentId,
+});
+typedef $$FoldersTableUpdateCompanionBuilder = FoldersCompanion Function({
+  Value<int> id,
+  Value<String> name,
+  Value<int?> parentId,
+});
+
+final class $$FoldersTableReferences
+    extends BaseReferences<_$LooprDatabase, $FoldersTable, FolderRow> {
+  $$FoldersTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $FoldersTable _parentIdTable(_$LooprDatabase db) =>
+      db.folders.createAlias('folders__parent_id__folders__id');
+
+  $$FoldersTableProcessedTableManager? get parentId {
+    final $_column = $_itemColumn<int>('parent_id');
+    if ($_column == null) return null;
+    final manager = $$FoldersTableTableManager(
+      $_db,
+      $_db.folders,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_parentIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static MultiTypedResultKey<$SongsTable, List<SongRow>> _songsRefsTable(
+    _$LooprDatabase db,
+  ) => MultiTypedResultKey.fromTable(
+    db.songs,
+    aliasName: 'folders__id__songs__folder_id',
+  );
+
+  $$SongsTableProcessedTableManager get songsRefs {
+    final manager = $$SongsTableTableManager(
+      $_db,
+      $_db.songs,
+    ).filter((f) => f.folderId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_songsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$FoldersTableFilterComposer
+    extends Composer<_$LooprDatabase, $FoldersTable> {
+  $$FoldersTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$FoldersTableFilterComposer get parentId {
+    final $$FoldersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.parentId,
+      referencedTable: $db.folders,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FoldersTableFilterComposer(
+            $db: $db,
+            $table: $db.folders,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<bool> songsRefs(
+    Expression<bool> Function($$SongsTableFilterComposer f) f,
+  ) {
+    final $$SongsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.songs,
+      getReferencedColumn: (t) => t.folderId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SongsTableFilterComposer(
+            $db: $db,
+            $table: $db.songs,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$FoldersTableOrderingComposer
+    extends Composer<_$LooprDatabase, $FoldersTable> {
+  $$FoldersTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$FoldersTableOrderingComposer get parentId {
+    final $$FoldersTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.parentId,
+      referencedTable: $db.folders,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FoldersTableOrderingComposer(
+            $db: $db,
+            $table: $db.folders,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$FoldersTableAnnotationComposer
+    extends Composer<_$LooprDatabase, $FoldersTable> {
+  $$FoldersTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  $$FoldersTableAnnotationComposer get parentId {
+    final $$FoldersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.parentId,
+      referencedTable: $db.folders,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FoldersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.folders,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<T> songsRefs<T extends Object>(
+    Expression<T> Function($$SongsTableAnnotationComposer a) f,
+  ) {
+    final $$SongsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.songs,
+      getReferencedColumn: (t) => t.folderId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SongsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.songs,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$FoldersTableTableManager
+    extends
+        RootTableManager<
+          _$LooprDatabase,
+          $FoldersTable,
+          FolderRow,
+          $$FoldersTableFilterComposer,
+          $$FoldersTableOrderingComposer,
+          $$FoldersTableAnnotationComposer,
+          $$FoldersTableCreateCompanionBuilder,
+          $$FoldersTableUpdateCompanionBuilder,
+          (FolderRow, $$FoldersTableReferences),
+          FolderRow,
+          PrefetchHooks Function({bool parentId, bool songsRefs})
+        > {
+  $$FoldersTableTableManager(_$LooprDatabase db, $FoldersTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$FoldersTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$FoldersTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$FoldersTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<int> id = const Value.absent(),
+            Value<String> name = const Value.absent(),
+            Value<int?> parentId = const Value.absent(),
+          }) => FoldersCompanion(id: id, name: name, parentId: parentId),
+          createCompanionCallback: ({
+            Value<int> id = const Value.absent(),
+            required String name,
+            Value<int?> parentId = const Value.absent(),
+          }) => FoldersCompanion.insert(id: id, name: name, parentId: parentId),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$FoldersTable, FolderRow>(table),
+                  $$FoldersTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({parentId = false, songsRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [if (songsRefs) db.songs],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (parentId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.parentId,
+                        referencedTable: $$FoldersTableReferences
+                            ._parentIdTable(db),
+                        referencedColumn: $$FoldersTableReferences
+                            ._parentIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (songsRefs)
+                    await $_getPrefetchedDataByColumns<
+                      FolderRow,
+                      $FoldersTable,
+                      SongRow,
+                      $SongsTable
+                    >(
+                      currentTable: table,
+                      referencedTable: $$FoldersTableReferences._songsRefsTable(
+                        db,
+                      ),
+                      managerFromTypedResult: (p0) =>
+                          $$FoldersTableReferences(db, table, p0).songsRefs,
+                      currentColumn: 'id',
+                      referencedColumn: 'folder_id',
+                      typedResults: items,
+                    ),
+                ];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$FoldersTableProcessedTableManager =
+    ProcessedTableManager<
+      _$LooprDatabase,
+      $FoldersTable,
+      FolderRow,
+      $$FoldersTableFilterComposer,
+      $$FoldersTableOrderingComposer,
+      $$FoldersTableAnnotationComposer,
+      $$FoldersTableCreateCompanionBuilder,
+      $$FoldersTableUpdateCompanionBuilder,
+      (FolderRow, $$FoldersTableReferences),
+      FolderRow,
+      PrefetchHooks Function({bool parentId, bool songsRefs})
+    >;
 typedef $$SongsTableCreateCompanionBuilder = SongsCompanion Function({
   Value<int> id,
   required String title,
@@ -1618,6 +2374,9 @@ typedef $$SongsTableCreateCompanionBuilder = SongsCompanion Function({
   required String uriOrVideoId,
   required int addedAtMs,
   Value<int?> lastOpenedAtMs,
+  Value<String?> artist,
+  Value<String?> note,
+  Value<int?> folderId,
 });
 typedef $$SongsTableUpdateCompanionBuilder = SongsCompanion Function({
   Value<int> id,
@@ -1626,11 +2385,31 @@ typedef $$SongsTableUpdateCompanionBuilder = SongsCompanion Function({
   Value<String> uriOrVideoId,
   Value<int> addedAtMs,
   Value<int?> lastOpenedAtMs,
+  Value<String?> artist,
+  Value<String?> note,
+  Value<int?> folderId,
 });
 
 final class $$SongsTableReferences
     extends BaseReferences<_$LooprDatabase, $SongsTable, SongRow> {
   $$SongsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $FoldersTable _folderIdTable(_$LooprDatabase db) =>
+      db.folders.createAlias('songs__folder_id__folders__id');
+
+  $$FoldersTableProcessedTableManager? get folderId {
+    final $_column = $_itemColumn<int>('folder_id');
+    if ($_column == null) return null;
+    final manager = $$FoldersTableTableManager(
+      $_db,
+      $_db.folders,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_folderIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
 
   static MultiTypedResultKey<$MarkersTable, List<MarkerRow>> _markersRefsTable(
     _$LooprDatabase db,
@@ -1729,6 +2508,39 @@ class $$SongsTableFilterComposer
     column: $table.lastOpenedAtMs,
     builder: (column) => ColumnFilters(column),
   );
+
+  ColumnFilters<String> get artist => $composableBuilder(
+    column: $table.artist,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$FoldersTableFilterComposer get folderId {
+    final $$FoldersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.folderId,
+      referencedTable: $db.folders,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FoldersTableFilterComposer(
+            $db: $db,
+            $table: $db.folders,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 
   Expression<bool> markersRefs(
     Expression<bool> Function($$MarkersTableFilterComposer f) f,
@@ -1844,6 +2656,39 @@ class $$SongsTableOrderingComposer
     column: $table.lastOpenedAtMs,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get artist => $composableBuilder(
+    column: $table.artist,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$FoldersTableOrderingComposer get folderId {
+    final $$FoldersTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.folderId,
+      referencedTable: $db.folders,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FoldersTableOrderingComposer(
+            $db: $db,
+            $table: $db.folders,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$SongsTableAnnotationComposer
@@ -1879,6 +2724,35 @@ class $$SongsTableAnnotationComposer
     column: $table.lastOpenedAtMs,
     builder: (column) => column,
   );
+
+  GeneratedColumn<String> get artist =>
+      $composableBuilder(column: $table.artist, builder: (column) => column);
+
+  GeneratedColumn<String> get note =>
+      $composableBuilder(column: $table.note, builder: (column) => column);
+
+  $$FoldersTableAnnotationComposer get folderId {
+    final $$FoldersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.folderId,
+      referencedTable: $db.folders,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FoldersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.folders,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 
   Expression<T> markersRefs<T extends Object>(
     Expression<T> Function($$MarkersTableAnnotationComposer a) f,
@@ -1970,6 +2844,7 @@ class $$SongsTableTableManager
           (SongRow, $$SongsTableReferences),
           SongRow,
           PrefetchHooks Function({
+            bool folderId,
             bool markersRefs,
             bool loopsRefs,
             bool chordsRefs,
@@ -1994,6 +2869,9 @@ class $$SongsTableTableManager
                 Value<String> uriOrVideoId = const Value.absent(),
                 Value<int> addedAtMs = const Value.absent(),
                 Value<int?> lastOpenedAtMs = const Value.absent(),
+                Value<String?> artist = const Value.absent(),
+                Value<String?> note = const Value.absent(),
+                Value<int?> folderId = const Value.absent(),
               }) => SongsCompanion(
                 id: id,
                 title: title,
@@ -2001,6 +2879,9 @@ class $$SongsTableTableManager
                 uriOrVideoId: uriOrVideoId,
                 addedAtMs: addedAtMs,
                 lastOpenedAtMs: lastOpenedAtMs,
+                artist: artist,
+                note: note,
+                folderId: folderId,
               ),
           createCompanionCallback:
               ({
@@ -2010,6 +2891,9 @@ class $$SongsTableTableManager
                 required String uriOrVideoId,
                 required int addedAtMs,
                 Value<int?> lastOpenedAtMs = const Value.absent(),
+                Value<String?> artist = const Value.absent(),
+                Value<String?> note = const Value.absent(),
+                Value<int?> folderId = const Value.absent(),
               }) => SongsCompanion.insert(
                 id: id,
                 title: title,
@@ -2017,6 +2901,9 @@ class $$SongsTableTableManager
                 uriOrVideoId: uriOrVideoId,
                 addedAtMs: addedAtMs,
                 lastOpenedAtMs: lastOpenedAtMs,
+                artist: artist,
+                note: note,
+                folderId: folderId,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -2027,7 +2914,12 @@ class $$SongsTableTableManager
               )
               .toList(),
           prefetchHooksCallback:
-              ({markersRefs = false, loopsRefs = false, chordsRefs = false}) {
+              ({
+                folderId = false,
+                markersRefs = false,
+                loopsRefs = false,
+                chordsRefs = false,
+              }) {
                 return PrefetchHooks(
                   db: db,
                   explicitlyWatchedTables: [
@@ -2035,7 +2927,36 @@ class $$SongsTableTableManager
                     if (loopsRefs) db.loops,
                     if (chordsRefs) db.chords,
                   ],
-                  addJoins: null,
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (folderId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.folderId,
+                            referencedTable: $$SongsTableReferences
+                                ._folderIdTable(db),
+                            referencedColumn: $$SongsTableReferences
+                                ._folderIdTable(db)
+                                .id,
+                          ) as T;
+                        }
+
+                        return state;
+                      },
                   getPrefetchedDataCallback: (items) async {
                     return [
                       if (markersRefs)
@@ -2107,6 +3028,7 @@ typedef $$SongsTableProcessedTableManager =
       (SongRow, $$SongsTableReferences),
       SongRow,
       PrefetchHooks Function({
+        bool folderId,
         bool markersRefs,
         bool loopsRefs,
         bool chordsRefs,
@@ -3433,6 +4355,8 @@ typedef $$ChordsTableProcessedTableManager =
 class $LooprDatabaseManager {
   final _$LooprDatabase _db;
   $LooprDatabaseManager(this._db);
+  $$FoldersTableTableManager get folders =>
+      $$FoldersTableTableManager(_db, _db.folders);
   $$SongsTableTableManager get songs =>
       $$SongsTableTableManager(_db, _db.songs);
   $$MarkersTableTableManager get markers =>

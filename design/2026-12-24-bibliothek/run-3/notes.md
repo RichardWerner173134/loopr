@@ -1,0 +1,7 @@
+- Idee: Songs zuerst, Suche immer da. Festes Suchfeld oben, Ordner als kompakte Kacheln, darunter Songs mit deutlichem Interpreten.
+- Ohne Ordner fehlen Kacheln, Zwischenzeile und Ordner-Knopf: Es bleiben Suchfeld, Liste und Plus (56 px). „Neuer Ordner“ steht dann im Plus-Menü neben „Datei“ und „YouTube-Link“.
+- Auswählen: lange drücken oder „Auswählen“ tippen. Aktionen stehen beschriftet oben; „Umbenennen“ nur bei genau einem Eintrag. Drei Punkte bieten dasselbe je Song oder Ordner.
+- „Wohin?“ zeigt den ganzen Ordnerbaum. Ein Tipp aufs Ziel führt sofort aus, danach unten „Rückgängig“. Das Blatt ersetzt ein eigenes „Einfügen“.
+- Suche läuft über alle Ordner, markiert den Treffer und zeigt den Pfad. Ein Tipp öffnet den Song.
+- YouTube: Videotitel steht zweizeilig im Namensfeld, das X leert ihn. Ordner ist der, aus dem man kommt.
+- Zusatzfeld „Notiz“ (z. B. „Kapo 2“) steht klein in der Liste, damit man vor dem Spielen richtig stimmt.

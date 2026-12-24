@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=412">
+<title>Loopr – Ordner Gitarre</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:412px;height:915px;overflow:hidden;background:#17130c;color:#ece1cf;font-family:Roboto,"Segoe UI",sans-serif;position:relative}
+svg{display:block;flex:none}
+button{background:none;border:0;color:inherit;font:inherit;text-align:left}
+.status{height:24px;padding:0 20px 0 14px;display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:600}
+.bar{height:64px;padding:0 4px;display:flex;align-items:center}
+.icon{width:48px;height:48px;display:flex;align-items:center;justify-content:center;flex:none}
+h1{flex:1;font-size:24px;font-weight:600;padding-left:4px}
+.path{height:48px;padding-left:16px;display:flex;align-items:center;font-size:16px;color:#b5a994}
+.path button{height:48px;min-width:48px}
+.path svg{margin:0 6px}
+.path b{color:#f0cb80;font-weight:600}
+.row{height:72px;padding:0 4px 0 16px;display:flex;align-items:center}
+.open{flex:1;min-width:0;height:72px;display:flex;align-items:center;gap:16px}
+.badge{width:48px;height:48px;border-radius:24px;background:#4a3d26;color:#fbe3b0;display:flex;align-items:center;justify-content:center;flex:none}
+.folder{background:none;color:#e9bf6a}
+.text{min-width:0;flex:1}
+.name{font-size:18px;line-height:24px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sub{font-size:15px;line-height:20px;color:#b5a994;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.more{color:#b5a994}
+.line{height:1px;background:#3a3327;margin:0 16px}
+.add{position:absolute;right:16px;bottom:64px;width:56px;height:56px;border-radius:16px;background:#e9bf6a;color:#2a1e00;display:flex;align-items:center;justify-content:center}
+.nav{position:absolute;left:0;right:0;bottom:0;height:48px;background:#0e0b06;display:flex;align-items:center;justify-content:space-around;padding:0 28px;color:#b5a994}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+<symbol id="back" viewBox="0 0 24 24"><path d="M20 12H4M11 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><path d="M15.5 15.5L21 21M17 10a7 7 0 1 1-14 0a7 7 0 0 1 14 0" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+<symbol id="next" viewBox="0 0 8 12"><path d="M1.5 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+<symbol id="folder" viewBox="0 0 24 24"><path d="M2 6a2 2 0 0 1 2-2h5.5l2 2H20a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z" fill="currentColor"/></symbol>
+<symbol id="note" viewBox="0 0 24 24"><path d="M11 3h7v4h-4v10a4 4 0 1 1-3-3.8z" fill="currentColor"/></symbol>
+<symbol id="video" viewBox="0 0 24 24"><rect x="2" y="4.500" width="20" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 8.500v7l6-3.500z" fill="currentColor"/></symbol>
+<symbol id="more" viewBox="0 0 24 24"><g fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></g></symbol>
+</svg>
+
+<div class="status"><span>19:42</span><svg width="44" height="12" viewBox="0 0 44 12" fill="#ece1cf"><path d="M0 8h2v3H0zM4 5h2v6H4zM8 2h2v9H8z"/><rect x="20" y="1" width="20" height="10" rx="3"/><rect x="41" y="4" width="2" height="4"/></svg></div>
+
+<div class="bar">
+<button class="icon" aria-label="Zurück"><svg width="24" height="24"><use href="#back"/></svg></button>
+<h1>Gitarre</h1>
+<button class="icon" aria-label="Suchen"><svg width="25" height="25"><use href="#search"/></svg></button>
+</div>
+<div class="path"><button>Meine Songs</button><svg width="8" height="12"><use href="#next"/></svg><b>Gitarre</b></div>
+
+<div class="row"><button class="open"><span class="badge folder"><svg width="38" height="38"><use href="#folder"/></svg></span><span class="text"><div class="name">Fingerpicking</div><div class="sub">5 Songs</div></span></button><button class="icon more" aria-label="Mehr"><svg width="24" height="24"><use href="#more"/></svg></button></div>
+<div class="row"><button class="open"><span class="badge folder"><svg width="38" height="38"><use href="#folder"/></svg></span><span class="text"><div class="name">Lagerfeuer</div><div class="sub">1 Ordner, 9 Songs</div></span></button><button class="icon more" aria-label="Mehr"><svg width="24" height="24"><use href="#more"/></svg></button></div>
+<div class="row"><button class="open"><span class="badge folder"><svg width="38" height="38"><use href="#folder"/></svg></span><span class="text"><div class="name">Soli</div><div class="sub">3 Songs</div></span></button><button class="icon more" aria-label="Mehr"><svg width="24" height="24"><use href="#more"/></svg></button></div>
+<div class="line"></div>
+<div class="row"><button class="open"><span class="badge"><svg width="24" height="24"><use href="#note"/></svg></span><span class="text"><div class="name">Blackbird</div><div class="sub">The Beatles</div></span></button><button class="icon more" aria-label="Mehr"><svg width="24" height="24"><use href="#more"/></svg></button></div>
+<div class="row"><button class="open"><span class="badge"><svg width="24" height="24"><use href="#video"/></svg></span><span class="text"><div class="name">Dust in the Wind</div><div class="sub">Kansas</div></span></button><button class="icon more" aria-label="Mehr"><svg width="24" height="24"><use href="#more"/></svg></button></div>
+<div class="row"><button class="open"><span class="badge"><svg width="24" height="24"><use href="#video"/></svg></span><span class="text"><div class="name">Live Forever</div><div class="sub">Oasis</div></span></button><button class="icon more" aria-label="Mehr"><svg width="24" height="24"><use href="#more"/></svg></button></div>
+<div class="row"><button class="open"><span class="badge"><svg width="24" height="24"><use href="#note"/></svg></span><span class="text"><div class="name">Regen über Altona</div><div class="sub">Audiodatei</div></span></button><button class="icon more" aria-label="Mehr"><svg width="24" height="24"><use href="#more"/></svg></button></div>
+
+<button class="add" aria-label="Hinzufügen"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16" stroke="currentColor" stroke-width="2.400"/></svg></button>
+<div class="nav"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M15 0v16L1 8z" fill="currentColor"/></svg><svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="8" fill="currentColor"/></svg><svg width="16" height="16" viewBox="0 0 16 16"><rect width="16" height="16" rx="2" fill="currentColor"/></svg></div>
+</body>
+</html>

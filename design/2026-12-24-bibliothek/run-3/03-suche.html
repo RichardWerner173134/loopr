@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=412">
+<title>Loopr – Suche</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:412px;height:915px;overflow:hidden;position:relative;background:#17130c;color:#efe6d8;font-family:Roboto,"Segoe UI",sans-serif}
+svg{display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.f{fill:currentColor;stroke:none}
+.status{position:absolute;top:0;left:0;width:412px;height:24px;padding:0 20px 0 14px;display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:600}
+.nav{position:absolute;bottom:0;left:0;width:412px;height:48px;background:#0d0a06;color:#b9ad98;display:flex;align-items:center;justify-content:space-around;padding:0 30px}
+.ib{width:48px;height:48px;flex:none;display:flex;align-items:center;justify-content:center;color:#d8ccb8}
+.search{position:absolute;top:30px;left:12px;width:388px;height:52px;border-radius:26px;background:#2b261c;border:2px solid #ebc06d;display:flex;align-items:center;font-size:19px}
+.search p{flex:1;display:flex;align-items:center}
+.search i{width:2px;height:24px;background:#ebc06d;margin-left:2px}
+.sec{position:absolute;top:90px;left:16px;height:40px;display:flex;align-items:center;font-size:15px;color:#b9ad98}
+.list{position:absolute;top:130px;left:0;width:412px}
+.row{height:92px;display:flex;align-items:center;padding:0 8px 0 16px}
+.ic{width:44px;height:44px;border-radius:50%;background:#4a3c26;color:#f6dca6;display:flex;align-items:center;justify-content:center;flex:none}
+.tx{flex:1;min-width:0;padding-left:14px;white-space:nowrap}
+.tx b{display:block;font-size:18px;line-height:24px;font-weight:600}
+.tx span{display:block;font-size:16px;line-height:22px;color:#e3c88f}
+.tx small{display:flex;align-items:center;gap:6px;font-size:15px;line-height:22px;color:#b9ad98}
+mark{background:#5f4a20;color:#ffe3a6;border-radius:4px;padding:0 3px;margin:0 -3px}
+.note{font-size:14px;color:#d8ccb8;background:#2b261c;border-radius:8px;padding:4px 9px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+<symbol id="folder" viewBox="0 0 24 24"><path class="f" d="M4 5h5.500l2 2H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/></symbol>
+<symbol id="home" viewBox="0 0 24 24"><path class="f" d="M12 3l10 8.500h-3V21h-5.500v-6h-3v6H5v-9.500H2z"/></symbol>
+<symbol id="note" viewBox="0 0 24 24"><path class="f" d="M12 3h6v4h-4v10a4 4 0 1 1-2-3.500z"/></symbol>
+<symbol id="video" viewBox="0 0 24 24"><rect x="2.500" y="5" width="19" height="14" rx="2"/><path class="f" d="M10 8.500v7l5.500-3.500z"/></symbol>
+<symbol id="dots" viewBox="0 0 24 24"><g class="f"><circle cx="12" cy="5.500" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="18.500" r="2"/></g></symbol>
+</svg>
+<div class="status"><span>19:42</span><svg width="44" height="14" viewBox="0 0 44 14"><g class="f"><rect x="0" y="8" width="2.500" height="4"/><rect x="4" y="5" width="2.500" height="7"/><rect x="8" y="2" width="2.500" height="10"/><rect x="20" y="2" width="20" height="10" rx="3"/><rect x="41" y="5" width="2" height="4"/></g></svg></div>
+
+<div class="search"><span class="ib"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M20 12H4M11 5l-7 7 7 7"/></svg></span><p>oasis<i></i></p><span class="ib"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></span></div>
+<div class="sec">6 Songs in allen Ordnern</div>
+
+<div class="list">
+<div class="row"><div class="ic"><svg width="24" height="24"><use href="#video"/></svg></div><div class="tx"><b>Champagne Supernova</b><span><mark>Oasis</mark></span><small><svg width="16" height="16"><use href="#folder"/></svg>Gitarre › Lagerfeuer</small></div><span class="ib"><svg width="24" height="24"><use href="#dots"/></svg></span></div>
+<div class="row"><div class="ic"><svg width="24" height="24"><use href="#note"/></svg></div><div class="tx"><b>Don’t Look Back in Anger</b><span><mark>Oasis</mark></span><small><svg width="16" height="16"><use href="#folder"/></svg>Gitarre › Britpop</small></div><span class="ib"><svg width="24" height="24"><use href="#dots"/></svg></span></div>
+<div class="row"><div class="ic"><svg width="24" height="24"><use href="#note"/></svg></div><div class="tx"><b>Live Forever</b><span><mark>Oasis</mark></span><small><svg width="16" height="16"><use href="#folder"/></svg>Gitarre › Britpop</small></div><span class="ib"><svg width="24" height="24"><use href="#dots"/></svg></span></div>
+<div class="row"><div class="ic"><svg width="24" height="24"><use href="#note"/></svg></div><div class="tx"><b><mark>Oasis</mark>-Medley Probe 12.12.</b><small><svg width="16" height="16"><use href="#folder"/></svg>Band › Proben</small></div><span class="ib"><svg width="24" height="24"><use href="#dots"/></svg></span></div>
+<div class="row"><div class="ic"><svg width="24" height="24"><use href="#video"/></svg></div><div class="tx"><b>Whatever</b><span><mark>Oasis</mark></span><small><svg width="16" height="16"><use href="#home"/></svg>Meine Songs</small></div><span class="ib"><svg width="24" height="24"><use href="#dots"/></svg></span></div>
+<div class="row"><div class="ic"><svg width="24" height="24"><use href="#video"/></svg></div><div class="tx"><b>Wonderwall</b><span><mark>Oasis</mark></span><small><svg width="16" height="16"><use href="#folder"/></svg>Gitarre</small></div><span class="note">Kapo 2</span><span class="ib"><svg width="24" height="24"><use href="#dots"/></svg></span></div>
+</div>
+
+<div class="nav"><svg width="18" height="18" viewBox="0 0 18 18"><path class="f" d="M16 1v16L2 9z"/></svg><svg width="18" height="18" viewBox="0 0 18 18"><circle class="f" cx="9" cy="9" r="8"/></svg><svg width="18" height="18" viewBox="0 0 18 18"><rect class="f" x="1.500" y="1.500" width="15" height="15" rx="1.500"/></svg></div>
+</body>
+</html>
